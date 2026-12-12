@@ -1,5 +1,6 @@
 # Never commit source books, extracted images, or generated PDFs
 *.pdf
+!sources/*.pdf
 *.png
 *.jpg
 *.jpeg
