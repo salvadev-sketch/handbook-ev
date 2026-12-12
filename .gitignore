@@ -1,0 +1,13 @@
+# Never commit source books, extracted images, or generated PDFs
+*.pdf
+*.png
+*.jpg
+*.jpeg
+b1*.json
+b2*.json
+d_*.txt
+m1.txt
+m2t*.txt
+eq/
+__pycache__/
+src/
