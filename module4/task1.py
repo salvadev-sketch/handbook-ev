@@ -80,7 +80,7 @@ def parse(path):
             if F: add(CondPageBreak(200))
             add(h)
         elif l.startswith('### '): pend.append(Paragraph(rich(l[4:]),S['h3']))
-        elif l.startswith('## '): pend.append(Paragraph(rich(l[3:]),S['h2']))
+        elif l.startswith('## '): pend.append(CondPageBreak(75)) or pend.append(Paragraph(rich(l[3:]),S['h2']))
         elif l.startswith('$$ '): add(KeepTogether(equation(l[3:],True)))
         elif l.startswith('$ '): add(KeepTogether(equation(l[2:],False)))
         elif l.startswith('!fig '):

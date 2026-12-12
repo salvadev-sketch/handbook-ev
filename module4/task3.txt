@@ -1,0 +1,269 @@
+# 4.9 Hybrid Power-Flow Fundamentals
+Power flow describes how energy moves from its sources to its consumers, and how it is recovered, stored or converted. It does not always move in one direction. Following it is the key to diagnosing low power, unexpected engine operation, weak regeneration and charging complaints.
+## Sources and conversions
+|Source|Stored energy|Conversion
+|Fuel tank|Chemical|Engine burns fuel: chemical to thermal to mechanical
+|HV battery|Electrochemical|Discharges as electricity to the machines; stores it again when charged
+
+|Pathway|Route
+|Engine|Fuel, engine, drivetrain, wheels
+|Electric drive|Battery, inverter, motor, wheels
+|Engine-generator|Fuel, engine, generator, electrical bus, motor, wheels
+|Regeneration|Wheels, motor-generator, inverter, battery
+Every conversion loses energy: combustion heat, friction, electrical resistance, magnetic and switching losses, motor losses and cooling-system consumption.
+## Power and energy
+Power is the rate of energy transfer, in watts (W) or kilowatts (kW). Energy is the amount transferred over time, in joules (J), watt-hours (Wh) or kilowatt-hours (kWh).
+$ P=\frac{E}{t}\qquad E=P\times t
+### Worked example: energy used
+**Given:** motor demand 20 kW for 15 min. **Required:** energy.
+$ t=15\,\mathrm{min}=0.25\,\mathrm{h}
+$$ E=20\,\mathrm{kW}\times0.25\,\mathrm{h}=5\,\mathrm{kWh}
+On a scan tool, battery kW is the rate at this instant; kWh is what has been stored or used over a period.
+## Battery power from live data
+$$ P_{kW}=\frac{V\times I}{1000}
+P is battery power (kW), V battery voltage (V) and I battery current (A).
+### Worked examples
+$ P=\frac{320\times75}{1000}=24\,\mathrm{kW}
+$ P=\frac{285\times32}{1000}=9.12\,\mathrm{kW}
+**Interpretation:** at 320 V and 75 A discharge the battery supplies 24 kW; 75 A of charging gives the same magnitude in the opposite direction. At 285 V and 32 A discharge it supplies 9.12 kW.
+## Current sign convention
+Voltage alone does not show whether the battery is charging. Some tools display discharge as positive current, others charging. In one vehicle +40 A may mean discharge and −15 A charge; another may reverse this.
+1. Identify the battery-current parameter and confirm the OEM convention.
+2. Observe it during known propulsion and during regeneration.
+3. Compare with voltage, calculate power and confirm the direction of energy flow.
+## Power flow by condition
+|Condition|What happens|What to check
+|EV propulsion|Controller permits drive, contactors connect, inverter sets phase currents, motor produces torque|Voltage, current, motor torque request and actual, inverter temperature, discharge limit, SoC
+|Engine propulsion|Torque goes mechanically to the wheels; the machine may idle, generate, assist or control speed|Battery current and power, generator torque; engine speed alone does not prove charging
+|Combined acceleration|Battery adds electrical power that the engine cannot supply at once or economically|Commanded and actual torque, limits
+|Regeneration|Vehicle motion drives the generator; its torque slows the drivetrain|Charge-power limit, commanded and actual regenerative torque
+|Engine charging|Surplus engine power becomes electricity, moving or stationary|Charging current and power, SoC trend
+|Engine starting|A machine, often MG1 in power-split designs, cranks the engine|Start request, crank speed, fuel, ignition, authorisation
+### Worked example: combined power
+**Given:** engine propulsion power 45 kW and motor mechanical power 25 kW, measured at the same combining point.
+$$ P_{combined}=45+25=70\,\mathrm{kW}
+**Interpretation:** wheel power is lower after drivetrain losses.
+Regeneration is never fully efficient and may be cut by high SoC, low or high battery temperature, charge-power limits, very low speed, ABS or stability control, or a fault.
+## Power balance
+$$ P_{sources}=P_{consumers}+P_{losses}+\frac{dE_{stored}}{dt}
+The last term is the rate of change of stored energy: positive while the battery charges, negative while it discharges, near zero when it does neither.
+### Worked example: battery discharging
+**Given:** generator 30 kW; motor 50 kW; auxiliaries 2 kW; losses 1 kW.
+$$ P_{battery}=50+2+1-30=23\,\mathrm{kW}
+### Worked example: battery charging
+**Given:** generator 45 kW; motor 25 kW; auxiliaries 2 kW; losses 1 kW.
+$$ P_{charge}=45-25-2-1=17\,\mathrm{kW}
+**Interpretation:** the battery supplies 23 kW in the first case and can receive about 17 kW in the second, if charging is permitted and all values are measured at compatible points.
+## Six-step power-flow diagnosis
+1. **Source:** is the engine running; is the battery supplying?
+2. **Request:** what does the driver or controller demand?
+3. **Pathway:** follow engine, generator, inverter, battery and motor.
+4. **Response:** compare commanded with actual values.
+5. **Restriction:** battery, temperature, voltage, current, control or mechanical.
+6. **Verify:** confirm that power flow and operation are restored.
+## Workshop case: battery not charging (simulated)
+**Complaint.** The engine runs often but SoC does not seem to rise; drivability is normal.
+1. Read battery voltage, current, power, SoC and charge limit. SoC can rise slowly even while charging.
+2. Confirm the current sign convention.
+3. Check generator enable, speed, torque, voltage, current and power.
+4. Find the consumers: motor, cabin climate, coolant pumps, battery cooling or heating, DC-DC converter and 12 V loads.
+5. Check SoC, cell voltages, temperature, charge limit, BMS restrictions and the ECU charge command.
+6. Compare generation with demand: is the battery charging, discharging, neutral or restricted?
+7. Verify charging current, direction, SoC trend, generator output and DTCs.
+An engine that is running does not mean the battery is charging.
+
+# 4.10 Hybrid Transaxle Architecture
+## What it is
+A hybrid transaxle is an integrated unit that may combine motor-generators, reduction and planetary gearing, a differential, shafts, bearings and lubrication in one housing. It is a combined mechanical and electrical propulsion unit, and its design varies by manufacturer.
+!fig transaxle|Main power path through a hybrid transaxle (schematic prepared for this handbook).
+## Electric machines
+A machine may drive, generate, regulate engine speed, start the engine, regenerate or share power. It comprises stator and windings, rotor and shaft, permanent magnets where used, bearings and, depending on design, a resolver or position sensor.
+|Operating condition|Machine function
+|Acceleration and EV drive|Traction motor
+|Regenerative braking and engine-driven charging|Generator
+|Engine starting|Motor
+|Power-split operation|Motor or generator, according to operating point
+## Reduction gearing
+Motors turn much faster than wheels. Reduction gearing lowers speed and raises torque:
+$ n_{out}=\frac{n_{in}}{i}\qquad T_{out}=T_{in}\times i\times\eta
+n is rotational speed, T torque, i the reduction ratio and η gear efficiency.
+### Worked example 1: output torque
+**Given:** 100 N·m, ratio 4.2 : 1, efficiency 0.95.
+$$ T_{out}=100\times4.2\times0.95=399\,\mathrm{N\,m}
+### Worked example 2: speed and torque
+**Given:** motor 12,000 rpm and 200 N·m, ratio 9 : 1, efficiency 0.95.
+$ n_{out}=\frac{12000}{9}\approx1333\,\mathrm{rpm}
+$$ T_{out}=200\times9\times0.95=1710\,\mathrm{N\,m}
+**Interpretation:** without losses the output would be 1,800 N·m. This strong multiplication is why most electric drives manage without a multi-speed gearbox.
+## Differential
+The differential passes torque to both axle outputs while letting them turn at different speeds. In a corner the outer wheel travels farther, so it speeds up and the inner wheel slows. Parts include ring gear, case, pinion (spider) gears, side gears, outputs and bearings. Its faults (whine, vibration, clunk, drag, odd wheel-speed behaviour) can be mistaken for motor or inverter faults while the motor is perfectly healthy.
+## Shafts, splines and bearings
+The input shaft may receive engine or machine torque; the output shaft feeds the final drive. Splines connect rotating parts: damage causes backlash, noise, vibration, interrupted torque or debris. Bearings fail through oil starvation, excessive preload, contamination, fatigue, heat, wear or misalignment, often with noise that follows motor or vehicle speed. Outside the housing, check mounts, drive shafts and CV joints.
+## Clutches and couplings
+|Type|Action
+|Multi-plate clutch|Clamped friction and steel plates transfer torque; released plates rotate independently
+|Wet clutch|Runs in oil for heat removal and compact high torque; sensitive to oil condition and hydraulic pressure
+|One-way clutch|Drives in one direction and freewheels in the other
+|Coupling|Joins shafts, rigidly or with some movement
+They serve engine connection, ratio selection, mode changes and torque control where fitted. Slip, delayed or noisy engagement, vibration, heat or inconsistent torque call for checking command, pressure and mechanical condition together.
+## Lubrication
+Depending on design, oil is splashed, directed through passages or pumped. It reduces friction and wear, carries heat away, protects gear and bearing surfaces and helps manage contamination. Poor lubrication raises temperature and noise, damages gears and bearings, cuts efficiency and can end in seizure. Check specification, level, leaks, contamination, metal particles and overheating by the OEM procedure. Do not assume conventional automatic transmission fluid: some transaxles need a specific fluid, including for electrical insulation and material compatibility.
+## Transaxle types
+|Type|Typical content
+|Parallel hybrid|Engine coupling, motor, clutches, reduction gearing, differential; both sources drive the wheels
+|Power-split|Engine input, MG1, MG2, planetary device, reduction gearing, differential
+|Series drive|Motor, reduction gearing and differential; no engine-to-wheel path
+|Dedicated hybrid transmission|Purpose-built unit that may combine motors, planetary sets, clutches, gears and actuators
+## Faults and diagnosis
+|Fault|Symptoms|Diagnostic direction
+|Bearing wear|Speed-related whine or rumble|Bearing condition, shaft play, lubricant
+|Gear damage|Grinding, abnormal noise|Teeth, debris, noise localisation
+|Lubrication|Heat, noise, friction|Specification, level, leaks, contamination
+|Shaft or spline|Clunk, vibration, intermittent torque|Shaft interfaces, play
+|Clutch pack|Slip, late engagement|Control data, hydraulics, friction parts
+|Differential|Cornering noise, clunk|Backlash, gears, bearings
+|Resolver or speed sensor|Wrong speed data, control faults|Signals, wiring, DTCs
+|Internal motor fault|Reduced output, electrical DTCs|Electrical tests and phase data
+## Workshop case: whine on acceleration (simulated)
+**Complaint.** A loud whine rises with speed; the car still drives and no major warning is lit.
+1. Scan hybrid, motor and transmission modules.
+2. Relate the noise to vehicle speed, motor and engine speed, acceleration or deceleration, turning and load.
+3. Check motor speed, commanded and actual torque and inverter temperature. Normal electrical response does not prove the mechanism is healthy.
+4. Inspect lubricant, leaks, bearings, differential, gears, shafts and mounts by the OEM procedure; measure backlash and play.
+5. Identify the source. Gears, bearings, differential and motor can all whine; noise alone does not condemn the transaxle.
+6. Verify under the same conditions and confirm no new faults.
+## Safety
+The transaxle may contain HV machines and connections. Follow the OEM shutdown procedure, wait for capacitor discharge, verify absence of voltage and prevent activation or engine start. A switched-off vehicle or stopped engine does not make the housing electrically safe. Use the specified lifting and drivetrain support.
+
+# 4.11 Planetary Gearsets
+Lesson 4.8 introduced the planetary set and its speed equation (Figure 4.8). This lesson covers the mechanics: members, motions, held members, torque and failures.
+## Members and motions
+|Member|Role
+|Sun gear|Central gear meshing with the planets; MG1 connection in some power-split designs
+|Planet gears|Mesh with both sun and internal ring; several share the load
+|Planet carrier|Holds the planet shafts; engine connection in many power-split designs
+|Ring gear|Internal-tooth outer gear; output side in some designs
+Sun, ring and carrier are the three rotating members; each may act as input, output or reaction member. Planets have two motions: **rotation** about their own shafts and **revolution** around the sun with the carrier. Several planets give load sharing, compact packaging, high torque capacity and balance. Connections are OEM-specific.
+$$ N_{s}\,\omega_{s}+N_{r}\,\omega_{r}=(N_{s}+N_{r})\,\omega_{c}
+### Worked example: one unknown speed
+**Given:** N<sub>s</sub> = 30, N<sub>r</sub> = 70, carrier 1,000 rpm, sun 2,000 rpm. **Required:** ring speed.
+$ 30(2000)+70\,\omega_{r}=100(1000)
+$$ \omega_{r}=\frac{40000}{70}\approx571.4\,\mathrm{rpm}
+## A held member gives a fixed ratio
+With the ring held, ω<sub>r</sub> = 0 and
+$ \omega_{c}=\omega_{s}\,\frac{N_{s}}{N_{s}+N_{r}}
+### Worked example: ring held
+**Given:** N<sub>s</sub> = 30, N<sub>r</sub> = 78, sun 3,600 rpm.
+$$ \omega_{c}=3600\times\frac{30}{108}=1000\,\mathrm{rpm}
+**Interpretation:** the carrier turns at 1,000 rpm; this condition is a fixed reduction.
+## Torque and power
+Ideally output power equals input power; real gears deliver a little less.
+$ P=T\,\omega\qquad P_{out}<P_{in}
+When speed falls through a reduction, torque generally rises, less losses.
+### Worked example: fixed reduction
+**Given:** 120 N·m, ratio 3.5 : 1, efficiency 0.96.
+$$ T_{out}=120\times3.5\times0.96=403.2\,\mathrm{N\,m}
+A planetary set does not multiply torque at every member. Do not apply one fixed ratio to a power-split set: connections, speeds, loads and reaction torques decide the result.
+## MG1 and engine speed
+Because the three speeds are linked, the controller uses MG1 torque and speed to influence engine speed and power sharing while the car keeps moving. Unusual engine speed therefore cannot be diagnosed from the engine alone: include MG1 speed and torque, vehicle speed, MG2, battery limits and commands.
+## Mechanical failures
+|Failure|Symptoms|Cause
+|Planet tooth damage|Grinding, knocking|Fatigue, overload, lubrication
+|Sun gear wear|Whine|Wear, contamination, poor oil
+|Ring gear damage|Speed-related noise|Tooth or surface damage
+|Carrier damage|Vibration, noise|Fatigue, overload, cracking
+|Planet bearing wear|Rumble, rough rotation|Lubrication or bearing failure
+|Excessive backlash|Clunk on torque reversal|Wear, clearance
+|Lubrication failure or metal debris|Heat, noise, rapid wear|Low or wrong fluid, contamination
+Purely mechanical damage may set no DTC; a scan tool alone is not enough.
+## Workshop case: abnormal MG1 speed (simulated)
+|Parameter|Simulated reading
+|Engine speed|3,200 rpm
+|Vehicle speed|60 km/h
+|MG1 speed|Higher than expected
+|MG2 speed|Rising with road speed
+|Battery SoC; warning|58 %; none
+These are not OEM specifications.
+1. Confirm which member connects to engine, MG1, MG2 and output.
+2. Obtain sun and ring tooth counts from OEM information.
+3. Calculate one speed from the other two with the planetary equation and compare it with the measured value.
+4. If they agree, the set may be operating normally at that moment. If not, check sensors, member identification, data scaling, operating condition and then mechanics.
+5. Do not condemn MG1 on its speed alone: control, another member, a sensor or mechanics may be responsible.
+
+# 4.12 Motor-Generator Operation
+One electric machine can motor (electrical to mechanical energy) or generate (mechanical to electrical). Which it does depends on torque, speed, power flow and control, not on its name.
+## Construction
+|Component|Function
+|Stator and windings|Stationary three-phase assembly carrying controlled current
+|Rotor and shaft|Rotating assembly, permanent-magnet or other; transfers torque
+|Bearings|Support the rotor and keep the air gap
+|Resolver or position sensor|Rotor position for control
+|Cooling system|Removes copper, magnetic and mechanical loss heat
+|Inverter|Controls current magnitude, frequency and phase
+Machines may be permanent-magnet synchronous, induction or an OEM design; permanent magnets are common for their torque density and efficiency.
+## Motoring
+The hybrid ECU requests a torque, the motor controller sets the phase currents, the inverter switches three-phase AC into the stator, and the rotating field acts on the rotor to produce torque. Torque is controlled electrically, with no throttle linkage.
+## Generating
+Mechanical drive turns the rotor and induces stator voltage; with a load connected, current flows. The machine develops torque that opposes the drive, which can load the engine, control its speed, make electricity or share power. Output needs mechanical input, which also covers the losses. A spinning machine is not necessarily producing useful power.
+## Inverter control
+In motoring the inverter converts DC to AC; in generating, power returns through it to the DC bus for other loads or the battery. It uses phase current, DC-bus voltage, rotor position, speed, torque command and temperatures.
+!img img_foc.png|Example of closed-loop torque control of a three-phase machine (field-oriented control): measured currents and rotor angle are compared with the torque demand.|235
+## MG1 and MG2 in operation
+The roles of the two machines were set out in lesson 4.7.
+**MG1 starting the engine.** The ECU decides to start, the HV system permits it, the inverter drives MG1, the gearset turns the crankshaft, fuel and ignition are enabled at cranking speed and combustion begins. A no-crank may therefore be a hybrid-side fault rather than a starter motor.
+**MG1 generating.** With the engine running, MG1 can feed MG2, the battery or other loads, and its torque helps set engine speed.
+### Worked example: sharing MG1 output
+**Given:** MG1 output 25 kW; MG2 demand 20 kW; losses 1 kW.
+$$ P_{remaining}=25-20-1=4\,\mathrm{kW}
+**Interpretation:** about 4 kW is left for charging, if the battery and architecture allow it.
+**MG2 accelerating.** Battery power passes through the inverter to MG2, which assists the engine or drives alone. The controller weighs demand, speed, SoC, discharge limit, temperatures, engine output and traction.
+**MG2 regenerating.** The wheels drive MG2; its opposing torque slows the car and recovers part of the kinetic energy. Restrictions are those listed in lesson 4.9. Friction brakes must remain available.
+## Torque direction and power direction
+Speed and torque can each be positive or negative according to the maker's reference directions, so torque sign alone does not show the mode. Torque that **opposes** rotation absorbs mechanical power (generating or braking); torque that **supports** rotation delivers it (motoring). Confirm the OEM convention.
+## Mechanical power
+$$ P_{kW}=\frac{T\times RPM}{9550}
+T is torque (N·m) and RPM rotational speed (rev/min).
+### Worked example: MG2 motoring
+**Given:** 180 N·m at 3,000 rpm.
+$ P=\frac{180\times3000}{9550}\approx56.5\,\mathrm{kW}
+### Worked example: generator absorbing
+**Given:** 80 N·m resisting torque at 4,000 rpm.
+$ P=\frac{80\times4000}{9550}\approx33.5\,\mathrm{kW}
+**Interpretation:** these are shaft powers. In motoring the battery must supply more than 56.5 kW; in generating the electrical output is less than 33.5 kW, because of losses.
+## Live data
+|Parameter|What it tells you
+|MG1 and MG2 speed|Rotation
+|Torque command and actual or estimated torque|Request and response
+|Phase current; DC-bus voltage|Electrical loading and supply
+|Battery current and power|Direction and rate of energy transfer
+|Resolver position|Rotor-position feedback
+|Motor and inverter temperature|Thermal condition
+|Insulation status, where offered|Isolation monitoring
+|Power limits and inhibit status|Why output is restricted
+Not every tool shows all of these.
+## Faults
+|Fault|Symptoms|Diagnostic direction
+|Stator winding|Low torque, heat, abnormal current|Winding and phase tests
+|Insulation deterioration|Isolation DTC, HV shutdown|OEM-approved insulation test
+|Rotor|Abnormal torque or vibration|Machine-specific inspection
+|Bearing|Noise, vibration, drag|Mechanical and vibration checks
+|Resolver|Wrong position, reduced torque, shutdown|Excitation, signal and wiring
+|Inverter|No drive, control DTCs|DC bus, control and power stage
+|Cooling|Temperature-related derating|Pump, flow, sensors
+|HV connection or mechanical coupling|Intermittent operation, noise, lost torque|OEM connection checks; shaft, spline and gear inspection
+## Workshop case: weak acceleration (simulated)
+|Parameter|Simulated reading
+|Battery SoC|22 %
+|MG2 torque request|140 N·m
+|MG2 actual torque|55 N·m
+|Discharge-power limit|Reduced
+|Motor temperature; active DTC|Normal; none
+1. Reproduce safely and record speeds, torque request and response, SoC and limit.
+2. Low SoC with a reduced discharge limit can restrict MG2 to protect the battery.
+3. Test whether the torque shortfall agrees with that limit and the control strategy.
+4. Even without a DTC, check battery temperature, cell deviation, current, inverter and motor temperature and ECU restrictions.
+5. Do not replace a motor that the BMS is restricting.
+6. After correcting the cause, verify limits, MG2 response and acceleration under comparable conditions.
+A second simulated reading (command 100 N·m, actual 28 N·m at 2,000 rpm, DC bus 280 V, motor 75 °C) likewise identifies no failed part on its own: record DTCs and freeze-frame data and check limits, inverter protection, resolver plausibility and phase currents first.
+## Safety
+Machines connect to HV power electronics. Follow the OEM shutdown, PPE, discharge-time and absence-of-voltage procedure, prevent activation and engine start, and keep clear of rotating parts. A dark READY lamp is not proof of safety. Never measure winding resistance or insulation on a connected, energised or inadequately isolated system, and make no live phase measurement without the OEM procedure, training and equipment.
