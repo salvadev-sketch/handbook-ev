@@ -3,8 +3,8 @@
 Rebuilds each handbook module as ONE A4-landscape, two-column PDF from two source books
 (Book 1: "EV & Hybrid Technician Notes"; Book 2: "EV & Hybrid Master Technician Handbook").
 
-**Private repository only.** The per-task files contain text taken from the source books.
-Do not commit the source PDFs, extracted images or finished PDFs (see `.gitignore`).
+**Public repository.** The per-task files contain text derived from the project's source notes.
+Do not commit the source PDFs, extracted third-party images or finished PDFs (see `.gitignore`).
 
 ## Layout
 - `pipeline/` shared tools: source parsing, equation rendering (stacked fractions), page layout.
