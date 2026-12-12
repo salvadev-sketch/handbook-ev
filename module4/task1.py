@@ -84,7 +84,7 @@ def parse(path):
         elif l.startswith('$$ '): add(KeepTogether(equation(l[3:],True)))
         elif l.startswith('$ '): add(KeepTogether(equation(l[2:],False)))
         elif l.startswith('!fig '):
-            k,cap=l[5:].split('|'); add(figure_block(Diagram(DIAG[k]),cap))
+            k,cap=l[5:].split('|'); d=DIAG[k]; add(figure_block(d() if callable(d) else Diagram(d),cap))
         elif l.startswith('!img '):
             p,cap,h=l[5:].split('|'); p=os.path.join(os.environ.get('IMGROOT','.'),p)
             w0,h0=PI.open(p).size; sc=min((CW-4)/w0,float(h)/h0)
