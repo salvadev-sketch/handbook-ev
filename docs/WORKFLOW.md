@@ -29,3 +29,19 @@ builds and has been checked. Do not edit another person's task file without tell
 - Many Book 1 images do not match the lesson they sit in; use only relevant ones.
 - Book 2 equations arrive as raw LaTeX with lost symbols; rebuild from context.
 - Paths in the scripts point at a local working folder; adjust `SRC` / image paths for your machine.
+
+## Module 3 tasks
+Plan: `docs/module-3-map.md` (two-book overlap map). Task report: `docs/module-3-task1-report.md`.
+| Task | Lessons | Status |
+|---|---|---|
+| 1 | 3.1-3.4 power-electronics intro, inverter architecture, power semiconductors, three-phase bridge switching | built, checked (branch `m3-task1`) |
+| 2 | PWM and phase-current control, switching losses, gate drive | not started |
+| 3 | DC link, DC-link faults, inverter protection, thermal management, output waveforms | not started |
+| 4 | DC-DC converter, onboard charger, EMI material, motor-control communication | not started |
+| 5 | Motor fundamentals, PMSM, induction, switched reluctance, motor comparison | not started |
+| 6 | Torque-speed control, frequency, regeneration, losses, e-axle | not started |
+| 7 | Position sensing, temperature sensing, windings, bearings, eccentricity, torque ripple, noise | not started |
+| 8 | Waveform analysis, advanced PMSM and induction diagnosis, DTCs, integrated diagnosis, workshop cases | not started |
+| 9 | assemble module PDF, contents, figure numbers, page-by-page checks | not started |
+
+Source PDFs are read from `sources/` (override with `B1_PDF` / `B2_PDF`). Module 3 figures are drawn by `module3/figs.py` (`M3_IMG` sets the output folder).
