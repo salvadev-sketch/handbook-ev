@@ -1,5 +1,6 @@
 import pdfplumber,re,json,sys
-SRC='/mnt/user-data/uploads/EV_Hybrid_Technician_Notes_ComicRelief.pdf'
+import os
+SRC=os.environ.get('B1_PDF',os.path.join(os.path.dirname(os.path.abspath(__file__)),'..','sources','Book1_EV_Hybrid_Technician_Notes.pdf'))
 pdf=pdfplumber.open(SRC)
 def fonts_of(cs): return {c['fontname'].split('+')[-1] for c in cs}
 def parse(first,last):
