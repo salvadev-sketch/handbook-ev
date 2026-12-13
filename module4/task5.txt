@@ -1,0 +1,254 @@
+# 4.15 Hybrid Vehicle Launch
+Launch moves the vehicle from rest, forward or in reverse. The drivetrain must overcome inertia, rolling and drivetrain resistance and any gradient. Many hybrids launch on the motor alone, which gives torque from near zero speed, with the engine off.
+## States at a standstill
+|Vehicle condition|Engine|Electric machine|HV system
+|Off|Off|Off|Disabled
+|READY, engine stopped|Off|Available|Active
+|READY, engine charging|Running|Generating or controlled|Active
+|READY, engine running|Running|Motoring or generating|Active
+## Electric launch sequence
+1. The vehicle is stationary in READY and the driver selects Drive.
+2. The hybrid ECU reads the pedal and calculates the requested wheel torque.
+3. Battery power availability is checked.
+4. The inverter supplies controlled current and the motor produces torque.
+5. Torque passes through reduction gear, differential, drive shafts and hubs, and the vehicle moves.
+The pedal is a **demand** signal, not a direct motor-current or throttle control. The same position can give different torque depending on speed, SoC, motor speed, engine state, traction, temperatures and stability-control requests.
+## Wheel torque
+$ T_{wheel}=T_{motor}\times G\times\eta
+G is the total reduction ratio and η the drivetrain efficiency.
+### Worked example
+**Given:** motor 180 N·m, ratio 9 : 1, efficiency 0.94.
+$$ T_{wheel}=180\times9\times0.94=1522.8\,\mathrm{N\,m}
+This is the total at the wheel side, not at each wheel. A power split needs a different relationship.
+## When the engine joins the launch
+High pedal demand, low SoC or discharge power, a cold or hot battery, heating, engine warm-up, a motor limit, operating strategy or protection can start the engine at once or early in the launch. MG1 or the starting machine cranks, combustion begins, motor torque is adjusted and the two sources are blended, all without an unacceptable torque disturbance.
+|Architecture|Launch behaviour
+|Series|Traction motor drives; engine only generates
+|Parallel|Motor may give initial torque while the engine starts or joins
+|Power split|MG2 gives traction; MG1 influences engine speed; often electric first
+|Mild|Assistance depends on design; electric-only launch is not universal
+## Torque ramping
+Torque is usually built up progressively to limit driveline shock, wheel slip, sudden movement and gear and shaft stress.
+!fig ramp|Simulated motor torque ramp for a 150 N·m request. Illustrative values, not an OEM calibration.
+## Creep and hill launch
+**Creep** is slow movement under a small controlled torque with Drive or Reverse selected, brake released and no pedal, produced by motor, engine or both. Too much gives poor parking control and collision risk; too little, where expected, draws complaints. **Launch** is acceleration from rest in response to demand.
+On a **hill** more wheel torque is needed. The system may raise motor torque, start the engine, combine both and coordinate brake hold. High current at low speed makes limits show: low SoC, battery temperature, discharge power, motor or inverter temperature or traction can reduce it.
+## Traction control
+If wheel torque exceeds tyre grip, the wheels slip. Using wheel and vehicle speed, pedal, motor and engine torque, steering angle, yaw rate and lateral acceleration, the system may cut torque, brake individual wheels or alter the ramp. "No power when starting off" on a slippery surface may be intended intervention.
+## Launch data and complaints
+Read pedal position, target drive torque, target and actual motor and engine torque, motor and engine speed, SoC, discharge-power limit, battery current and traction intervention.
+|Complaint|Possible cause
+|Slow to move off|Torque limit, battery power, motor limit
+|Delayed acceleration|Ramp strategy, engine-start transition, control
+|Jerk at launch|Torque transition, mount, driveline play, control
+|Unexpected movement or rolling|Creep strategy, brake hold, driver input
+|Weak hill launch|Motor power, engine torque, thermal limit
+|Wheel spin|Low grip, tyres, traction control
+## Workshop case: slow launch, better at speed (simulated)
+|Parameter|Reading
+|Accelerator|76 %
+|Motor torque requested; actual|145 N·m; 52 N·m
+|Engine start request; speed|Yes; 1,050 rpm
+|Battery SoC; discharge limit|16 %; severely restricted
+|Traction intervention; temperatures|None; normal
+The motor falls 145 − 52 = 93 N·m short. Traction control is not the cause; the restricted discharge power is the primary direction. Confirm the restriction reason and engine contribution by the OEM procedure before condemning anything.
+
+# 4.16 Low-Speed Electric Operation
+The motor drives the vehicle with the engine off, typically in traffic, parking and residential streets. The engine is not disabled: the hybrid ECU starts it whenever its strategy requires.
+!fig ev|Electric propulsion and regeneration use the same path in opposite directions (schematic prepared for this handbook).
+It avoids running the engine at inefficient light load, cuts fuel use, noise and idling, and lets torque be controlled precisely. It is not energy-free: the HV battery supplies it.
+## Motor control at low speed
+In a permanent-magnet synchronous motor, field-oriented control separates current into I<sub>d</sub>, linked to flux, and I<sub>q</sub>, mainly linked to torque. Within electrical and thermal limits:
+$ T_{m}\propto I_{q}
+Motor speed follows wheel speed through the reduction ratio:
+$ RPM_{motor}=RPM_{wheel}\times G
+### Worked example
+**Given:** wheel speed 100 rpm, ratio 8 : 1.
+$$ RPM_{motor}=100\times8=800\,\mathrm{rpm}
+## Conditions for keeping the engine off
+|Factor|Why the engine may start
+|Battery SoC|Recharge, keep a reserve, prevent over-discharge
+|Battery temperature|Cold or hot limits discharge
+|Accelerator demand|Exceeds motor and battery capability
+|Vehicle speed|EV range of the design exceeded
+|Engine temperature|Warm-up or emissions strategy
+|Cabin heating|Engine heat needed
+|Component temperature|Motor, inverter or battery derating
+|Fault|EV inhibited or fallback strategy
+## Battery energy used
+Power follows P = V × I (lesson 4.9; 320 V at 75 A is 24 kW).
+### Worked example: energy over time
+**Given:** 24 kW for 10 minutes.
+$$ E=24\,\mathrm{kW}\times\frac{10}{60}\,\mathrm{h}=4\,\mathrm{kWh}
+An idealised figure; losses, accessories and changing demand alter real use.
+## Cooling at low speed
+Little ram air flows through heat exchangers in slow traffic, so pumps, fans, valves, chillers and sensors matter. A hot battery, inverter or motor reduces discharge power, current or torque with no mechanical fault.
+## EV request, permission and active state
+|Status|Meaning
+|EV requested|A driver or system request exists
+|EV permitted|Conditions allow it
+|EV active|The vehicle is actually in electric mode
+Do not treat these as the same. Read them with engine status and start request, inhibit reason, pedal, motor torque request and actual, speeds, SoC, discharge limit, current and temperatures.
+## Workshop case: engine starts as soon as Drive is selected (simulated)
+|Parameter|Reading
+|SoC; battery temperature|34 %; 11 °C
+|EV request; permission|On; no
+|Inhibit reason|Battery discharge-power limitation
+|Motor; inverter temperature|18 °C; 20 °C
+|DTCs|None in initial scan
+1. Reproduce under the customer's conditions and record temperature, SoC, mode, speed and start timing.
+2. EV is requested but not permitted because discharge power is limited.
+3. Check battery temperature, cell voltage spread, resistance indicators, BMS protection, sensor plausibility and OEM permission criteria.
+34 % SoC does not prove the battery can deliver the power needed. Find why discharge is restricted before judging the battery; the engine start may be a correct response.
+|Symptom|Possible cause
+|EV unavailable with a warning|DTC, interlock, battery, inverter or motor fault
+|EV unavailable without a warning|Normal restriction or strategy
+|Slow in EV mode; poor electric launch|Battery power or motor limit
+|EV cuts out intermittently|Temperature, SoC threshold, demand
+|SoC falls rapidly|High consumption, capacity or unusual load
+|Motor temperature rises|Cooling fault or overload
+
+# 4.17 Acceleration Power Flow
+In acceleration the hybrid must add kinetic energy as well as overcome road load, using several pathways at once. A technician needs to know where energy comes from, where it goes and what is limited.
+$ E_{k}=\frac{1}{2}\,m\,v^{2}
+E<sub>k</sub> is in joules, m in kg and v in m/s. Energy rises with the square of speed: going from 20 to 40 km/h raises it four times, not twice.
+## Pathways by architecture
+**Parallel:** both torques add mechanically and the transmission ratio sets wheel torque; 65 kW from the engine and 35 kW from the motor give 100 kW before downstream losses.
+**Power split:** engine power drives the wheels and MG1; MG1 feeds MG2; the battery supplies the rest; MG1 also holds engine speed. The battery need not supply all the motor's power.
+## Battery power
+The BMS controls output according to SoC, cell voltage and deviation, current, temperature, internal resistance, discharge limit and state of power.
+### Worked example
+**Given:** 350 V, 120 A discharge.
+$$ P=350\times120=42000\,\mathrm{W}=42\,\mathrm{kW}
+## Inverter and motor
+The inverter turns DC-link voltage into three-phase current by PWM, using field-oriented, direct-torque or other OEM control. Torque and power are linked through speed (lesson 4.12).
+### Worked example: MG2 contribution
+**Given:** 180 N·m at 4,000 rpm.
+$$ P=\frac{180\times4000}{9550}\approx75.4\,\mathrm{kW}
+## Electrical supply to the motor
+### Worked example (simulated)
+**Given:** MG1 output 25 kW, battery 35 kW, motor and inverter efficiency 0.92.
+$ P_{electrical}=25+35=60\,\mathrm{kW}
+$$ P_{mechanical}=60\times0.92=55.2\,\mathrm{kW}
+Motor-generators convert power and do not create it; each conversion loses some.
+## By demand and speed
+|Demand|Typical behaviour
+|Light|Motor gives most initial torque; engine may stay off
+|Moderate|Engine may start; motor assists
+|Strong|Engine and motor output rise, battery discharge rises, MG1 may generate
+|Maximum|All permitted power, within limits
+
+|Speed|Typical behaviour
+|Low|Strong motor torque; engine off or starting; current rises quickly
+|Middle|Engine and motor blended; engine-driven generation possible
+|High|Motor torque falls near speed limits, field weakening where used; engine share grows
+## What limits acceleration
+|Source|Limits
+|Battery|SoC, temperature, cell deviation, internal resistance, discharge limit
+|Inverter|Temperature, current, DC-link voltage, device protection, gate drive
+|Motor|Winding temperature, speed, torque limit, resolver, field weakening
+|Engine|Fuel pressure, airflow, turbocharger, ignition, knock, temperature
+|Drivetrain|Gearbox, differential, shafts, couplings, losses
+|Tyres|Traction
+
+|Condition (simulated)|Battery discharge power|Assistance
+|Normal SoC|45 kW|High
+|Reduced SoC|25 kW|Restricted
+|Severe limitation|8 kW|Strongly limited
+The motor can be healthy in all three. Decide whether the limit is normal restriction, battery protection, temperature or a fault. The engine may compensate only as far as it is able.
+## Workshop case: loses power under load (simulated)
+|Parameter|Value
+|Accelerator|95 %
+|Engine target; estimated torque|210 N·m; 205 N·m
+|MG2 target; actual torque|150 N·m; 72 N·m
+|Battery SoC; discharge limit|24 %; reduced
+|Battery, motor, inverter temperature|Normal
+The engine is close to target; MG2 is 150 − 72 = 78 N·m short; temperatures do not explain it. Investigate why discharge power is restricted, SoC and cell voltages under load, resistance data, BMS, motor and inverter limitation status, DTCs and freeze frames. Do not replace motor or inverter on this evidence.
+**Workflow:** confirm conditions (SoC, temperature, gradient, mode, load), scan all modules, compare requested with actual torque, evaluate restrictions, find the cause and verify.
+
+# 4.19 Regenerative Braking
+Regenerative braking turns part of the vehicle's kinetic energy into electricity and stores it in the HV battery when conditions permit. A conventional vehicle turns it mostly into heat.
+## Sequence
+1. The driver releases the accelerator or brakes; the controller sets the braking torque required.
+2. The wheels drive the machine, which produces torque opposing rotation and generates.
+3. The inverter controls the current and returns DC to the link.
+4. The BMS sets what the battery may accept.
+5. Friction brakes supply the rest.
+The rotating rotor induces voltage in the stator; where the inverter gives current a path, the current produces the opposing torque. With a motoring-positive convention, motor torque reads negative in regeneration; signs depend on the maker.
+|Operating condition|Machine|Energy flow
+|Acceleration or cruise assist|Motoring|Electrical to mechanical
+|Regenerative braking|Generating|Mechanical to electrical
+|Restricted regeneration|Reduced generation|Partly recovered
+## Power and energy recovered
+### Worked example 1: charging power
+**Given:** 360 V, 45 A charging.
+$$ P=360\times45=16200\,\mathrm{W}=16.2\,\mathrm{kW}
+### Worked example 2: one event
+**Given:** 12 kW into the battery for 8 s.
+$$ E=12\times\frac{8}{3600}\approx0.0267\,\mathrm{kWh}
+### Worked example 3: mechanical power
+**Given:** 3,000 rpm, torque −100 N·m.
+$ \omega=\frac{2\pi N}{60}=\frac{2\pi\times3000}{60}\approx314.2\,\mathrm{rad/s}
+$$ P=T\,\omega=-100\times314.2\approx-31.4\,\mathrm{kW}
+The sign shows power leaving the mechanical system. The battery receives less than 31.4 kW because of losses.
+## Kinetic energy available
+### Worked example 4: slowing from 80 to 20 km/h
+**Given:** mass 1,800 kg; speeds 22.22 m/s and 5.56 m/s.
+$ \Delta E=\frac{1}{2}\,m\,(v_{1}^{2}-v_{2}^{2})
+$$ \Delta E\approx416667\,\mathrm{J}\approx0.116\,\mathrm{kWh}
+### Worked example 5: stopping from 72 km/h
+**Given:** mass 2,000 kg, 20 m/s to rest; assumed overall recovery efficiency 70 %.
+$ E_{k}=\frac{1}{2}\times2000\times20^{2}=400000\,\mathrm{J}\approx0.111\,\mathrm{kWh}
+$$ E_{recovered}=0.111\times0.70\approx0.078\,\mathrm{kWh}
+Recovery also depends on gradient, torque, efficiencies, charge acceptance and friction share. Single events are small; stop-start driving accumulates them.
+## Brake blending
+The brake controller coordinates regenerative torque, hydraulic pressure, ABS, stability control, wheel speeds and battery limits.
+|Contribution at the wheels (illustrative)|Torque
+|Regenerative|650 N·m
+|Friction|350 N·m
+|Total requested|1,000 N·m
+If the battery cannot accept charge, regeneration falls and friction braking rises; the driver should feel consistent braking.
+## Why regeneration is limited
+|Limit|Effect
+|High SoC|Little capacity to accept energy
+|Cold or hot battery|Charge current restricted
+|Very low speed|Capability falls; friction brakes finish the stop
+|ABS, traction or stability control; low grip|Torque reduced to keep stability
+|High speed|Voltage, current and power limits
+|Inverter temperature|Current reduced; check pump, flow, exchangers and sensor
+|HV, sensor, brake-control or network fault|Reduced or disabled
+The BMS also weighs maximum cell voltage, imbalance, state of health, resistance and cooling capability.
+|Battery SoC (example, not an OEM limit)|Available regenerative power
+|30 %|70 kW
+|60 %|70 kW
+|85 %|55 kW
+|95 %|20 kW
+|99 %|3 kW
+
+|Parameter (simulated)|Value
+|SoC; battery temperature|92 %; 39 °C
+|Regenerative power requested|35 kW
+|Charging power permitted; actual|8 kW; 7.5 kW
+Keep requested, permitted and delivered regeneration and the friction share distinct.
+## Architectures and engine behaviour
+In parallel hybrids the drivetrain turns the motor; in series hybrids the traction motor recovers directly; in power splits MG2 regenerates and MG1 may manage engine speed. Combustion may stop, or the engine may be turned without fuel to add engine braking: rotation does not prove injection.
+## Diagnostic data
+|Scan parameter|Purpose
+|Brake pedal, brake pressure, deceleration request|Driver and system demand
+|Regenerative torque requested and permitted; actual motor torque|Request, limit, response
+|Motor speed|Operating condition
+|SoC, charge-power and current limit, battery temperature|Charge acceptance
+|Battery voltage and current|Actual charging
+|Friction brake request; ABS status|Blending and intervention
+## Workshop case: weak regeneration (simulated)
+|Parameter|Reading
+|Speed; SoC; battery temperature|65 km/h; 96 %; 32 °C
+|Regenerative torque requested; permitted|−120 N·m; −25 N·m
+|Actual motor torque|−24 N·m
+|Charging power limit|5 kW
+|ABS; hybrid DTCs|Inactive; none
+The motor delivers almost all that is permitted. High SoC and a low charge limit point to restricted charge acceptance, not motor failure; friction brakes compensate.
+### Second case (simulated)
+Pedal 35 %, request −90 N·m, actual −25 N·m, SoC 97 %, 24 °C, charge limit 4 kW, 2,200 rpm, inverter 48 °C, no ABS. The charge limit is a strong explanation, not proof of a failed BMS or battery. Check cell data, permitted current and voltage limits and DTCs, then verify when higher regeneration should be allowed.
+## Safety
+Regeneration never replaces the friction brakes. Do not test a suspected brake fault on public roads; keep a vehicle with abnormal braking out of service until verified. Never overcharge a battery or road-test unsafely to force regeneration.
