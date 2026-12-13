@@ -1,0 +1,248 @@
+# 4.20 Battery Charging During Operation
+A conventional hybrid does not plug in. It maintains its high-voltage (HV) battery while operating, through engine-driven generation, regenerative braking and redistribution of power between motor-generators. A PHEV adds external charging (lesson 4.4).
+## Engine-driven charging
+The hybrid ECU decides that charge or electrical power is needed and commands the engine; torque through the power split drives MG1; the inverter manages the electricity; and the BMS supervises what the battery may accept. The engine can propel the car at the same time. Raising generator torque through inverter current loads the engine more, so generator torque is part of engine-load management.
+## Where the electricity goes
+|Destination|Use
+|MG2|Propulsion torque
+|HV battery|Storage
+|DC-DC converter|12 V supply
+|Other HV loads|As permitted
+### Worked example: remaining power (simulated)
+**Given:** MG1 generates 22 kW; MG2 uses 12 kW; other demand 2 kW.
+$$ P_{remaining}=22-12-2=8\,\mathrm{kW}
+About 8 kW is left for the battery before losses. An MG1 generating at 22 kW does not mean the battery charges at 22 kW.
+## Charging strategies
+- **SoC restoration:** below the target range, engine operation and generation increase.
+- **Engine surplus:** output above immediate propulsion demand is turned into electricity.
+- **Regenerative charging:** deceleration energy is recovered (lesson 4.19).
+- **Combined management:** generation, electric drive, charging, discharging and regeneration alternate through a drive.
+The current can reverse at steady road speed. This is normal. Scan-tool sign conventions differ (lesson 4.9).
+## Why the battery is not kept full or empty
+A full battery could not absorb braking energy. A very low one loses assistance, starting support in some designs, reserve and performance. The target range balances these with battery life, engine efficiency and thermal control.
+## Power and energy
+### Worked example 1: charging power
+**Given:** 320 V, 30 A.
+$$ P=320\times30=9600\,\mathrm{W}=9.6\,\mathrm{kW}
+### Worked example 2: energy in 5 minutes
+$ t=\frac{5}{60}\approx0.0833\,\mathrm{h}
+$$ E=P\,t=9.6\,\mathrm{kW}\times\frac{5}{60}\,\mathrm{h}=0.8\,\mathrm{kWh}
+### Worked example 3: generator input power
+**Given:** 15 kW electrical output needed; generator efficiency 0.92 (illustrative).
+$ P_{electrical}=\eta\,P_{mechanical}
+$$ P_{mechanical}=\frac{15\,\mathrm{kW}}{0.92}\approx16.30\,\mathrm{kW}
+The difference becomes heat. Losses arise in the engine, friction, copper and iron, inverter switching and conduction, wiring and battery resistance.
+## Charging limits
+|Condition|Response
+|High SoC; low or high battery temperature|Charging current or power reduced
+|Cell-voltage limit or imbalance|Restricted, stopped or strategy adjusted
+|Inverter temperature; motor-generator fault|Generation reduced or disabled
+|HV isolation or communication fault|HV restricted or fallback mode
+The BMS reports the permitted power and the hybrid controller trims engine torque, MG1 torque and power flow to match. A low charging rate is not automatically a generator failure.
+## Live data
+Read SoC and target; battery voltage, current, temperature and charge-power limit; MG1 speed, target and actual torque; engine speed and torque; inverter temperature; and DTCs together. High requested but low actual generation may mean engine output, MG1 or inverter limit, charging restriction, heat, sensor or control fault.
+## Workshop case: SoC stays low, engine runs often (simulated)
+|Parameter|Reading
+|SoC; target|28 %; 50 %
+|Engine|Running, 1,850 rpm
+|MG1 torque target; actual|42 N·m; 39 N·m
+|Battery current; voltage|18 A charging; 280 V
+|Charge-power limit; HV DTCs|12 kW; none
+$$ P=280\times18=5040\,\mathrm{W}=5.04\,\mathrm{kW}
+Charging at 5.04 kW is within the 12 kW limit; a limit is not a target. The data fit normal SoC restoration, but that does not close the complaint. Compare with OEM data, and if SoC does not recover check capacity and state of health, cell deviation, resistance, current-sensor accuracy, MG1, inverter, engine torque, thermal limits and bulletins. Low SoC alone justifies no replacement.
+|Charging method|Energy source and mechanism
+|Engine-driven|Fuel; engine drives a motor-generator
+|Regeneration|Kinetic energy; traction motor generates
+|External (PHEV)|Grid; onboard or external charger
+
+# 4.21 Hybrid Energy Management
+Energy management decides how energy is used, shared, stored and recovered: when the engine runs, when to drive electrically or assist, when to charge, how much to regenerate and how to respect limits. The aim is to meet demand while balancing competing objectives.
+|Objective|Purpose
+|Fuel efficiency; emissions|Avoid unnecessary fuel use; keep engine and catalyst in condition
+|Performance; drivability|Deliver requested torque smoothly
+|Battery protection; SoC|Safe voltage and temperature; keep a reserve
+|Energy recovery|Capture deceleration energy
+|Thermal protection; reliability|Limit heat, current, voltage and torque
+These conflict: maximum regeneration may be wanted when a cold or full battery cannot take it, and heavy electric drive now can leave little assistance later.
+## Who decides
+|Controller|Role in energy management
+|Hybrid control unit (HCU)|Mode, torque split, energy strategy
+|Engine ECU|Combustion, engine torque, emissions
+|BMS|Battery state and power limits
+|Motor control and inverter|Motor torque and power conversion
+|Transmission or power-split control|Drivetrain conditions
+|Brake ECU|Blending of regenerative and friction braking
+Inputs include pedal and brake, vehicle, engine, motor and wheel speeds, engine, battery, motor and inverter temperatures, SoC, voltage, current, gradient and brake-system status. The loop repeats continuously: evaluate demand and limits, choose a mode, calculate torque and power requests, command, monitor, adjust.
+## Operating modes
+|Mode or condition|Typical strategy
+|Start-up|Initialise and check readiness
+|Low speed|EV drive when permitted
+|Moderate acceleration|Engine plus motor as needed
+|Strong acceleration or uphill|Combined power
+|Cruising|Efficient engine operation, assistance or SoC recovery
+|Deceleration; stop|Regeneration; engine off when permitted
+|Low SoC|More engine operation or less assistance
+|High SoC|Less charging and possibly less regeneration
+|Battery cold or components hot|Power and charging restricted
+These are typical, not universal. Engine start and stop conditions are listed in lesson 4.22, and are not set by the accelerator alone.
+## Torque allocation
+On a common shaft, torques add:
+$$ T_{total}=190+110=300\,\mathrm{N\,m}
+In a power split, engine and MG2 torque must not simply be added: gear and shaft relationships apply (lesson 4.14).
+## SoC as a variable
+High SoC permits electric drive and less generation but limits regeneration. Low SoC brings more engine operation and generation and less assistance, keeping a reserve for essentials. Two batteries at 45 % may be treated differently if temperature, health or power capability differ.
+## Example decision (simulated)
+At 55 km/h on a flat road, 12 % pedal, SoC 61 %, battery 27 °C and a warm engine, demand is low, so the ECU may stop combustion and drive on MG2. If pedal demand rises to 65 %, battery current rises, the engine may start and the two combine, with the transition managed for drivability.
+## Power and thermal limits
+|Limit|Causes|Possible response
+|Discharge power|Low SoC, temperature, cell voltage, resistance, ageing, fault|Less assistance, more engine, limited acceleration
+|Charge power|High SoC, temperature, cell voltage, imbalance, protection|Less generation and regeneration, more friction braking
+|Motor or inverter temperature|Long climbs, high load, cooling|Torque or current limited
+|Engine or coolant temperature|Cooling capacity|Strategy changed or power limited
+On a long climb, rising motor and inverter temperature with limited discharge power can reduce acceleration as protection, not failure. Efficiency gives way to performance, safety, emissions or battery protection when needed.
+## Workshop case: high fuel use, weak assistance (simulated)
+|Parameter|Reading
+|SoC; target; battery temperature|23 %; 52 %; 35 °C
+|Engine|Running, 2,200 rpm, torque raised
+|MG2 torque requested; actual|125 N·m; 68 N·m
+|Discharge limit; actual discharge|9 kW; 7.6 kW
+|Hybrid DTCs|None
+SoC is far below target, MG2 delivers much less than requested and discharge is near its limit, so the engine is probably compensating while the system restores charge. Find why power is limited: cell deviation, state of health, resistance, temperature, restriction reason, current sensor and BMS data. Do not condemn MG2.
+**Approach:** define the complaint, reproduce the conditions, scan all controllers, identify the commanded mode, compare requested with actual power, identify limits, then confirm the cause and verify.
+
+# 4.23 Hybrid ECU and Control Architecture
+Several control units run a hybrid as one powertrain. The hybrid control unit (HCU) usually coordinates, but names, hierarchy and integration vary. It exchanges requests with other controllers, which do the detailed control: it does not itself switch inverter transistors or fire injectors.
+|Controller|Primary responsibility
+|HCU|Mode, torque allocation, start and stop, energy, thermal and fault coordination
+|Engine ECU|Throttle, fuel, ignition, speed, emissions, engine torque and its limits
+|BMS or battery ECU|Voltage, current, temperature, SoC, SoH, balancing, protection, power limits
+|Motor control and inverter|Motor torque and speed, phase current, PWM, rotor position, protection
+|Brake ECU|Braking demand, regeneration blending
+|ABS and ESC|Wheel slip and stability
+|Transmission ECU|Gear or transmission control, where fitted
+|Gateway|Routing between networks
+The engine ECU judges a torque request against speed, airflow, coolant temperature, knock, fuel delivery and protection limits. A request is not proof of delivery.
+## Battery limits in control
+|Battery data (simulated)|Value
+|SoC; temperature; status|42 %; 31 °C; normal
+|Maximum discharge; charge power|36 kW; 24 kW
+If discharge falls to 8 kW, assistance is cut and engine share may rise; if charge acceptance is restricted, regeneration falls and friction braking rises.
+In a second simulated reading, the driver asks for 30 kW while the battery permits only 12 kW at 35 % SoC and 52 °C; the HCU must keep within 12 kW.
+## Centralised, distributed and integrated
+A central HCU may supervise most functions, or control may be distributed with controllers exchanging requests, limits, status and feedback. A power control unit may house inverter, DC-DC converter and motor control in one case, yet contain several independent control sections.
+## Request, permission, execution, feedback
+|Simulated data|Value
+|Motor torque requested; permitted; actual|150; 90; 88 N·m
+|Discharge limit; inverter temperature|12 kW; normal
+The motor follows its permission closely, so it is not shown to be faulty. Find why permission is restricted.
+## Networks
+Controllers communicate by CAN, CAN FD, LIN, automotive Ethernet or OEM systems.
+|Sender|Typical content
+|HCU|Engine and motor torque requests, mode
+|Engine ECU|Speed, torque status, availability
+|BMS|SoC, temperature, voltage, current, limits
+|Inverter|Torque response, speed, current, DC-link voltage, temperature, status
+|Brake and ABS/ESC|Brake demand, wheel speed, intervention
+High-speed CAN uses a differential pair, CAN-H and CAN-L. Typically both sit near 2.5 V recessive; dominant CAN-H is about 3.5 V and CAN-L about 1.5 V. Two 120 Ω terminating resistors in parallel give about 60 Ω; this is not universal.
+|Network fault|Effect
+|Open wire|Segment loses communication
+|Short to ground or battery|Distorted signals or network failure
+|Missing ECU power or poor ground|ECU unavailable or intermittent
+|Gateway or termination fault|Loss between segments or poor integrity
+Losing BMS data can hide SoC, limits and temperature, so the system may restrict torque and regeneration, start the engine more or inhibit modes. A motor complaint can therefore be a network fault.
+## Diagnosis
+1. Scan every module and record DTCs before clearing; note which modules are missing.
+2. Check U-codes, invalid data and timeouts against the OEM network diagram.
+3. Check ECU power, grounds and connectors. Measure resistance only de-energised as specified; use an oscilloscope for waveforms.
+4. Compare start, torque, regeneration and mode requests with limits and actual response.
+5. Trace the abnormal value to sensor, controller, circuit, mechanism or software, repair and rescan.
+Several communication DTCs may share one supply, ground, gateway or bus fault. Do not replace every module named. Keep network tests separate from HV work where possible.
+## Workshop case: reduced electric propulsion (simulated)
+|Parameter|Reading
+|Accelerator|78 %
+|Motor torque requested; permitted; actual|145; 55; 53 N·m
+|SoC; discharge limit|61 %; 9 kW
+|Engine torque request; inverter temperature|Increasing; normal
+|Engine ECU; BMS|Communicating
+Actual follows permitted. Investigate why discharge power is only 9 kW: temperature, cell voltage, current restriction, BMS protection and battery DTCs.
+## Second case: reduced-power warning (simulated)
+The HCU reports a battery ECU communication fault, the engine ECU reports missing hybrid data and the battery ECU reports no communication with the HCU, while the inverter has no DTC. Identify which unit is really absent, check its supply and ground, then the CAN branch and gateway. The missing inverter DTC does not point to the inverter.
+
+# 4.24 Hybrid System Sensors and Actuators
+Sensors measure conditions and give the controllers inputs; actuators change the physical system. Control is a closed loop: condition, sensor, ECU processing, actuator command, physical response and feedback. A sensor can work electrically yet report wrongly, and an actuator can be correctly commanded yet fail to act.
+|Quantity|Typical application
+|Temperature|Battery, motor, inverter, engine
+|Position|Accelerator, rotor, throttle
+|Speed|Engine, motor, wheels
+|Current and voltage|Battery, DC link, cells, inverter
+|Pressure and flow|Brake, coolant, refrigerant, intake
+|State or switch|Brake, gear, interlock
+## Battery sensors
+**Temperature:** several NTC thermistors let the BMS limit power and run cooling.
+|Sensor (simulated)|1|2|3
+|Temperature|27 °C|29 °C|28 °C
+A fourth reading 81 °C may be real local heating or blocked airflow, or a bad thermistor, connector, wiring, short, reference or ground. Establish first whether it is real.
+**Voltage:** cell-group or block sensing shows over- and undervoltage, imbalance, sag and recovery. Compare at rest, under acceleration and regeneration and at different SoC and temperature.
+**Current:** Hall-effect, magnetic or shunt sensors give magnitude and direction for SoC, power and protection.
+## Position and speed sensors
+|Sensor|Use|Fault effects
+|Crankshaft|Engine speed and position, restart synchronisation|No restart, stall, DTC
+|Camshaft|Cylinder identification, injection and valve timing|Timing and starting faults
+|Resolver, encoder or Hall|Rotor position for current control|Torque limit, shutdown, no READY
+|Wheel speed|ABS, traction, speed, regeneration|Regeneration restricted
+Some drives estimate rotor position without a sensor.
+!img img_resolver.png|Exploded view of a resolver: rotor, wound stator, insulator and terminals.|150
+!img img_resolver_wave.png|Resolver signals over one rotation: constant excitation and the sine and cosine coil voltages whose envelopes encode rotor angle.|150
+### Pulse-type speed signal
+$ RPM=\frac{60\,f}{N}
+f is pulse frequency (Hz) and N pulses per revolution.
+$$ RPM=\frac{60\times120}{6}=1200
+Real tooth patterns and decoding vary.
+## Driver inputs
+The **accelerator pedal position (APP)** sensor expresses demand through two channels with different ranges, scaling or trends. Example (simulated): sensor 1 at 34 %, sensor 2 at 17 %, correlation normal, request 34 %. The channels need not be equal; know the OEM relationship. A fault can limit response, force fail-safe or prevent READY.
+**Brake inputs** (position, switch, pressure, stroke) govern blending, stop-start, launch and READY. A faulty one can upset hybrid behaviour with sound mechanical brakes. Pressure sensors also serve refrigerant, coolant, intake and transmission systems.
+## Signal types
+|Type|Behaviour
+|Analog|Varying voltage, often with 5 V reference, signal and ground
+|Thermistor|Resistance changes; NTC resistance falls as temperature rises
+|Digital|Switching states or pulse trains
+|Frequency|Value carried by pulse rate
+!fig ntc|Basic thermistor sensing circuit (schematic prepared for this handbook).
+## Actuators
+|Actuator|Function
+|MG1; MG2|Speed control, cranking, generation; propulsion and regeneration
+|Inverter|Motor power control
+|Throttle, injectors, ignition coils|Engine operation
+|Coolant pump, fans, valves, compressor|Thermal control
+|Brake actuators|Hydraulic pressure or force
+|Main contactors; precharge|Connect HV; limit inrush
+Control may be **PWM** (a 70 % duty signal is active about 70 % of each cycle, subject to convention), **on/off** switching for relays and contactors, or **motor control** of current, torque, speed and direction.
+## Failure modes
+|Sensor failure|Result
+|Open; short to ground; short to supply|Invalid, very low or very high signal
+|High resistance or corrosion|Biased or intermittent reading
+|Internal, thermal or mechanical|Frozen, erratic or hot-only fault
+|Interference|Noise
+
+|Actuator failure|Result
+|Open or shorted winding|No operation, excess current or shutdown
+|Seizure, wear, sticking, leakage|No, weak, noisy or slow response
+|Driver, supply, ground or heat|Command not executed or intermittent
+## Diagnosis
+**Sensor:** identify the parameter, check plausibility against related readings, read DTCs and freeze frames, inspect connector, wiring, reference, ground and signal, test to OEM data, then repair and verify.
+**Actuator:** confirm the command and the enabling conditions, check supply, fuse, relay, ground and wiring, check the control signal, verify physical operation and compare feedback. A sensor DTC does not prove a bad sensor; a command does not prove action.
+|Complaint|Sensor side|Actuator side
+|No engine restart|Crank or position signal|Cranking pathway
+|Weak acceleration|APP, battery current|Motor, inverter, engine
+|Poor regeneration|Brake demand, wheel speed, battery data|Motor and inverter response
+|Battery overheating|Temperature sensor|Fan, pump or valve
+|Intermittent READY|Plausibility, inputs|Contactor or starting path
+## Workshop case: weak after long drives (simulated)
+|Parameter|Reading
+|Battery temperature sensors 1, 2, 3|36, 39, 44 °C
+|Fan request; actual|85 %; low airflow
+|Discharge limit; SoC|Reduced; 52 %
+|DTC|Battery cooling performance fault
+The system asks for strong cooling but gets little air, so it limits discharge and uses the engine more. Check intake and ducts, fan contamination and drag, motor, supply, ground, control signal and controller, sensor accuracy and control logic. The battery may be healthy.
+## Safety
+Follow OEM isolation and voltage verification before HV exposure. Engines can restart and fans and pumps start unexpectedly; actuator tests can cause movement or torque, so secure the vehicle first. Never casually disconnect or probe HV circuits.
