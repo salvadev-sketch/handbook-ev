@@ -172,5 +172,5 @@ def lesson_3_4():
            'Never short inverter terminals to discharge capacitors.','Do not use an ordinary grounded oscilloscope probe on a switching node; use approved, correctly rated measurement equipment.','Never try to prove a suspected semiconductor short by applying uncontrolled HV power.'])
     F.append(h3('Key points'))
     F+=bl(['A two-level bridge has six switches in three legs; each leg ties its phase to either the positive or the negative rail.','The eight switching states are six active and two zero vectors.','Dead time prevents shoot-through; too much dead time distorts the output.',
-           'Antiparallel or reverse-conduction paths carry the inductive freewheeling current.','Gate-driver and supply faults can mimic a failed semiconductor, so confirm the root cause before replacing the inverter.'])
+           'Antiparallel paths carry the freewheeling current; gate-driver and supply faults can mimic a failed semiconductor, so confirm the root cause first.'])
     return F
