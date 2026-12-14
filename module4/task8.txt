@@ -1,0 +1,225 @@
+# 4.25 Hybrid System DTC Diagnosis
+A diagnostic trouble code (DTC) is stored when a controller detects a condition outside its permitted range. It shows what was detected, not necessarily which part failed. A motor performance code can arise from the motor, inverter, battery power limit, temperature, position sensor, communication or a mechanical restriction.
+## How ECUs detect faults
+|Method|What it checks
+|Electrical range|Signal too low (possible short to ground, open circuit or sensor fault), too high (short to supply, open circuit) or missing
+|Performance|Response far from command, even with an intact circuit
+|Plausibility|Values that should agree: engine speed and crank signal, motor and vehicle speed (allowing for ratio and mode), the two pedal channels, wheel speeds
+|Communication|Reception, timing, validity, counters and checksums
+|Thermal|Excess temperature, abnormal rise, sensor faults, poor cooling
+A plausibility code does not prove a sensor is bad: both readings may be correct and the operating condition abnormal.
+## Code structure and families
+In OBD-style codes the first character gives the system: **P** powertrain, **B** body, **C** chassis, **U** network. The same code can carry different diagnostic detail between makers, so confirm it for the vehicle, model year and powertrain.
+|Family (orientation only)|Possible area
+|P0Axx|Hybrid or HV system
+|P0Bxx; P0Cxx|Battery; hybrid propulsion or motor
+|P1xxx|Often manufacturer-specific
+|P3xxx|Further powertrain or manufacturer-defined
+|U0xxx|Network and communication
+P0A80 is commonly linked to hybrid battery deterioration or performance; some descriptions read "replace hybrid battery pack". Its criteria and repair decision are manufacturer-dependent, so the wording alone never justifies replacement.
+## Hybrid fault categories
+|Area|Typical code descriptions (numbers are OEM-specific)
+|Battery|Voltage or block deviation, deterioration, temperature high, cooling, current sensor, ECU communication, isolation
+|Motor-generator|MG1 or MG2 electrical, phase, position sensor, temperature, speed, torque performance, communication
+|Inverter and boost|Overtemperature, DC-link voltage, phase overcurrent, gate driver, boost converter, current sensor, internal
+|Power split|Engine speed control, MG1 speed control, MG2 torque control, speed relationship, transaxle, torque distribution
+|Energy management|Torque coordination, power limitation, regeneration restriction, start authorisation, mode transition
+|Other|Interlock (HVIL), DC-DC converter, coolant pump, charging
+## Status
+|Status|Meaning
+|Current or active|Detected now, by the module's logic
+|Pending|Detected, confirmation conditions not yet met; useful for intermittent faults
+|Stored or confirmed|Met the storage criteria; may no longer be present
+|Permanent (where supported)|Cleared only after the prescribed monitor passes
+## Primary and secondary codes
+A battery abnormality may store a battery code, then limit discharge power, reduce motor torque and raise a hybrid performance code, with more engine running and weak acceleration. Replacing the motor would be wrong. Do not assume the first code listed is the root cause; use timing, status, freeze frames, system logic and tests.
+## Freeze-frame and supporting data
+Freeze-frame data is the snapshot taken at detection: speed, engine rpm, SoC, battery voltage and current, coolant and ambient temperature, pedal, motor speed and torque. A fault during regeneration, restart, cold start or hot cruising may have different causes. Add occurrence counts, event history, software identification, monitor status and service bulletins.
+## DTC workflow
+1. Verify the complaint and its conditions.
+2. Scan **every** module and record codes, status and freeze frames before clearing.
+3. Separate the primary fault from secondary codes.
+4. Follow the OEM pinpoint test and prove the root cause.
+5. Repair, clear when appropriate and verify under the original conditions.
+## Common mistakes
+- Replacing the component named in the code, or clearing codes before recording data.
+- Scanning only the hybrid ECU, or ignoring freeze frames.
+- Treating secondary codes as root causes, or working from generic descriptions alone.
+A DTC tells you what the ECU detected. Your job is to find out why.
+
+# 4.26 Hybrid Live-Data Interpretation
+Live data shows what the system requests, what it permits, what components actually do and how energy flows. Never read a value alone: relate it to other values, the operating condition and the command.
+|Module|Important data
+|Hybrid control|Requested torque, mode, power distribution
+|BMS|SoC, voltage, current, temperature, charge and discharge limits
+|Motor and inverter|Torque, rpm, phase current, DC-link voltage, temperature, resolver status
+|Engine|Rpm, torque, load, throttle, fuel, airflow, coolant temperature, start/stop request and permission
+|Brake|Pressure, regeneration request, wheel speeds
+|Thermal|Pump speed, fan command, coolant temperatures
+## Requested, permitted and actual torque
+**Requested** is what the controller wants, **permitted** what the system allows now, **actual** what is delivered (often estimated by the ECU, so check the data definition).
+|Requested|Permitted|Actual|Interpretation
+|High|High|High|Normal delivery
+|High|Low|Low|System restriction: find why
+|High|High|Low|Component, control or feedback problem
+|Low|Low|Low|Normal low demand
+|High|High|Unstable|Investigate control, electrical or mechanical behaviour
+## Battery data
+The same SoC can give very different power, depending on temperature, imbalance and condition. Watch total and block voltages at rest, under load, in regeneration and during engine charging.
+$ V_{loaded}=V_{OC}-I\,R
+V<sub>OC</sub> is the unloaded voltage, I discharge current and R effective internal resistance. A large drop (for example 298 V to 267 V in acceleration, simulated) suggests resistance, weak blocks, high current, temperature or ageing, but does not prove failure.
+### Worked example: discharge power
+**Given:** 285 V, 35 A discharging.
+$$ P=285\times35=9975\,\mathrm{W}\approx9.98\,\mathrm{kW}
+Check temperature spread and limits together: 65 % SoC, 21–23 °C, 28 kW discharge and 24 kW charge limits may be normal if they match OEM data.
+## Machines, engine and modes
+|MG1 data (simulated)|Value
+|MG1 speed; torque|4,200 rpm; −38 N·m
+|Engine speed; SoC; battery current|1,800 rpm; 56 %; +12 A
+Negative torque may mean generation; confirm both sign conventions before concluding. In a power split, machine speeds are not fixed to road speed, and high engine rpm at low speed may be generation, SoC recovery, heating or thermal strategy.
+|Mode|Typical live data
+|EV drive|Engine 0 rpm; MG2 propulsion torque
+|Engine start|MG1 cranks; engine rpm rises
+|Combined|Engine and motor torque
+|Engine charging|MG1 generates; SoC recovers
+|Regeneration|Negative motor torque; battery receives power
+|Protection|Permitted torque or power below requested
+## Command against feedback
+|Cooling fan (simulated)|Value
+|Command; feedback|90 %; 35 %
+|Battery temperature; discharge limit|46 °C; reduced
+The request and response disagree. Check real operation, supply, ground, wiring resistance, control module, feedback circuit and mechanical drag before replacing the fan.
+## Correlating a reduced-acceleration snapshot
+|Parameter (simulated)|Reading
+|Accelerator|82 %
+|MG2 requested; permitted; actual|145; 58; 56 N·m
+|SoC; discharge limit|19 %; 8.5 kW
+|Battery temperature; current DTC|29 °C; none
+Demand is high, permission restricts it and MG2 follows the permission. Investigate the discharge limit (SoC protection, cell deviation, resistance, temperature, BMS), not the motor.
+## Live-data workflow
+1. Verify the complaint and scan all modules.
+2. Identify the operating mode.
+3. Record SoC, voltage, current, temperatures, limits, the three torques and speeds.
+4. Compare demand, permission, response and feedback.
+5. Identify the limiting system, confirm the root cause by test and compare data before and after under the same conditions.
+
+# 4.27 Powertrain Fault Diagnosis
+A fault in one part of a hybrid powertrain changes the behaviour of others. The aim is to find where energy, torque or control departs from what is expected, and prove why.
+|Fault category|Examples
+|Electrical|Connection resistance, open or short, insulation breakdown, contactor or precharge, supply and ground
+|Electronic|ECU, gate driver, sensor, resolver, current sensor, communication
+|Mechanical|Gears, bearings, differential, rotor, shafts, drag, backlash, lubrication
+|Thermal|Battery, motor or inverter overheating; coolant flow, pump or fan
+|Control and software|Torque coordination, state recognition, adaptation, calibration, initialisation
+!fig flow|Root-cause diagnostic sequence (prepared for this handbook).
+## Start from the symptom
+|Complaint|Diagnostic areas
+|Weak acceleration|Battery power limit, inverter, motor, engine, torque restriction
+|Engine runs constantly|SoC, temperature, heating demand, control, faults
+|Poor fuel economy|Engine strategy, charging, friction, thermal condition
+|Weak regeneration|Charge limit, brake blending, SoC, temperatures
+|No READY|HV safety, interlock, contactors, 12 V supply, communication
+|Whine or vibration|Motor, inverter, transaxle, bearings, mounts, shafts
+|Intermittent power loss|Temperature, connection, communication, insulation, control
+Ask when it happens: hot or cold, acceleration or braking, speed, EV mode, starting, heavy load, constant or intermittent. Then identify the affected pathway and follow any restriction upstream.
+## By system
+**Battery:** pack, block and cell voltages, current, temperatures and limits. With SoC 35 %, 270 V, a 7 kW limit and MG2 requested 140, permitted 50, actual 48 N·m (simulated), investigate the 7 kW limit.
+**Inverter:** is torque requested and permitted, the inverter enabled, DC-link voltage present, position feedback valid, phase currents responding, a protection state active? A high temperature code does not prove the power module failed.
+**Motor-generator:** correlate speed, commanded and actual torque, phase current, temperature, position and noise. A motor can be electrically sound but mechanically damaged, or healthy but starved by inverter, battery or position feedback.
+!img img_stator.png|Stator winding with a local burn mark: the kind of physical damage that electrical testing and inspection must confirm.|130
+**Engine:** misfire, compression, fuel, ignition, airflow, throttle, exhaust or overheating faults still apply, but the hybrid ECU starts, stops and loads the engine, so read hybrid data too. "Revs high, accelerates poorly" does not prove slip.
+**Transaxle:** relate noise to vehicle speed, motor and engine rpm, torque direction and regeneration; then check lubricant, fluid temperature and mechanical condition. Delayed Drive or Reverse engagement, where clutches exist, needs command and pressure checks.
+## MG1 speed example (simulated)
+|Parameter|Value
+|Engine speed|1,500 rpm
+|MG1 actual; expected by scanner|4,800; 3,900 rpm
+|MG1 position status; DTC|Intermittent; active
+Check position and speed data, inverter control, then mechanics. The expected value cannot be re-checked without the ring speed and tooth counts.
+### Worked example: finding ring speed
+**Given:** N<sub>s</sub> = 30, N<sub>r</sub> = 78, carrier 2,000 rpm, sun 3,000 rpm (idealised).
+$ 30(3000)+78\,\omega_{r}=108(2000)
+$$ \omega_{r}=\frac{216000-90000}{78}\approx1615\,\mathrm{rpm}
+## Voltage drop under load
+### Worked example: one battery block (illustrative)
+**Given:** unloaded 7.8 V, 20 A, resistance 0.025 Ω.
+$$ V_{loaded}=7.8-20\times0.025=7.3\,\mathrm{V}
+**Interpretation:** a 0.5 V drop. Compare blocks under equal current, temperature, SoC and timing against OEM limits.
+## Verification after repair
+1. Confirm the root cause was corrected and disturbed connectors, wiring, coolant joints, covers and safety devices are restored.
+2. Scan for current, pending, history and new codes.
+3. Check live data against OEM limits.
+4. Run the specified functional tests: READY, engine start, electric and assisted drive, regeneration.
+5. Road-test if authorised: smooth transitions, no noises or warnings.
+6. Final scan and report, including any limitations. A warning light going out is not proof of repair.
+## Safety
+Follow OEM isolation, use rated PPE and instruments, prove absence of voltage and allow capacitor discharge. An engine stopped or READY off does not mean de-energised. Never casually insulation-test connected electronics; machines generate when turned; fans, pumps and engines can start. Do not road-test an unsafe vehicle.
+
+# 4.28 Hybrid Workshop Diagnostic Cases
+All readings are simulated for training and are not manufacturer specifications. Confirm polarity, scaling and definitions on the actual vehicle.
+## Case 1: weak acceleration
+The vehicle reaches READY; acceleration has gradually weakened and the engine runs more, especially uphill.
+|Parameter|Reading
+|SoC; voltage; temperature|22 %; 268 V; 30 °C
+|Discharge-power limit|8 kW
+|MG2 requested; permitted; actual|150; 55; 53 N·m
+|DTC|Battery-related, history
+MG2 follows its permission. Trace the restriction: block voltages under load, resistance, BMS history, limit reason, cooling and SoC estimation. Do not replace MG2.
+## Case 2: will not enter READY
+|Item|Result
+|Engine, hybrid, battery, inverter ECUs|Communicating
+|HV status; interlock|READY inhibited; abnormal
+|DTC|Interlock-related
+The high-voltage state is refused because a safety condition is not met. Possible causes: service disconnect or HV connector not seated, HVIL wiring, switch or connector damage. Confirm the code and freeze frame, use the interlock schematic, isolate by the OEM procedure before inspection, test as specified, repair and verify. **Never bypass the HVIL or force READY.**
+## Case 3: weak regeneration
+|Parameter|Reading A|Reading B
+|SoC; battery temperature|96 %; 25 °C|94 %; 27 °C
+|Charge-power limit|4 kW|5 kW
+|Regeneration requested; permitted; actual|85; 22; 21 N·m|95; 24; 23 N·m
+|Friction braking|Active|Increased
+Both fit a charge-acceptance limit. Before any repair, confirm SoC accuracy, temperature, the limit strategy, brake blending, the absence of codes and normal regeneration when conditions allow.
+## Case 4: engine runs almost continuously
+|Parameter|Reading
+|SoC; coolant; battery temperature|31 %; 54 °C; 19 °C
+|EV request; permission|Intermittent; inhibited
+|Engine speed; charge request|1,450 rpm; active
+Candidates are low SoC, warm-up, heating, battery limit, a DTC, emissions needs or unmet EV conditions. Read the inhibit reason first; frequent engine running does not prove a bad battery.
+## Case 5: high-pitched whine under acceleration
+The noise follows vehicle speed, is strongest in acceleration, continues in some deceleration; no warnings, no major power loss. Suspects: motor, inverter, transaxle gears or bearings, differential, wheel bearings, shafts. Record vehicle, MG1, MG2 and engine speeds in acceleration, cruise and deceleration. Noise following motor speed points to the machine; following road speed regardless, to the driveline or wheels. These are clues, not proof, and some motor and inverter sound is normal.
+## Case 6: power lost when hot, returns after cooling
+|Parameter|Reading
+|Inverter; motor; battery temperature|91; 86; 35 °C
+|Coolant pump command; feedback|95 %; 28 %
+|Motor torque permitted; DTC|Reduced; inverter thermal
+Check temperatures, coolant level and leaks, real pump operation, supply and ground, trapped air, blockage and heat exchanger; bleed by the OEM method and recheck.
+## Case 7: block voltage deviation under load
+|Parameter|Value
+|SoC; current; temperature|48 %; 42 A; 29 °C
+|Blocks 1 to 5|15.1, 15.0, 14.9, 13.8, 15.0 V
+|DTC|Block voltage deviation
+Block 4 sags. Possible causes: resistance, capacity, weak cells, busbar or connection, sensing circuit. Compare under load, after load and during charging, and follow the OEM battery test. One reading does not condemn the pack.
+## Case 8: reduced power with a battery code
+|Parameter|Value
+|Hybrid ECU; battery ECU|Propulsion restricted; block deviation
+|SoC; discharge limit|48 %; reduced
+|Blocks 1 to 4|15.1, 15.2, 14.2, 15.1 V
+|MG2 requested; permitted|120; 65 N·m
+|Inverter temperature|Normal
+The battery limit explains the MG2 torque limitation. No inverter code does not by itself prove the inverter fault-free. Establish whether the deviation is under load, check monitoring circuits, cooling and current, and confirm before authorising parts.
+## Case 9: intermittent power loss on rough roads
+Power drops suddenly and returns after restarting; only a historical communication code, normal in the workshop.
+1. Preserve history and identify which module was missing.
+2. Relate event data to speed, temperature, load and vibration.
+3. Inspect harness tension, chafing, routing, connector locks, water and terminals; check low-voltage supply and ground.
+4. Reproduce safely, repair and verify under the trigger conditions.
+A vehicle that behaves during a brief inspection has not proved the fault absent.
+## Decision matrix
+|Symptom|First data|Direction
+|Weak acceleration|Requested, permitted, actual torque|Power restriction
+|Engine runs often|SoC, EV permission, temperature|Energy management
+|Weak regeneration|Charge limit, SoC, brake data|Charge acceptance
+|No READY|HV status, interlock, DTCs|Safety and readiness circuit
+|Motor noise|Speeds, torque, noise correlation|Motor or drivetrain
+|Overheating; less power hot|Temperatures, pump, limits|Thermal management
+|Rapid SoC changes|Current, block voltages, SoC|Battery and estimation
+|Intermittent loss|History DTCs, communication, supplies|Intermittent electrical fault
+|Unusual engine rpm|Mode, MG1 speed, engine torque|Power-split operation
