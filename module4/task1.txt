@@ -1,0 +1,362 @@
+# 4.1 Hybrid Vehicle Architecture
+This module moves from pure electric drivetrains to powertrains that combine an internal combustion engine (ICE), electric motor-generators, a high-voltage (HV) battery, a transmission and coordinated electronic control. A hybrid has more than one source of propulsion energy, and its control system decides how and when each source operates.
+## What is a hybrid vehicle?
+A hybrid electric vehicle (HEV) combines two or more propulsion or energy-conversion systems. In a conventional automotive hybrid the two energy sources are fuel (gasoline or diesel) and electrical energy stored in an HV battery. The vehicle can use the engine, the electric machine or both, depending on architecture and operating conditions.
+Two classifications must be kept apart. Mild, full and plug-in hybrid describe the degree of electrification and electric-driving capability. Series, parallel and series-parallel describe how mechanical and electrical power reach the wheels.
+## Why hybrids were developed
+- **Low-load engine inefficiency.** An engine is generally less efficient at light load. A hybrid can stop it and drive electrically when conditions permit.
+- **Braking energy.** A conventional vehicle turns most braking energy into heat at the discs and pads. A hybrid motor can recover part of it.
+- **Operating point.** The controller can sometimes run the engine nearer an efficient region and manage the remaining power electrically.
+- **Transient response.** Electric torque arrives quickly and helps cover the engine's response delay at launch and during acceleration.
+## Main powertrain components
+|Component|Engineering function
+|Internal combustion engine|Converts fuel energy into mechanical torque
+|Electric traction motor|Produces propulsion and regenerative-braking torque
+|Motor-generator|Propels, generates electricity or starts the engine, depending on architecture
+|HV battery|Stores energy for propulsion and other HV loads
+|Inverter|Converts battery DC to controlled AC, and AC back to DC in regeneration
+|DC-DC converter|Converts HV DC to low-voltage DC
+|Transmission or power-split device|Transfers, combines or divides engine and motor torque
+|Hybrid control unit (HCU/VCU)|Coordinates engine, motor, battery and transmission
+|Engine ECU|Controls fuel, ignition, airflow and engine torque
+|Battery management system (BMS)|Monitors voltage, current, temperature and limits
+|Cooling systems|Control engine, battery, motor and electronics temperatures
+The engine may drive the wheels, drive a generator, share the load with the motor, or run to maintain battery energy. It is not mechanically connected to the wheels in every design. A motor-generator works in two directions: as a motor it turns electrical energy into torque, and as a generator it turns torque into electrical energy.
+Hybrid batteries are often smaller than battery-electric (BEV) traction batteries because they support a hybrid strategy rather than supply all of the vehicle's long-distance energy. This is a general trend, not a universal rule.
+## The three power paths
+- **Series:** the engine drives only a generator; an electric motor drives the wheels. Engine speed need not follow road speed, but energy passes through several conversion stages.
+- **Parallel:** engine and motor can both send mechanical torque to the wheels. Coupling, clutch operation and torque synchronisation matter in diagnosis.
+- **Series-parallel:** combines both, and can split engine power into a mechanical and an electrical path. A power-split unit with a planetary gearset and two motor-generators is a common example. Later lessons treat each layout in detail.
+!fig paths|Three hybrid power paths: series, parallel and series-parallel (schematic prepared for this handbook).
+## Operating modes
+|Mode|Energy flow and behaviour
+|Launch|The motor may move the vehicle with the engine stopped, if the architecture permits
+|Electric propulsion|Battery, inverter, motor, drivetrain; engine off
+|Engine propulsion|Engine drives the drivetrain; a motor may idle, assist or generate
+|Power-assist|Engine and motor torque are coordinated; the battery adds power beyond the engine's
+|Regenerative braking|Wheels drive the machine as a generator; friction brakes cover the rest
+|Engine charging|The engine generates electricity, moving or stationary, where supported
+Not every architecture supports every mode. No conversion is 100 % efficient: energy is lost in winding and cable resistance, semiconductor switching and conduction, friction, engine heat, battery internal resistance and cooling. Regeneration therefore recovers only part of the vehicle's kinetic energy.
+Where engine and motor torque act on the same shaft, a simplified relationship is:
+$$ T_{total}\approx T_{engine}+T_{motor}
+Actual wheel torque also depends on gear ratios, torque paths, transmission losses and the control strategy.
+## Advantages and limitations
+|Advantages|Limitations
+|Lower fuel use in suitable driving|More complex powertrain
+|Lower exhaust emissions in suitable conditions|High-voltage electrical hazards
+|Regenerative energy recovery|Added diagnostic equipment and training
+|Electric torque assistance|Battery ageing and performance loss
+|Engine stop-start|More complex control-system interactions
+|Reduced engine load in some conditions|Higher component and repair complexity
+## Control architecture and communication
+Several control units cooperate: the HCU/VCU, engine ECU, motor/inverter controller, BMS, transmission ECU where separate, brake/ABS/ESC ECU and thermal controller. Some functions may be integrated in one unit. They communicate over networks such as CAN, CAN FD, LIN for auxiliary systems and, on newer vehicles, automotive Ethernet.
+During acceleration the sequence is:
+1. The accelerator pedal position sensor reports driver demand.
+2. The HCU/VCU calculates the total torque required and divides it between engine and motor.
+3. The engine ECU and motor controller receive their torque requests, within the power limits reported by the BMS.
+4. Engine and motor respond, feedback returns, and the commands are adjusted continuously.
+## Hybrid compared with battery electric
+|System|BEV|HEV
+|Propulsion engine and fuel tank|No|Yes
+|Engine management and exhaust|No|Yes
+|Traction motor and HV battery|Yes|Yes
+|Regenerative braking|Yes|Yes
+|Mechanical power blending|Generally not applicable|Depends on architecture
+|Electric propulsion|Only propulsion source|May be combined with the engine
+A hybrid technician needs both conventional engine diagnosis and HV electric-propulsion diagnosis.
+## Sensor inputs
+|Sensor or input|Purpose
+|Accelerator pedal position|Driver torque request
+|Crankshaft and camshaft position|Engine speed, position and synchronisation
+|Motor resolver or encoder|Rotor speed and position
+|HV current sensor|Battery current
+|Battery voltage sensing|Cell, module and pack monitoring
+|Temperature and coolant sensors|Thermal protection and control
+|Wheel-speed and brake-pedal sensors|Vehicle speed, traction and braking demand
+|Transmission sensors|Gear, speed and position feedback
+Wrong sensor data can cause incorrect torque calculation, unnecessary engine operation, loss of electric propulsion, restricted regeneration or system warnings.
+## Workshop case: vehicle will not enter READY (simulated)
+**Complaint.** The vehicle powers up, but READY does not light, the engine does not start and normal hybrid operation is unavailable.
+|Module|DTC (illustrative)|Description
+|Hybrid control ECU|P3000|Hybrid battery control system fault
+|Battery ECU|P0AFA|Hybrid battery system voltage low
+The meaning, setting conditions and test steps of these codes depend on the manufacturer.
+1. **Understand READY.** It is not the same as a powered dashboard. It requires, depending on design, acceptable battery and isolation status, permitted contactor operation, successful precharge, a healthy inverter, communication and closed interlocks.
+2. **Check data** with OEM software: HV voltage, block or cell-group voltages, current, state of charge (SoC), contactor, precharge and isolation status, READY request and permission, and communication DTCs.
+3. **Find the inhibit reason** before replacing anything. The system may be refusing to close the contactors because one condition failed.
+4. **Follow the OEM diagnostic tree.** An abnormal reading does not prove bad cells; sensing circuits, connectors, busbars or the monitoring ECU may be at fault.
+5. **Verify the repair:** DTC status, battery measurements, precharge, contactor status, READY and normal propulsion.
+Contactor, pack-access and voltage work is only for qualified personnel following the vehicle-specific procedure.
+## Before you diagnose
+Establish five facts about the vehicle: its hybrid class, its powertrain layout, the number and role of its motor-generators, its battery chemistry, voltage range and BMS, and which ECU controls each system. Then ask of the fault:
+1. Which power source is operating?
+2. Where is the energy flowing?
+3. What is limiting the powertrain: battery power, motor current, engine output, temperature, transmission or a control restriction?
+4. Which ECU is controlling the operation?
+5. What evidence proves the fault: DTCs, live data, measurements, inspection and power-flow analysis?
+An engine that does not run has not necessarily failed; the control system may have chosen electric operation. An unexpected start may answer low SoC, battery temperature, cabin heating, engine warm-up, emissions conditions, or a fault strategy.
+
+# 4.2 Mild Hybrid Systems (MHEV)
+## Definition and main parts
+A mild hybrid uses an electric machine to assist the engine, recover braking energy, restart the engine and reduce fuel use. Unlike a full hybrid, a typical mild hybrid cannot propel the vehicle on electric power alone under normal conditions.
+A typical system has an engine, a belt starter-generator (BSG) or integrated starter-generator (ISG), a 48 V lithium-ion battery on 48 V systems, a 12 V battery, a DC-DC converter, power electronics, hybrid and engine control units and regenerative-braking control.
+## Mild and full hybrid
+|Feature|Mild hybrid|Full hybrid
+|Torque assistance, regeneration, stop-start|Yes|Yes
+|Independent electric propulsion|Usually no|Often yes
+|Battery and motor|Usually smaller|Generally larger
+|System voltage|Often 48 V, but varies|Usually a higher-voltage traction system
+|Electric launch|Generally engine-dependent|Often possible
+Some manufacturer designs may differ from these general distinctions.
+## Voltage architectures
+Some systems use enhanced 12 V technology; many use 48 V. For a given electrical power, current falls as voltage rises:
+$ P=V\times I \qquad I=\frac{P}{V}
+### Worked example: 12 V compared with 48 V
+**Given:** P = 2,000 W. **Required:** current at 12 V and at 48 V.
+$ I_{12}=\frac{2000\,\mathrm{W}}{12\,\mathrm{V}}\approx 166.7\,\mathrm{A}
+$$ I_{48}=\frac{2000\,\mathrm{W}}{48\,\mathrm{V}}\approx 41.7\,\mathrm{A}
+**Interpretation:** for equal power a 48 V system needs about one quarter of the current of a 12 V system. Because resistive loss follows I<super>2</super>R, this reduces conductor losses under equivalent conditions. At 1,000 W the figures are about 83.3 A and 20.8 A. Conductor size is still chosen from current, temperature, length, voltage drop, protection and OEM requirements.
+A 48 V vehicle normally keeps a 12 V network for body electronics, lighting, infotainment and control modules. A DC-DC converter links the two.
+!fig mhev|Typical 48 V mild-hybrid electrical layout with a belt starter-generator (schematic prepared for this handbook).
+## Belt starter-generator (BSG)
+The BSG is connected to the crankshaft by a belt and replaces or supplements the alternator and starter. The drive includes pulleys and a tensioner; power electronics control the machine.
+**Motor mode (torque assistance):** the pedal signal is read, the hybrid controller calculates engine and assist torque, the battery supplies energy, the power electronics control current, and torque passes through the belt to the crankshaft. This lowers the torque demanded from the engine during transients.
+**Generator mode (energy recovery):** during deceleration or overrun the engine or drivetrain turns the machine; the power electronics regulate the output and charge the 48 V battery within permitted limits. Recovery depends on SoC, temperature, electrical limits, braking demand and strategy.
+## Integrated starter-generator (ISG)
+An ISG is built more directly into the engine or transmission: at the crankshaft, between engine and transmission, or inside the transmission assembly. It can give stronger starting and assist than a belt drive, depending on size and layout. In an AC machine an inverter controls the winding currents. The controller manages motor and generator torque requests, speed, charging current, temperature protection and stop-start coordination.
+|Position|Machine location|Characteristic
+|P0|Belt-driven from the crankshaft|Relatively simple belt integration
+|P1|Directly on the crankshaft|Engine-mounted machine
+|P2|Between engine and transmission, often with a disconnect clutch|Can allow more independent electric operation, depending on design
+
+|Feature|BSG|ISG
+|Connection|Belt|More direct drivetrain integration
+|Torque transfer|Limited by belt and pulley|Often capable of more
+|Belt stress during assist|Yes|No belt carries machine torque in typical integrated layouts
+|Engine cranking|Through the belt|Direct mechanical
+|Regeneration and assistance|Yes|Yes
+These names vary between manufacturers. Confirm the real topology in OEM documentation.
+## Operating modes
+**Engine restart.** The 48 V battery powers the machine, it accelerates the crankshaft, and the engine ECU coordinates fuel and ignition until the engine runs stably. This can be smoother and quieter than a conventional starter.
+**Stop-start.** The engine stops when shutdown conditions are met and restarts when needed. Stop-start may be inhibited by low SoC, battery or engine temperature, cabin climate demand, steering or braking demand, an electrical fault or a hybrid DTC. A restriction is not necessarily a fault.
+**Torque assist.** At the coupling point the torques add:
+$ T_{combined}=T_{engine}+T_{assist}
+$$ T_{combined}=250+40=290\,\mathrm{N\,m}
+This illustration ignores belt and transmission ratios, losses, speed and control limits, which set actual wheel torque.
+**Regeneration** may be limited by a nearly full, cold or hot battery, a charging-current limit, the machine's generating limit, or braking demand above what regeneration can give. The friction brakes must still meet the required braking performance.
+**Load-point management.** By assisting or generating, the machine can change the engine's load. A mild hybrid has less freedom than a full hybrid to set engine speed independently of wheel speed.
+## The 48 V battery
+It is not an upgraded 12 V starter battery. It may contain lithium-ion cell groups, voltage, temperature and current sensing, protection circuits, battery management and cooling. It supplies torque assist, cranking and selected 48 V loads, and accepts recovered energy.
+The controller may restrict assistance when SoC is low and regeneration when SoC is high. The machine can therefore be healthy while assistance or charging is withheld. Check the battery's power capability and permitted limits, not only its SoC.
+## 48 V to 12 V DC-DC converter
+The converter supplies the 12 V network and may reduce or replace the role of the alternator.
+$ P_{out}=\eta\,P_{in}
+### Worked example (illustrative, not an OEM rating)
+**Given:** 1,000 W input, efficiency 0.90. **Required:** output power.
+$$ P_{out}=0.90\times 1000\,\mathrm{W}=900\,\mathrm{W}
+**Interpretation:** about 100 W is lost in conversion.
+If the 12 V battery is flat or faults are widespread, check converter enable, input and output voltage, thermal protection, both batteries, power and ground connections and communication. A weak 12 V supply can reset ECUs and raise hybrid warnings. A hybrid DTC does not mean the traction battery is defective.
+## Diagnostic zones and live data
+|Zone|What to examine
+|Energy storage|48 V battery SoC, temperature, current, voltage, power limits
+|Electrical conversion|Inverter, DC-DC converter, switching control, power delivery
+|Electric machine|BSG/ISG phase currents, speed, torque, position, temperature
+|Mechanical drive|Belt, tensioner, pulley, clutch, crankshaft coupling
+|Control and communication|Torque requests, enable conditions, network, software
+
+|Parameter|Diagnostic purpose
+|48 V battery voltage and current|Supply condition; charging or discharging
+|Battery SoC and temperature|Available energy; thermal restriction
+|Requested and actual machine torque|Controller demand and machine response
+|Machine speed; generator torque request|Rotation; energy-recovery demand
+|Regenerative power|Recovered electrical power
+|12 V voltage; DC-DC status|Low-voltage supply; converter operation
+|Engine restart request|Stop-start operation
+|Enable or inhibit status; thermal derating|Permission and temperature limitation
+Parameter names and availability differ between manufacturers and tools.
+## Component fault indications
+|Component|Possible symptoms
+|48 V battery|Reduced assistance, battery DTCs
+|Starter-generator|Slow or failed starting, weak assist, poor charging, overtemperature; belt noise or slip where belt-driven
+|DC-DC converter|Incorrect low-voltage supply
+|48 V wiring|Voltage drop, connection heating
+|Hybrid control unit|Communication or control faults
+## Workshop cases (simulated)
+### Case A: torque assistance unavailable
+The vehicle drives normally but feels weak when accelerating; stop-start still works.
+1. Scan hybrid, battery, engine and network modules.
+2. Check 48 V battery SoC and temperature.
+3. Compare the assist torque request with machine torque feedback.
+4. Read the enable and inhibit data.
+5. Inspect belt, tensioner, pulley or coupling, then follow OEM tests.
+Possible causes include low SoC, temperature restriction, BSG/ISG or inverter fault, belt slip, communication fault or protection mode. Separate "torque is not requested" from "torque is requested but not delivered".
+### Case B: regenerative braking unavailable
+Read DTCs; check SoC, temperature and charging limits; compare regeneration request with generator torque feedback; check brake and communication DTCs; compare with OEM specifications. The controller may be reducing regeneration deliberately.
+### Case C: stop-start no longer operates
+The engine stays running at traffic lights. Check SoC, battery and coolant temperature, climate demand, brake input, seatbelt and door conditions where relevant, the enable conditions, DTCs and inhibit status before replacing parts.
+An engine-starting complaint alone does not condemn the ISG: a weak battery, poor connection or control inhibit can look the same.
+## Safety
+Many 48 V systems are below the 60 V DC threshold used by many HV standards, but they are not harmless. Fault currents can be very high, causing arcing, burns, hot tools and cables, and battery thermal events. The engine may restart and drive the belt without warning.
+- Follow the manufacturer's deactivation procedure and identify the 48 V and 12 V circuits.
+- Use rated tools and PPE, never short terminals, and do not connect or disconnect under load unless the procedure permits.
+- Keep hands, tools and clothing clear of belts and pulleys, and verify the system state. A stopped engine does not make the vehicle safe.
+
+# 4.3 Full Hybrid Systems (HEV)
+## Definition
+A full hybrid can, under suitable conditions, move the vehicle on its electric motor with the engine off. It can generally launch and drive slowly on electric power, run on the engine, combine both, recover braking energy and change modes automatically.
+## Components
+|Component|Engineering function
+|Engine|Mechanical propulsion power
+|Traction motor|Drives the vehicle and assists the engine
+|Motor-generator|Generates electricity or controls powertrain operation
+|HV battery and BMS|Stores energy and supervises limits
+|Inverter and DC-DC converter|Motor AC control; low-voltage supply
+|Hybrid transaxle or power-split unit|Transfers, divides or combines mechanical power
+|Hybrid ECU|Operating mode and energy distribution
+|Thermal systems|Engine, battery and electronics temperatures
+Architectures differ: some use clutches and a conventional transmission, others motor-generators with planetary gears.
+## Two power paths
+The **mechanical path** runs from engine through drivetrain or power-split unit to the wheels. The **electrical path** runs from HV battery through inverter and motor to the wheels. The two interact: the engine can drive the wheels while also turning a generator that feeds the motor or charges the battery.
+## Electric (EV) mode
+The battery supplies the inverter, which drives the motor; the engine provides no propulsion. Permission depends on SoC, battery temperature and power capability, motor and inverter temperature, pedal demand, vehicle speed, engine temperature, cabin heating or cooling, faults and mode restrictions. If a limit is reached the engine may start automatically. Refusal of EV mode does not by itself indicate a motor fault: find the inhibit reason in OEM scan data.
+## Engine operation
+The engine may supply most propulsion while motor-generators still control engine speed, generate, charge or smooth torque, so "engine-only" does not mean the electric machines are inactive. The controller may start the engine for higher speed or demand, SoC management, better efficiency at that load, heating, battery or motor power limits, or protection.
+## Combined propulsion
+$ T_{total}=T_{engine}+T_{motor}
+$$ T_{total}=180+90=270\,\mathrm{N\,m}
+Simplified to one coupling point; ratios, speed, losses and control limits change the actual output. Electric torque is substantial at low speed, so it improves launch, eases engine load in transients and covers torque build-up delay. Both sources must stay within their torque, speed, temperature and power limits.
+## Engine starting by motor-generator
+Many full hybrids crank the engine with a motor-generator, which may not be the main traction motor. The controller checks start conditions and battery availability, the inverter energises the machine, the crankshaft turns, the engine ECU adds fuel and ignition, and the engine moves to the commanded condition.
+For a no-start, check start permission and request, motor-generator torque request, battery power, inverter status, engine speed feedback, ECU communication, fuel and ignition, interlocks and DTCs, not only the 12 V battery or a starter.
+## Regenerative and blended braking
+When the driver releases the accelerator or brakes, the controller commands negative motor torque. The machine generates, the inverter manages the power, and the battery charges within its limit; the generator torque slows the vehicle. Regeneration may be reduced when SoC is high, the battery is cold, hot or power-limited, the motor is near its limit, vehicle speed is very low, ABS or stability control is active, the brake controller needs more friction braking, or a fault is present.
+The brake controller blends regenerative and hydraulic braking so deceleration feels consistent. A blending fault may involve the brake ECU, motor control, battery limits, wheel-speed sensors, hydraulic pressure control or communication.
+## HV battery and energy management
+A full-hybrid battery is designed around frequent cycling: high discharge power for assistance, rapid charging in regeneration, thermal management and a reserve for control. Keep two properties separate. **Energy capacity** (kWh) is how much it stores; **power capability** (kW) is how fast it delivers or absorbs energy. Electrical power follows
+$ P=V\times I
+The battery is usually held within a SoC window, preserving room for regeneration, energy for assistance and battery life. A displayed level is therefore not equivalent to the usable capacity of a BEV.
+Energy management is not simply "battery low, engine on".
+|Controller input|Why it matters
+|Accelerator pedal position and vehicle speed|Torque demand and propulsion strategy
+|Battery SoC and temperature|Available energy; charge and discharge limits
+|Engine temperature and efficiency|Engine operation and source selection
+|Motor and inverter temperature|Power limits
+|Brake demand|Split between regeneration and friction
+|Cabin climate demand|May require engine or electric heating
+Pulling away, the controller may launch electrically, raise motor torque, start the engine when more power is needed, blend the torques and cut assistance at battery limits.
+## Workshop case: vehicle refuses EV mode (simulated)
+**Complaint.** The car used to creep electrically; now the engine runs almost all the time. It otherwise drives normally.
+1. Scan hybrid, battery, engine, motor, brake and transmission ECUs; record DTCs before clearing.
+2. Review SoC, block or cell-group voltages, temperatures, current, power limits and battery cooling. Adequate SoC does not guarantee adequate power.
+3. Read EV requested, EV permitted, inhibit reason, engine start and stop permission, motor torque limit and battery power limit. Decide whether EV mode is refused, or permitted but not executed.
+4. Check motor and inverter temperature, speed, requested and actual torque, current and DTCs. A healthy motor should not be replaced because EV mode is prohibited.
+5. Check for commanded engine operation: warm-up, heating, energy management, high demand, battery protection, fault strategy or emissions requirements.
+6. Confirm the root cause with OEM procedures.
+An engine running in a full hybrid is not proof of a fault. Establish first whether it is commanded.
+## Mild and full hybrid diagnosis
+|Condition|Mild hybrid|Full hybrid
+|No electric-only propulsion|Often a normal limitation|May be an EV restriction or fault
+|Engine starting|BSG/ISG may crank|Motor-generator may crank
+|Battery power restriction|Less assist and regeneration|Can also affect EV drive
+|Engine running at idle|May be normal|May be normal
+|SoC management|Assist and recovery window|Propulsion and energy window
+## Safety
+A full hybrid contains HV components capable of fatal shock. Identify the architecture, follow the OEM isolation procedure, use the specified PPE and rated test equipment, verify absence of voltage by the prescribed method and allow for DC-link capacitor discharge. Opening a service disconnect alone does not make every component safe. No live HV probing unless the OEM procedure, your training, a risk assessment and suitable equipment explicitly allow it. A stopped engine can restart automatically.
+!img img_p1311-000.png|Visual inspection beneath an electrified vehicle with orange high-voltage cables.|120
+
+# 4.4 Plug-in Hybrid Electric Vehicles (PHEV)
+## Definition
+A PHEV combines an engine with electric propulsion and a larger battery that can be charged from an external supply through electric-vehicle supply equipment (EVSE). External charging is the defining feature; it adds charging hardware, modes and diagnostics. PHEVs may drive on electricity, on the engine or on both, regenerate, and on some designs generate from the engine.
+## Architecture
+Besides the engine, motor(s), HV battery, inverter, DC-DC converter, hybrid transmission, BMS, hybrid control unit and thermal management, a PHEV has a **charge port** and an **onboard charger (OBC)**. Some combine torques through a transmission, others use a power split, and some have more than one motor-generator.
+|Feature|HEV|PHEV|BEV
+|Engine and fuel tank|Yes|Yes|No
+|External charging|Normally no|Yes|Yes
+|Battery capacity|Smaller|Larger than HEV|Generally largest
+|Electric driving|Limited|Meaningful EV range|Primary propulsion
+|DC fast charging|Generally no|Depends on vehicle|Common on many
+## PHEV battery
+The battery must both store energy for electric driving and deliver power for acceleration and hybrid operation. It buffers short-term demand, stores regenerated energy and supports the EV-to-hybrid transition. A larger capacity does not give unlimited motor power: the BMS controls permitted charge and discharge power.
+## External AC charging
+!fig phev|AC charging power path of a plug-in hybrid (schematic prepared for this handbook).
+1. The connector is inserted and the vehicle detects the equipment.
+2. Control communication and safety checks run and charging permission is verified.
+3. The OBC converts AC to DC while current and voltage are controlled.
+4. The BMS monitors cell voltages and temperatures and power is adjusted.
+5. Charging stops at the target, a limit or a stop condition.
+The battery stores DC, so AC must be converted and regulated. Depending on design the OBC contains input filtering, power-factor correction, rectification and switching stages, isolation, voltage and current regulation, protection, temperature monitoring and communication.
+## Charge-depleting mode (CD)
+This electric-priority strategy starts from a charged battery and uses stored energy where conditions permit, so SoC gradually falls before hybrid operation takes over. It does not disable the engine: hard acceleration, high speed, climbing, low battery temperature, cabin heating or battery protection can start it while the vehicle is still in CD.
+## Charge-sustaining mode (CS)
+Once SoC reaches the CS region, the vehicle behaves much like a full hybrid and manages SoC around a target window. SoC still moves up and down as energy is used and recovered; it is not held at one exact value.
+## Driving modes
+|Mode|Behaviour
+|EV|Electric drive while SoC, temperature, motor power, speed and torque demand allow
+|Hybrid|Engine and motor managed together
+|Battery hold|Keeps charge for later, such as an urban section; some charge or discharge may still occur
+|Charge while driving|Engine raises SoC; costs extra fuel and conversion losses. It is not regeneration
+Mode names and availability depend on the manufacturer.
+## Energy paths
+|Path|Flow
+|External charging|Grid, EVSE, OBC, battery
+|Electric drive|Battery, inverter, motor, wheels
+|Engine drive|Fuel, engine, drivetrain, wheels
+|Combined drive|Engine and motor, combined drivetrain, wheels
+|Regeneration|Wheels, motor-generator, inverter, battery
+|Engine charging|Fuel, engine, generator, battery (where supported)
+## Charging calculations
+DC power and AC active power:
+$ P_{DC}=V\times I
+$ P_{1ph}=V\times I\times PF
+$ P_{3ph}=\sqrt{3}\times V_{L}\times I_{L}\times PF
+P is active power (W), V voltage (V), I current (A), PF power factor, V<sub>L</sub> line-to-line voltage and I<sub>L</sub> line current; the three-phase form is for a balanced system. Estimated charging time is
+$$ t=\frac{E}{P}
+with t in hours, E the energy to be added in kWh and P the charging power in kW.
+### Worked example: charging time
+**Given:** E = 12 kWh, P = 3.6 kW. **Required:** t.
+$ t=\frac{12\,\mathrm{kWh}}{3.6\,\mathrm{kW}}\approx 3.33\,\mathrm{h}
+**Answer:** about 3.33 h (3 h 20 min). This ideal figure ignores conversion losses, temperature, charge taper, auxiliary consumption and power limits, so real charging takes longer.
+## Electric range
+$ Range=\frac{usable\ battery\ energy}{consumption\ per\ distance}
+### Worked example: range
+**Given:** usable energy 18 kWh; consumption 18 kWh per 100 km.
+$$ Range=\frac{18\,\mathrm{kWh}}{18\,\mathrm{kWh}}\times 100\,\mathrm{km}=100\,\mathrm{km}
+**Interpretation:** a theoretical estimate. Speed, ambient temperature, climate control, mass, tyre pressure, gradient, traffic, battery temperature, driving style and degradation all change it. Distinguish a range-estimate issue from a battery-performance fault.
+## Charging diagnosis
+|Zone|What to examine
+|Charging inlet|Connector, terminals, temperature sensors, interlocks, locking, pilot communication
+|EVSE and AC supply|Voltage, current capability, protective devices, communication
+|OBC|AC input, conversion, DC output, control, temperature, internal faults
+|HV battery|SoC, voltage, current, cell variation, temperature, charge limits, BMS
+|Vehicle control|Charging permission and requests, contactors, interlocks, software
+
+|Scan parameter|What it tells you
+|Plug connected; EVSE available|Whether connection and equipment are recognised
+|Charging request and permission|Whether charging is asked for and allowed
+|Charge-inhibit reason|Why charging is blocked
+|AC voltage and current|Supply condition and input current
+|OBC status, temperature, DC output voltage and current|Conversion and delivery
+|Battery SoC and temperature|Charge demand and thermal limits
+|Contactor status|HV charging connection
+|Charge target; rate limitation; charging state|Stop point, restriction and stage
+## Workshop case: PHEV does not charge (simulated)
+**Complaint.** The vehicle drives normally. The cable can be inserted but charging does not start; the equipment worked before.
+1. Confirm the complaint: cable, EVSE, seating, indicator, **charging schedule** and charge target. A scheduled start can look like a fault.
+2. Scan the OBC or charging ECU, hybrid, battery, charging-communication, body and gateway modules; save DTCs and freeze-frame data before clearing.
+3. Read plug detection, connection state, AC supply detection, request, permission, inhibit reason, SoC, temperature, OBC and contactor status.
+4. Separate the fault into one of three branches, below. A PHEV with a charging fault may still drive on stored energy, so do not treat it at once as a motor or inverter failure.
+5. Verify: communication, permission, actual current and power, rising SoC, no related DTCs, and correct stop and disconnect behaviour.
+|Branch|Investigate
+|Connection not recognised|Inlet, connector, pilot and proximity circuits, communication, interlocks
+|Recognised but not permitted|Battery condition, temperature, SoC, schedule, DTCs, inhibit and safety conditions
+|Permitted but no power|Supply, OBC, conversion, contactors, HV charging path, by OEM test methods
+## Safety
+Hazards include battery shock, stored charge in inverter and OBC capacitors, unexpected HV activation, charging-port faults, damaged cables, arcing, battery thermal events and automatic engine start. Identify the architecture, follow the OEM shutdown and isolation procedure, use specified PPE and insulated tools, wait the prescribed discharge time, verify absence of voltage and use only authorised HV tests. An unplugged cable does not mean the HV battery is isolated.
+## HEV and PHEV compared
+|Diagnostic area|HEV|PHEV
+|Charging inlet and OBC|Normally absent|Present
+|Battery energy|Typically lower|Typically higher
+|Charge-depleting strategy|Generally not applicable|A major strategy
+|Charge-sustaining|Normal management|After or while managing depleted EV energy
+|Charging faults|Internal recovery and battery management|Internal and external charging
+|Engine|Main energy source in most operation|Used for propulsion and hybrid operation

@@ -1,0 +1,217 @@
+# 4.13 Engine Starting Through Motor-Generators
+Many hybrids, particularly power-split designs, crank the engine with a motor-generator (MG1) instead of a 12 V starter motor. A no-start diagnosis therefore reaches well beyond the engine.
+!fig start|Engine-cranking energy path in a power-split hybrid (schematic prepared for this handbook).
+|Conventional start|Hybrid motor-generator start
+|12 V battery, relay, solenoid, starter motor, pinion, flywheel ring gear, crankshaft|HV battery, inverter, motor-generator, hybrid mechanical connection, crankshaft
+## Components
+|Component|Starting function
+|12 V battery|Powers ECUs, control circuits, relays and initialisation
+|HV battery and BMS|Supplies cranking energy and monitors power capability
+|HV contactors and precharge circuit|Connect the HV system when permitted; control DC-link charging
+|Inverter and MG1|Control current; produce cranking torque
+|Planetary gearset|Transfers and relates rotation
+|Hybrid ECU and engine ECU|Coordinate the start; control injection, ignition and combustion
+The 12 V and HV systems have different jobs. A 12 V battery good enough to wake the ECUs says nothing about whether the HV battery can deliver cranking power.
+## The starting sequence
+1. **Activation.** On START, the 12 V supply stabilises, ECUs wake and communicate, and security authorisation, brake and selector inputs, HV battery state and faults are checked. The engine does not necessarily start at this point.
+2. **HV activation and precharge.** DC-link capacitors in the inverter must be charged gently. Typically the negative and precharge contactors close, current flows through the precharge resistor, the DC-link voltage is compared with battery voltage, then the positive main contactor closes and the precharge contactor opens. Order, thresholds and timing are OEM-specific. A failed precharge can inhibit starting.
+3. **MG1 command.** The hybrid ECU manages MG1 torque and speed, crankshaft speed, gearset speed relationships, battery power and inverter current. With MG1 on the sun gear and the engine on the carrier, turning MG1 can turn the crankshaft.
+4. **Cranking.** MG1 overcomes compression, friction, oil viscosity, valve-train and any accessory loads. Too little speed or a missing crankshaft signal can prevent correct combustion.
+5. **Combustion.** The engine ECU uses crankshaft and camshaft position, speed, coolant temperature, intake conditions, fuel pressure, airflow and throttle position to control fuel, ignition and torque.
+6. **Transition.** MG1 does not simply stop: it may generate, control engine speed, manage the power split or hold a controlled torque while MG2 drives.
+|Stage|MG1|Engine|MG2
+|Initialisation|Inactive or initialising|Off|Inactive or initialising
+|HV activation|Prepared|Off|Prepared
+|Cranking|Motoring|Cranking|Depends on conditions
+|Combustion begins|Cranking or control|Firing|May propel or remain controlled
+|Transition|Generator or speed control|Running|Traction or power management
+|Normal hybrid|Control or generation|Running or stopped|Traction, regeneration or controlled
+This is a conceptual sequence; real operation is architecture-dependent and stages may overlap. Motor-generator starting gives controlled torque and speed, may remove the need for a conventional starter, and is coordinated with SoC, demand, vehicle speed, engine temperature, heating and charging needs.
+## Faults
+|Fault category|Possible causes
+|12 V system|Low voltage, poor connection, unstable supply
+|HV battery and activation|Low power, BMS restriction, contactor, precharge or isolation fault
+|Inverter|Power-stage, control or communication fault
+|MG1|Electrical, mechanical or speed-feedback fault
+|Planetary and drivetrain|Mechanical damage or abnormal resistance
+|Engine and sensors|Fuel, ignition, compression, timing; crank or cam signal failure
+|Control and network|Communication, authorisation, start inhibit
+## Workshop case: engine does not start when requested (simulated)
+1. **Operating state.** Does the car reach READY, and is the engine actually requested? It may be intentionally off in EV mode.
+2. **Scan** hybrid, engine, BMS, motor, inverter and gateway modules; record DTCs before clearing.
+3. **12 V supply:** voltage during activation, battery condition, grounds, ECU feeds.
+4. **HV availability:** activation request, contactors, precharge, DC-link voltage, faults, discharge-power limit. Follow the OEM procedure before opening or probing HV circuits.
+5. **Request:** start request, permission, inhibit reason, MG1 torque command and speed, engine rpm. With no request, find out why before testing MG1.
+6. **Response:** compare MG1 command with response, engine rpm, inverter status and battery current.
+7. **If the engine turns but does not fire,** move to engine diagnosis: fuel pressure, injection, ignition, synchronisation, compression, intake, mechanical timing, authorisation.
+8. **Verify** starting, operating state, data and DTCs.
+|Question|If no|If yes
+|Does the vehicle reach READY?|12 V, ECU initialisation, HV activation, interlocks, DTCs|Check for a start request
+|Is starting requested and permitted?|Operating strategy, inhibit and control conditions|Check MG1 command, speed and engine rpm
+|Does the engine turn?|MG1, inverter, battery power, drivetrain, control|Fuel, ignition, synchronisation, compression
+
+# 4.14 Engine and Motor Torque Blending
+Torque blending is the coordinated contribution of two or more sources, usually the engine and the traction motor, to meet the driver's demand. The hybrid ECU decides each share while weighing fuel use, battery state, emissions, drivability, temperatures and limits.
+## Why blend
+- **Response:** electric torque fills the gap while the engine builds torque, changes operating point or is being started.
+- **Efficiency:** the engine can stay nearer an efficient region while the motor adjusts the total, and inefficient transients are reduced.
+- **Drivability:** starting, stopping and mode changes are smoothed, and the motor can assist when demand exceeds the engine's preferred output.
+## The two torque sources
+Engine torque comes from combustion pressure on the pistons and depends on speed, air mass, throttle, fuel, ignition, temperature, boost and limits; the hybrid ECU may not ask for its maximum. Motor torque responds quickly because it is set by current, in a permanent-magnet synchronous motor mainly the torque-producing component I<sub>q</sub> of field-oriented control (Figure 4.10).
+## Adding torque
+Torques add directly only at the same mechanical location and in the same direction.
+$ T_{combined}=T_{engine}+T_{motor}
+$$ T_{combined}=220+120=340\,\mathrm{N\,m}
+This does not apply directly to a power split, where engine, MG1 and MG2 act on different members and their torques must be translated through the gear kinematics.
+## Blending power
+Equal torques at different speeds are different powers, using the relationship of lesson 4.12.
+### Worked example: engine and motor at 3,000 rpm
+**Given:** engine 220 N·m, motor 120 N·m, both at 3,000 rpm on the same shaft.
+$ P_{engine}=\frac{220\times3000}{9550}\approx69.1\,\mathrm{kW}
+$ P_{motor}=\frac{120\times3000}{9550}\approx37.7\,\mathrm{kW}
+$$ P_{total}=69.1+37.7=106.8\,\mathrm{kW}
+**Interpretation:** valid only for a common shaft and speed with no further losses.
+## Blending in a power split
+Engine torque may drive the wheels and MG1 at once; MG2 adds wheel torque; MG1 holds engine speed; electricity passes from MG1 to MG2, with the battery supplying or absorbing the difference. In acceleration the ECU calculates the target power, raises engine torque, adds MG2, uses MG1 for speed control and keeps adjusting. The driver feels one response.
+## The control loop
+1. Read the accelerator demand and calculate required torque and power.
+2. Evaluate what battery, engine, motor, inverter, speed and temperatures allow.
+3. Allocate torque between engine and motor.
+4. Control the engine and the motor current.
+5. Compare delivered torque with demand and repeat.
+## What limits assistance
+|Source of limit|Reasons
+|HV battery|Low SoC, high or low temperature, cell voltage, internal resistance, degradation, discharge-power limit
+|Motor|Temperature, phase-current and speed limits, field weakening, electrical or position-sensor faults
+|Inverter|Semiconductor temperature, DC-link voltage, overcurrent, protection, gate drive, insulation faults
+|Engine|Temperature protection, knock control, airflow, fuel pressure, throttle limits, emissions or engine protection
+## Requested and actual torque
+Distinguish **driver-demand torque**, **target engine torque**, **target motor torque** and **actual (or estimated) torque**. A request of 100 N·m can yield 65 N·m because the battery or inverter imposes a limit, so compare request with response; pedal position alone proves nothing.
+|Symptom|Possible causes
+|Weak acceleration|Battery restriction, motor limit, engine torque reduction
+|Engine normal but car feels weak|Reduced electric assistance
+|Sudden torque reduction|Protection, temperature, voltage or fault
+|Unstable acceleration|Torque control, sensor or communication fault
+|Engine rpm rises, poor acceleration|Powertrain limit or torque-transfer problem
+|High motor request, low actual|Battery, inverter, motor, control or protection
+## Workshop case: weak when climbing or overtaking (simulated)
+|Parameter|Reading
+|Accelerator demand|82 %
+|Engine target; estimated actual torque|190 N·m; 184 N·m
+|MG2 target; actual torque|115 N·m; 48 N·m
+|Battery SoC; discharge limit|19 %; reduced
+|Motor and inverter temperature|Normal
+The engine is close to its request, so it is not the first suspect. MG2 falls short by 115 − 48 = 67 N·m while SoC is low and discharge power is limited. Investigate the discharge limit, cell voltages under load, battery temperature, resistance indicators, DTCs and the MG2 limitation status. These data do not justify replacing MG2 or the inverter.
+
+# 4.18 Cruising and Engine Operation
+Cruising is steady speed with a fairly steady demand. The hybrid supplies only enough to overcome road load and auxiliaries while balancing engine efficiency, fuel use, SoC and electrical flow. The engine may run, the motor may assist, MG1 may generate, or the engine may stop.
+## Road load
+At steady speed the driving force at the wheels balances the opposing forces:
+$ F_{drive}\approx F_{aero}+F_{rolling}+F_{gradient}+F_{mech}
+$ F_{aero}=\frac{1}{2}\,\rho\,C_{d}\,A\,v^{2}\qquad P_{aero}=F_{aero}\,v
+$ F_{rolling}=C_{rr}\,m\,g\qquad F_{gradient}=m\,g\,\sin\theta
+ρ is air density (kg/m³), C<sub>d</sub> drag coefficient, A frontal area (m²), v speed (m/s), C<sub>rr</sub> rolling-resistance coefficient, m mass (kg), g gravitational acceleration and θ road angle.
+Drag force rises roughly with the square of speed and drag power with the cube, which is why fast cruising costs much more fuel. Tyres, pressure, surface and load change rolling resistance.
+## Engine operating point
+In a power split, MG1 lets the ECU set engine speed with some freedom from road speed. It chooses speed and torque from required power, the engine efficiency map (speed against torque, with fuel-consumption contours), vehicle speed, SoC and charging need, emissions and temperature. An engine can burn fuel while delivering little useful power if poorly loaded, so the controller may raise load by generating, or stop the engine.
+!fig cruise|Possible power paths while cruising in a two-motor power-split hybrid (schematic prepared for this handbook).
+### Worked example: electrical balance (simulated)
+**Given:** MG1 generates 6 kW; MG2 consumes 3 kW; other loads 2 kW; conversion losses ignored.
+$$ P_{battery\ charge}=6-3-2=1\,\mathrm{kW}
+**Interpretation:** about 1 kW is left to charge the battery. A real balance must include losses at each conversion.
+## State-of-charge management
+The controller holds SoC near a target window, not at 100 %. Below target it may raise engine output so that MG1 generates for MG2 and the battery.
+|Parameter (simulated)|Value
+|Battery SoC; target|42 %; 55 %
+|Vehicle speed; engine|80 km/h; running
+|MG1; MG2|Generating; low torque
+|Battery current|Charging
+Fuel use during a gentle cruise can therefore be normal.
+## Motor behaviour and engine stop
+The motor may assist on a gradient or in a transient, contribute little, generate (the engine supplying the reaction torque) or idle. Low motor output does not mean a fault. Where permitted the engine stops and the battery drives the motor: speed, SoC, battery temperature, motor power, heating, emissions and faults decide, using the strategy in lesson 4.22.
+|Parameter|Cruising|Acceleration
+|Speed and demand|Fairly constant|Rising
+|Engine torque|Often stable|Usually increases
+|Motor torque|Low or variable|May rise sharply
+|Battery current|Low, moderate or charging|Often higher discharge
+|Energy goes to|Road load and auxiliaries|Also kinetic energy
+|Priority|Efficiency and SoC|Performance and demand
+## Workshop case: engine runs continuously at cruise (simulated)
+|Parameter|Reading
+|Vehicle speed; accelerator|85 km/h; 18 %
+|Engine speed|2,450 rpm
+|Battery SoC; target|34 %; 52 %
+|MG1; MG2|Generating; low torque
+|Battery current|Charging
+|Coolant temperature; DTCs|Normal; none
+SoC is well below target, MG1 is generating and the battery is charging, so the engine is probably restoring charge while propelling the car. 2,450 rpm may be normal for a power split. Confirm with the SoC trend over time, power limits, battery temperature, engine conditions, target SoC and fuel use under comparable conditions.
+## Engine rpm rising without matching road speed
+In a fixed-ratio transmission this suggests slip. In a power split, first check engine target rpm, MG1 and MG2 speeds, torque request, SoC, operating mode, DTCs and any abnormal noise, and establish whether the behaviour is commanded.
+**Workflow:** reproduce the complaint (speed, terrain, temperature, SoC, mode), scan all related modules, analyse power flow, evaluate the strategy (SoC recovery, efficiency, thermal and protection limits), then confirm normal operation or identify the fault.
+
+# 4.22 Engine Stop-Start Strategies
+The hybrid ECU stops the engine when it is not needed and restarts it when propulsion, charging, heating, emissions or protection require it. This saves fuel, cuts emissions and noise, and must happen without a noticeable interruption of torque.
+|Feature|Conventional stop-start|Hybrid stop-start
+|Purpose|Reduce idle fuel use|Manage energy and propulsion
+|Engine off|Usually only when stationary|Stationary or moving
+|Restart|Enhanced starter or starter-generator|Motor-generator, ISG or dedicated starter
+|Electric drive while off|Usually none|Often available
+|Control|Mainly idle-stop logic|Full energy-management strategy
+## Stop conditions
+The engine may stop when demand is low or zero, SoC, discharge capability and battery temperature are suitable, the motor-generator is available, engine temperature, cabin heat and emissions allow, the mode permits and no critical fault is present. It can happen at traffic lights, at low speed, in EV drive, coasting, light cruising or deceleration.
+At a traffic light: the driver brakes to a stop, the ECU checks the conditions, fuelling stops and the engine stops, and the car stays READY. On release the engine stays off if electric drive is enough. **READY does not mean the engine is running.**
+## Restart triggers
+|Trigger|Reason
+|Accelerator demand or power need|Motor and battery alone are not enough
+|Low SoC or battery power|Restore energy or supply power
+|Cabin heating; engine warm-up|Engine heat required
+|Emissions requirement|Engine or catalyst condition
+|Battery temperature or protection|Protective strategy
+|Mode selection or speed change|Strategy requires the engine
+An "engine keeps coming on" complaint is often one of these. Read the start request or reason parameter instead of guessing.
+## Restart methods
+- **Motor-generator:** in many full hybrids MG1 cranks through the planetary set (sequence in lesson 4.13).
+- **ISG:** common in mild hybrids, on the crankshaft, belt or between engine and transmission (lesson 4.2).
+- **Dedicated starter:** some hybrids keep one, for certain conditions or as part of the strategy.
+The restart passes through request, readiness check (HV battery, motor, inverter, communication, fuel system, temperature, faults), cranking, combustion, stabilisation and torque transition. The sequence is manufacturer-specific.
+## Keeping torque smooth
+While the vehicle moves electrically, the traction motor holds propulsion during the start and backs off as engine torque rises, preventing an interruption, surge, jerk or driveline shock.
+|Stage (simulated)|Engine torque|MG2 torque
+|Engine off|0 N·m|80 N·m
+|Cranking (no combustion)|0 N·m|80 N·m
+|Combustion begins|35 N·m|75 N·m
+|Engine stabilises|90 N·m|50 N·m
+|Combined drive|140 N·m|30 N·m
+These values are illustrative; torques are not necessarily measured at the same location.
+## Why the engine does not stop
+|Inhibit condition|Reason
+|Low SoC or high electrical demand|Protect reserve and supply
+|Cold engine or heating request|Warm-up and cabin heat
+|Battery temperature|Battery protection
+|HV or communication fault|Safety or fallback strategy
+|Emissions, brake-system or initialisation condition|Conditions not yet satisfied
+An engine running at a traffic light may be normal. Find the inhibit reason in scan data.
+## Restart diagnosis
+|Conventional starting|Hybrid restart
+|Starter motor and solenoid|Motor-generator, ISG or starter and its control
+|12 V battery and relay|12 V and/or HV source; relay, inverter or ECU switching
+|Starter current|Motor-generator current and torque
+|Circuit voltage drop and cranking DTCs|Supply and control integrity; hybrid, inverter, engine and network DTCs
+
+|Scan data|Purpose
+|Stop request, permission, inhibit reason|Whether and why shutdown happens
+|Restart request; engine actual and target rpm|Command and result
+|MG1 target and actual torque; MG2 torque|Cranking response and compensation
+|Battery SoC, voltage, current, power limit|Energy and restrictions
+|Coolant temperature, accelerator, brake|Conditions and demand
+|Inverter status and DTCs|Motor control faults
+Trace **restart request, motor-generator response, engine rpm, combustion**. No rotation points to the cranking path; rotation without combustion to engine diagnosis; a jolt after starting to torque coordination.
+## Workshop case: engine will not restart automatically (simulated)
+|Parameter|Reading
+|Restart request|On
+|Engine speed|0 rpm
+|MG1 torque request; actual|65 N·m; 0 N·m
+|Battery SoC; discharge limit|48 %; available
+|Inverter; engine ECU communication|Ready; normal
+|Hybrid DTC|Present
+The commanded cranking torque is not delivered. Battery restriction is unlikely but the pathway is not proven: investigate MG1 control, inverter and gate drive, motor connections, HV and control circuits, start signals, mechanical seizure, DTC details and freeze-frame data by the OEM procedure. Never command cranking or access HV circuits without the correct procedure, equipment and qualification. Verify with repeated stop-start cycles.

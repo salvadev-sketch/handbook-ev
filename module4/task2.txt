@@ -1,0 +1,302 @@
+# 4.5 Series Hybrid Architecture
+In a series hybrid the engine drives an electrical generator and an electric traction motor drives the wheels. In the conventional arrangement the engine has no mechanical connection to the drive wheels: its output becomes electricity before it becomes propulsion.
+!fig series|Series hybrid power flow; the HV battery supplies or absorbs power at the DC link (schematic prepared for this handbook).
+## Components
+|Component|Function
+|Engine|Drives the generator
+|Generator|Converts engine mechanical power into electrical power
+|HV battery|Stores energy; supplies or absorbs electrical power
+|DC link|Electrical interface between generator, battery and inverter
+|Traction inverter|Controls traction-motor current and torque
+|Traction motor|Produces the torque that drives the wheels
+|Final drive or reduction gear|Transfers motor output to the wheels
+|DC-DC converter|Supplies the low-voltage network
+|Hybrid controller and thermal system|Manage energy flow and temperatures
+Some designs integrate these units; others package generator, inverter, motor and controllers separately.
+## Engine operating freedom
+Road speed, gear and load largely dictate the speed of a conventional engine. A series hybrid's engine only has to turn the generator, so the controller can choose its operating point from electrical demand and efficiency: it evaluates demand, sets the generator output, commands engine torque and speed, controls generator load and lets the battery balance the difference. This does not mean the engine always runs at its most efficient point; battery limits, transient demand, thermal needs and losses also act. Elevated engine speed is therefore not by itself a fault.
+## Energy conversions
+Fuel energy becomes engine mechanical power, then electricity in the generator, then motor torque through the inverter. Mechanical power is
+$$ P_{engine}=T_{engine}\times\omega_{engine}
+with P in watts, T in newton-metres and ω (angular velocity) in radians per second. The generator loses energy in its windings, magnetic core, bearings, friction and cooling; every later stage adds losses.
+## Generator and engine load
+The rotor turning relative to the stator field induces voltage in the windings. Output depends on rotor speed, magnetic flux, winding design, load, control strategy and temperature. Producing electricity creates an opposing electromagnetic torque: when the controller asks for more output, generator current and opposing torque rise, the engine must deliver more torque, and fuel use may rise.
+## Traction motor
+The motor launches, accelerates, controls speed and torque, and brakes the vehicle regeneratively. It builds torque through current and magnetic fields, not combustion cycles, so the vehicle responds like an EV even with the engine running.
+## Electrical power balance
+At the DC link, instantaneous power must balance:
+$$ P_{G}+P_{B}=P_{M}+P_{A}+P_{L}
+where P<sub>G</sub> is generator output, P<sub>B</sub> battery power, P<sub>M</sub> traction-motor demand, P<sub>A</sub> auxiliary demand and P<sub>L</sub> losses. P<sub>B</sub> is positive when the battery discharges and negative when it charges. This is an energy balance, not any vehicle's control equation. Solved for the battery:
+$ P_{B}=P_{M}+P_{A}+P_{L}-P_{G}
+### Worked example 1: surplus generation
+**Given:** generator 40 kW; motor 30 kW; auxiliaries 2 kW; losses 2 kW. **Required:** battery power.
+$$ P_{B}=30+2+2-40=-6\,\mathrm{kW}
+**Interpretation:** negative, so the battery is charging at 6 kW.
+### Worked example 2: battery boost
+**Given:** generator 40 kW; motor 65 kW; auxiliaries 2 kW; losses 3 kW. **Required:** battery power.
+$$ P_{B}=65+2+3-40=+30\,\mathrm{kW}
+**Interpretation:** the battery discharges 30 kW, so high motor torque does not wait for the engine-generator to supply all of it.
+## Operating modes
+|Mode|Energy flow and conditions
+|Electric drive|Battery, inverter, motor, wheels; engine off when battery and controller permit
+|Engine-generator drive|Fuel, engine, generator, inverter, motor; battery may charge, discharge or stay near neutral
+|Battery boost|Generator plus battery supply the motor
+|Charging|Surplus generation charges the battery within current, voltage, cell-temperature and SoC limits; otherwise generation is reduced
+|Regeneration|Wheels turn the traction motor as a generator; friction braking covers any shortfall
+|Generation at low demand|Engine runs for SoC, battery temperature, heating, electrical demand or efficiency strategy
+## Engine-to-wheel efficiency
+Stage efficiencies multiply.
+$ \eta_{total}=\eta_{engine}\,\eta_{generator}\,\eta_{electronics}\,\eta_{motor}\,\eta_{drive}
+### Worked example (illustrative values)
+**Given:** engine 0.38, generator 0.94, power electronics 0.97, motor 0.94, final drive 0.96.
+$$ \eta_{total}=0.38\times0.94\times0.97\times0.94\times0.96\approx0.313=31.3\%
+**Interpretation:** about 31 % of fuel energy reaches the wheels in this example. It is not a measured figure for any vehicle; real values change with operating point, loading, temperature and drivetrain losses. Architecture alone does not decide efficiency.
+## Advantages and limitations
+|Advantages|Limitations
+|Engine speed independent of road speed|Several conversion losses when the engine supplies propulsion
+|Smooth electric drive with strong torque response|Generator, inverter, motor and cables must carry propulsion power
+|No mechanical engine-to-wheel path|More electrical power electronics and control
+|Flexible energy management and stop-start|Separate thermal demands
+|Regenerative braking|A generator fault can cut propulsion although the motor is healthy
+## Diagnostic zones
+|Zone|What to examine
+|Engine|Fuel, combustion, torque, speed control, cooling, engine DTCs
+|Generator|Enable, speed, torque, output voltage, current, power, temperature
+|HV battery|SoC, voltage, cell deviation, current, temperature, power limits
+|Inverter|DC-link voltage, switching, current feedback, temperature, protection
+|Traction motor|Speed, torque request and response, phase currents, rotor position, mechanics
+|Control and network|Torque requests, enable signals, power limits, communication
+If the engine runs but the vehicle cannot drive, trace the path: engine output, generator command and output, DC link, battery capability, inverter enable, motor torque request, motor response, reduction gear, and any system torque limit.
+|Live data|What it shows
+|Engine RPM, torque request and actual torque|Engine command and response
+|Generator RPM and torque request|Generator operation and loading
+|Generator voltage, current and power|Electrical contribution
+|Battery SoC, voltage and current|Stored energy and charge or discharge
+|Charge and discharge power limits|Available recovery and boost
+|DC-link voltage|Inverter supply
+|Motor RPM, requested and actual torque, phase current|Demand and response
+|Motor and inverter temperature; power limitation|Restrictions
+## Workshop case: reduced propulsion (simulated)
+**Complaint.** The vehicle reaches READY, the engine runs and the car moves, but acceleration is very weak. A warning or reduced-power mode may be present.
+1. Scan hybrid, engine, generator, inverter, motor, battery and gateway modules; record DTCs and freeze-frame data.
+2. Check engine speed, torque request and response, fuel, airflow, temperature and combustion faults.
+3. Check generator enable, speed, torque command, voltage, current and power. Low output despite rising engine speed could be generator, coupling, power electronics, sensing or control: test before condemning a part.
+4. Check battery SoC, voltage, cell deviation, temperature, current, discharge limit and protection status.
+5. Check DC-link voltage, inverter enable, motor torque request and response, phase currents and temperatures. Is the motor unable to produce torque, or is it not being asked to?
+6. Name the limiting subsystem: engine, generator, battery, inverter, motor, cooling or control.
+7. Verify generator output, battery capability, motor response, DTC status and acceleration by the OEM procedure.
+A low-power complaint can start upstream of a healthy motor.
+## Safety
+The engine-generator may start automatically, even with the vehicle stationary. Follow the OEM HV shutdown procedure, use prescribed PPE and insulated tools, verify absence of voltage and observe DC-link discharge times. Open contactors do not guarantee zero voltage everywhere. Never probe inverter switching nodes with a grounded oscilloscope, never apply an insulation tester to connected electronics unless the OEM authorises it, and keep clear of rotating parts.
+
+# 4.6 Parallel Hybrid Architecture
+In a parallel hybrid both the engine and the electric machine can send mechanical torque to the wheels. The engine has a mechanical path to the wheels; the machine may act alone, assist the engine or generate.
+!fig parallel|Parallel hybrid: two torque sources join at a mechanical coupling (schematic prepared for this handbook).
+## Layout
+|Component|Function
+|Engine|Mechanical propulsion power
+|Motor-generator|Torque assistance, electric drive where possible, regeneration
+|HV battery and inverter|Electrical energy and motor power control
+|Coupling and clutches|Connect, disconnect and combine torque sources
+|Transmission|Changes torque and speed ratio
+|Hybrid ECU|Coordinates propulsion and energy
+|DC-DC converter and cooling|Low-voltage supply and temperature control
+The machine may sit between engine and transmission, inside the transmission, on its input shaft or elsewhere. Its position determines the available modes and how torque is transmitted.
+## Torque combination
+At a common coupling point:
+$ T_{combined}=T_{engine}+T_{motor}
+$$ T_{combined}=210+90=300\,\mathrm{N\,m}
+Here the driver asks for 300 N·m, the engine gives 210 N·m and the motor 90 N·m. Wheel torque also depends on ratio, speed, losses, clutch state and control. Delivered torque can never exceed what is available:
+$ T_{actual}\leq T_{available}
+Availability depends on engine capability, machine limits, battery power, speed, temperature and drivetrain conditions, so acceleration can fall with no failed mechanical part.
+## Operating modes and power flow
+|Driving condition|Behaviour
+|Launch, low speed|Motor may drive alone with the engine stopped, where design permits
+|Moderate acceleration|Engine drives, motor assists
+|High load|Both deliver substantial torque within transmission, battery, temperature and traction-control limits
+|Cruising|Engine gives most or all torque; motor idle or lightly used
+|Deceleration|Wheels drive the machine; inverter charges the battery
+|Engine-driven charging|Part of engine power drives the machine as a generator, where supported
+Modes and calibration vary between manufacturers. In allocating torque the controller reads pedal demand, vehicle, engine and motor speed, SoC, battery, motor and inverter temperature, transmission data and brake demand.
+## Regenerative braking
+Kinetic energy passes from wheels through the drivetrain to the machine and inverter into the battery. Regeneration may be reduced by high SoC, battery temperature or charge-power limits, very low speed, ABS or stability control, component power limits or faults. Friction brakes must still deliver the required braking.
+## Series and parallel compared
+|Feature|Series|Parallel
+|Engine mechanically drives wheels|No|Yes
+|Electric motor drives wheels|Yes|Yes, as assist or propulsion
+|Electrical conversion for engine propulsion|Required|Not necessarily
+|Engine speed|Largely independent of road speed|Tied to drivetrain ratios
+|Mechanical layout|Simpler propulsion path|Needs coupling and transmission
+|Electric-only drive|Possible|Depends on motor and control design
+## Diagnosis
+|Area|Possible faults
+|Engine|Misfire, low power, fuel delivery
+|Motor-generator|Position sensor or winding faults, reduced torque, abnormal regeneration
+|Inverter|Overtemperature, current or switching faults
+|HV battery|SoC limitation, cell imbalance, high resistance
+|Clutch and transmission|Engagement or clutch faults, mechanical losses
+|Control and network|Torque request mismatch, communication faults
+|Cooling|Pump failure, restricted flow, overheating
+Work on the mechanical, electrical and control systems together. Ask: which paths and clutches are involved, is the machine motoring or generating, is the battery permitting the requested power, and is an ECU limiting torque?
+## Workshop case: weak acceleration (simulated)
+**Complaint.** Normal at light throttle, noticeably weak at heavy throttle; no unusual noise.
+1. Confirm on a controlled road test.
+2. Scan hybrid, BMS, motor, engine and transmission modules.
+3. Compare driver torque request, engine torque, motor command and actual torque, SoC, discharge limit and temperatures.
+|Parameter (simulated)|Reading
+|Accelerator demand|92 %
+|Requested motor torque|110 N·m
+|Actual motor torque|38 N·m
+|Battery SoC|24 %
+|Discharge power limit|Reduced
+|Motor and inverter temperature|Normal
+The motor delivers far less than requested while SoC and discharge limit are low. Find why discharge is restricted (SoC, temperature, cell voltage, internal resistance, degradation, BMS protection or an HV fault) before suspecting the motor.
+## Safety
+Both mechanical-drivetrain and HV hazards apply: follow OEM de-energisation and absence-of-voltage checks, use PPE and restricted work zones, support the vehicle correctly and allow hot components to cool. An engine that is off or a dark dashboard does not prove the HV system is safe.
+
+# 4.7 Series-Parallel Hybrid Architecture
+A series-parallel hybrid combines both principles: engine power can go to the wheels mechanically and, at the same time, through a generator and the electrical path. It is often called a combined or power-split hybrid, although the exact meaning depends on the manufacturer.
+|Architecture|Strength|Limitation
+|Series|Flexible engine operating point|All engine propulsion passes through conversion
+|Parallel|Direct mechanical engine drive|Drivetrain constrains engine operation
+|Series-parallel|Both paths available|More complex control and drivetrain
+Drivetrain designs differ. A common one, used here as an example of the general principle and not as a universal layout, has a planetary power-split device and two motor-generators (MG1 and MG2). This arrangement is widely associated with Toyota-type transaxles; lesson 4.8 analyses it.
+!fig split|Series-parallel power paths in a two-motor power-split example (schematic prepared for this handbook).
+## Components
+|Component|Function
+|Engine|Mechanical power
+|MG1|Generates, cranks the engine and helps control engine speed
+|MG2|Main traction machine; regeneration
+|Power-split device|Divides engine power between mechanical and electrical paths
+|HV battery and inverter|Store energy; convert between DC and the AC machines
+|Hybrid control ECU|Allocates engine, motor, generator and battery power
+|DC-DC converter and final drive|Low-voltage supply; drive to the wheels
+## MG1 and MG2
+|Function|MG1|MG2
+|Engine starting|Commonly performs it|Architecture-dependent
+|Electrical generation|Major role|During regeneration
+|Propulsion|Not normally the main traction machine|Primary traction machine in common designs
+|Speed control|Helps regulate engine speed|Supplies traction and braking torque
+Either machine may act as motor or generator, depending on the control strategy.
+## Power paths
+|Path|Flow
+|Mechanical|Engine, power-split device, drivetrain, wheels
+|Electrical|Engine, power-split device, MG1, inverter, MG2, wheels
+|Battery drive|Battery, inverter, MG2, drivetrain, wheels
+|Combined|Mechanical engine path plus MG2, with battery support if needed
+|Regeneration|Wheels, MG2, inverter, battery
+## Operating modes
+- **EV:** MG2 drives on battery power with the engine off, at modest demand and when conditions permit.
+- **Engine cruising:** part of the power goes mechanically to the wheels while MG1 generates to control engine speed or balance electrical demand.
+- **Hybrid acceleration:** the engine's torque is joined by MG2, fed by the battery, MG1 or both.
+- **Charging:** MG1 generates and the controller directs power to the battery within its limits.
+- **Regeneration:** MG2 generates; friction brakes supplement it.
+- **Engine start:** MG1 cranks through the planetary gearset.
+## Advantages and limitations
+|Advantages|Limitations and their cause
+|Electric, engine or combined drive|Complex control of several power paths
+|Flexible engine speed|Extra machines, sensors and gearing
+|Strong combined acceleration|Generator, inverter and motor losses
+|Regenerative braking|Different thermal needs
+|Continuously variable effect without stepped shifting in some designs|Mechanical and electrical faults can look alike; dependence on software calibration
+A power split can reduce some losses, but the whole system must be evaluated.
+## Workshop case: loud engine, poor acceleration (simulated)
+**Complaint.** The engine sounds unusually loud when accelerating and road speed builds slowly; READY is shown and there is no grinding.
+1. Scan hybrid, engine, battery, MG1/MG2, inverter and transaxle modules; save freeze-frame data.
+2. Check SoC, temperature, cell voltage spread, charge and discharge limits and protection.
+3. Compare torque requested and delivered by MG2.
+|Parameter (simulated)|Reading
+|Accelerator demand|85 %
+|MG2 torque request|120 N·m
+|MG2 actual torque|42 N·m
+|Battery SoC|21 %
+|Discharge limit|Restricted
+|Motor and inverter temperature|Normal
+4. Check engine torque request and response, speed, airflow, fuel, combustion and temperature. High engine speed alone is not engine failure in a power split.
+5. Where OEM data allows, check that engine, MG1, MG2 and vehicle speeds agree with the mechanism.
+6. Identify the limit: SoC or discharge power, battery temperature, MG2 torque, inverter protection, engine output, gear set or control.
+7. Verify battery power, torque response, power distribution, DTCs and a controlled drive.
+Electric assistance is limited here; confirm whether MG2 cannot produce torque or the ECU is reducing what it permits.
+## Safety
+Follow OEM HV de-energisation and voltage verification, allow capacitor discharge, prevent engine start and never assume an engine that is off means the HV system is safe. Do not open battery assemblies without training, authorisation, facilities and the OEM procedure.
+
+# 4.8 Power-Split Systems
+A power-split device lets the hybrid controller divide engine power between a mechanical path to the wheels and an electrical path through a motor-generator, and so control engine operating point and wheel torque. The split is never a fixed percentage.
+## The planetary gearset
+A planetary (epicyclic) set has a central **sun gear**, **planet gears** meshing with sun and ring, a **planet carrier** supporting the planets, and an outer, internally toothed **ring gear**. It can share power between shafts, give several speed relationships and combine engine and machine torque. It is only one part of a hybrid transaxle, which also holds the machines, bearings and shafts.
+!fig planet|Simple planetary gearset with the sun and ring in the 30:78 proportion used in the worked examples (schematic prepared for this handbook).
+|Member|Connection in the common example
+|Planet carrier|Engine
+|Sun gear|MG1
+|Ring gear|MG2 and final drive
+Other manufacturers use different gearsets, connections and clutches. Always take them from OEM documentation.
+## Speed relationship
+$$ N_{s}\,\omega_{s}+N_{r}\,\omega_{r}=(N_{s}+N_{r})\,\omega_{c}
+N<sub>s</sub> and N<sub>r</sub> are the sun and ring tooth counts; ω<sub>s</sub>, ω<sub>r</sub> and ω<sub>c</sub> are sun, ring and carrier speeds. Use one unit and one sign convention for all three. Because the members are linked, changing MG1 speed changes engine speed for a given road speed. The driver may feel a continuously variable transmission, but there is no belt and pulley.
+### Worked example 1
+**Given:** N<sub>s</sub> = 30, N<sub>r</sub> = 78, engine (carrier) 1,800 rpm, ring 600 rpm. **Required:** sun (MG1) speed.
+$ 30\,\omega_{s}+78(600)=108(1800)
+$ 30\,\omega_{s}=194400-46800=147600
+$$ \omega_{s}=4920\,\mathrm{rpm}
+### Worked example 2
+**Given:** same gears, carrier 1,500 rpm, ring 500 rpm.
+$ 30\,\omega_{s}=108(1500)-78(500)=123000
+$$ \omega_{s}=4100\,\mathrm{rpm}
+**Interpretation:** MG1, engine and road speed can differ widely. Never assume they are equal in live data.
+### Worked example 3: finding ring speed
+**Given:** N<sub>s</sub> = 30, N<sub>r</sub> = 70, carrier 1,000 rpm, sun 3,000 rpm. **Required:** ring speed.
+$ 30(3000)+70\,\omega_{r}=100(1000)
+$$ \omega_{r}=\frac{100000-90000}{70}\approx142.9\,\mathrm{rpm}
+## Torque relationship
+In an ideal, lossless set in steady state, external torque magnitudes follow the tooth counts:
+$ \frac{T_{s}}{T_{r}}=\frac{N_{s}}{N_{r}}\qquad T_{c}=T_{s}+T_{r}
+$$ \frac{T_{s}}{T_{r}}=\frac{30}{70}\approx0.43
+These are magnitudes: the carrier torque balances the other two in direction. Real analysis must add acceleration, friction and losses.
+## Torque is not power
+Torque is turning effort; power is the rate of doing work. Torques alone cannot show the power split.
+$ P=T\,\omega \qquad P_{kW}=\frac{T\times RPM}{9550}
+P is in watts with T in N·m and ω in rad/s; the second form gives kW from N·m and rpm.
+## Sharing engine power
+|Illustrative condition|Total|Mechanical path|Generator path
+|Case A|80 kW|50 kW|30 kW
+|Case B|60 kW|40 kW|20 kW
+Generator-path power suffers conversion losses before it drives the wheels.
+### Worked example: electrical path (Case B)
+**Given:** 20 kW into the generator, generator efficiency 0.94, inverter efficiency 0.97.
+$ P_{generator}=20\times0.94=18.8\,\mathrm{kW}
+$$ P_{inverter}=18.8\times0.97=18.24\,\mathrm{kW}
+**Interpretation:** about 18.2 kW reaches MG2, before motor losses. In Case A the same generator efficiency turns 30 kW into 28.2 kW ahead of inverter and motor losses.
+## Role of the battery
+The battery buffers the electrical path: it discharges when motor demand exceeds generation and charges when surplus or braking energy is available. The BMS limits this from cell and pack voltage, temperature, SoC, current and estimated resistance. A restricted battery can reduce electric assistance while the engine is normal.
+## The machines in the split
+MG1 generating opposes rotation, and the engine supplies that energy; MG1 motoring applies torque that can crank the engine or hold its speed. A faulty MG1 can look like an engine or transmission problem: poor speed control, weak propulsion, starting trouble or unexpected speeds. MG2 torque is limited by motor speed, battery discharge power, inverter current, temperature, HV voltage, traction and control restrictions.
+## Compared with a conventional automatic
+|Feature|Conventional automatic|Power-split hybrid
+|Engine speed control|Mainly gear ratio and load|Electric machines and gearset
+|Ratio change|Stepped gears|May be continuously variable
+|Engine power to wheels|Mechanical|Mechanical and electrical
+|Regeneration|Usually none|Common
+|Engine start|Starter motor|May use MG1 or another integrated machine
+|Power management|Engine and transmission|Engine, MG1, MG2, battery and drivetrain
+## Diagnosis
+|Zone|What to investigate
+|Engine|Torque, speed, fuel, combustion, temperature
+|MG1 and MG2|Speed, torque command and response, phase currents, position signals, winding condition
+|HV battery|SoC, voltage, imbalance, temperature, power limits
+|Inverter|DC-link voltage, current, temperature, protection, gate-drive faults
+|Planetary set|Noise, bearings, shafts, lubrication, speed relationship
+|Hybrid ECU|Torque requests, operating mode, power limits, regeneration command
+|Cooling and network|Pumps, flow, heat exchangers; module communication
+Read connections from OEM data, record all DTCs, log engine, MG1, MG2 and vehicle speeds, compare commanded with actual torque, check battery limits and inverter temperature, then test the speeds against the planetary equation. Investigate noise, bearings and lubrication once electrical and control checks are satisfactory. Parameter names differ between tools.
+## Workshop case: engine speed rises, road speed does not (simulated)
+**Complaint.** Poor acceleration with engine speed rising well above what road speed suggests.
+1. Road-test and record vehicle, engine, MG1 and MG2 speeds, pedal demand, requested torque and mode.
+2. Retrieve hybrid, engine, motor, battery and transaxle DTCs before clearing.
+3. Check whether the battery permits the requested power.
+4. Compare commanded and actual MG1 and MG2 values; look for speed errors, limits, inverter protection and position-sensor faults.
+5. Check the speed relationship. A mismatch may mean control, data interpretation, sensor or mechanical trouble.
+6. Confirm the cause: battery limit, MG2 restriction, MG1 control, inverter, engine, mechanical fault or bad sensor data.
+7. Verify engine speed control, machine operation, assistance, no active faults and normal acceleration.
+High engine speed alone does not prove transmission slip, and the gearset should not be condemned before motor-generator control, battery limits and the inverter are checked.
+## Safety
+Power-split units combine HV circuits with rotating parts. De-energise by the OEM procedure, verify absence of voltage, wait for capacitor discharge, prevent engine start, stay clear of shafts, never probe switching nodes with a grounded oscilloscope, and make no resistance or insulation test on connected or energised HV parts outside the OEM procedure.

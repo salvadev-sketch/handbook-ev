@@ -1,0 +1,209 @@
+# 4.29 Hybrid Battery and Power Management
+The high-voltage (HV) battery supplies the motor-generators and receives recovered energy. Many conventional hybrids work it within a deliberately restricted state-of-charge window, keeping reserve both for acceleration and for regeneration.
+## Pack architecture
+|Component|Function
+|Cells and modules|Store energy; group cells into manageable assemblies
+|Busbars|Connect cells or modules electrically
+|Enclosure|Mechanical protection
+|Voltage, temperature and current sensing|Monitor the pack
+|Battery management ECU|Controls operation and protection
+|Cooling system|Holds a suitable temperature
+|HV connectors and contactors|Connect or isolate the pack
+**Series** connection raises voltage; **parallel** connection raises ampere-hour capacity. Real packs may use series modules, parallel groups or more complex arrangements.
+### Worked example: nominal pack voltage (illustrative)
+**Given:** 40 modules in series, 7.2 V each.
+$$ V_{pack}=40\times7.2=288\,\mathrm{V}
+Actual voltage changes with SoC, current, temperature and cell condition.
+## NiMH batteries
+Nickel-metal hydride is established in many full hybrids. A cell has a nickel oxyhydroxide positive electrode, a hydrogen-absorbing alloy negative electrode, a potassium hydroxide electrolyte and a separator, with a nominal voltage of about 1.2 V. Simplified discharge reactions (M is the alloy):
+$ \mathrm{MH}+\mathrm{OH}^{-}\rightarrow\mathrm{M}+\mathrm{H_{2}O}+e^{-}
+$ \mathrm{NiOOH}+\mathrm{H_{2}O}+e^{-}\rightarrow\mathrm{Ni(OH)_{2}}+\mathrm{OH}^{-}
+$$ \mathrm{MH}+\mathrm{NiOOH}\rightarrow\mathrm{M}+\mathrm{Ni(OH)_{2}}
+Charging reverses them. Typical failures are rising internal resistance, lost capacity, module imbalance, overheating, leakage or corrosion, blocked cooling and weak modules. A weak module may deviate far more under acceleration or regeneration than at rest.
+## Lithium-ion batteries
+Many modern hybrids and plug-ins use lithium-ion cells: cathode, anode, electrolyte, separator, current collectors and enclosure. On discharge, lithium ions move internally from negative to positive electrode while electrons flow through the external circuit; charging reverses this. NMC, NCA and LFP are examples; no hybrid necessarily uses all.
+|Characteristic|NiMH|Lithium-ion
+|Nominal cell voltage|About 1.2 V|Chemistry-dependent, commonly 3.2–3.7 V
+|Energy density; self-discharge|Lower; higher|Higher; lower
+|Thermal management|Required|Required
+|Monitoring|Cell or module voltage, temperature|Cell voltage, temperature, current and more
+Lithium-ion cells can suffer thermal runaway; monitoring, cell protection, isolation and cooling are essential.
+## Battery management system (BMS)
+The BMS (or battery ECU) measures cell or module voltages, temperatures and current, estimates state of charge (SoC) and state of health (SoH), restricts charge, discharge or propulsion, and requests cooling.
+$ SoC=\frac{remaining\ capacity}{usable\ capacity}\times100\%
+$$ SoC=\frac{1.2\,\mathrm{Ah}}{2.0\,\mathrm{Ah}}\times100\%=60\%
+$ SoH=\frac{measured\ capacity}{reference\ capacity}\times100\%
+$$ SoH=\frac{1.6\,\mathrm{Ah}}{2.0\,\mathrm{Ah}}\times100\%=80\%
+These are simplified illustrations. Real estimates use current integration, voltage, temperature correction, resistance and learned ageing models.
+**Balancing** reduces differences between cells: passive balancing dissipates excess energy in resistors; active balancing transfers it. Not every pack has individually serviceable or actively balanced cells.
+## Performance diagnosis
+A pack can read well at rest and perform badly under load. Compare module or block voltages, current, temperatures, SoC, SoH, resistance, and fan command and feedback.
+|Simulated data|Block A|Block B
+|Resting|15.2 V|15.1 V
+|Accelerating|14.7 V|13.8 V
+Block B sags more: 0.9 V difference under load. Higher resistance, lost capacity, a poor connection, imbalance or a sensing fault could explain it; it does not prove the block defective.
+$ R=\frac{\Delta V}{\Delta I}
+### Worked example: effective resistance
+**Given:** current rises 20 A; voltage falls 0.4 V.
+$$ R=\frac{0.4\,\mathrm{V}}{20\,\mathrm{A}}=0.02\,\Omega
+Resistance depends on temperature, SoC, current direction, test duration and method.
+## Workshop case: warning and weak acceleration (simulated)
+|Parameter|Reading
+|SoC|48 %
+|Highest; lowest block voltage|15.1 V; 13.9 V
+|Maximum battery temperature|47 °C
+|Cooling fan command; feedback|85 %; 0 rpm
+The 1.2 V spread suggests a weak section or imbalance, but the fan is commanded and not turning. Record DTCs and freeze frames, check temperature plausibility, airways and filter, test fan power, ground and control, then investigate the deviation under equal conditions. Do not replace the battery on voltage difference alone.
+## HV safety
+A pack keeps dangerous energy with the vehicle off. Follow the OEM de-energisation procedure, PPE, rated tools, discharge time, voltage verification and opening restrictions. A service disconnect alone does not make internal parts safe.
+
+# 4.30 Hybrid Inverter, Boost Converter and HV Distribution
+The inverter controls energy between battery, motor-generators and other HV systems. It does more than make AC from DC: it controls torque, speed, regenerative flow and power distribution.
+## Inverter architecture
+|Component|Function
+|DC input and DC-link capacitors|Supply and stabilise the DC bus
+|Switching devices and gate drivers|Control motor phase current
+|Current and voltage sensors|Measure phase current and bus voltage
+|Control electronics|Regulate the motor
+|Cooling plate|Removes semiconductor heat
+Three half-bridges (six switches) feed phases U, V and W by PWM. The two switches of one leg must never conduct together: **shoot-through** short-circuits the DC bus, so gate drivers use interlocks and dead time. A DC-link capacitor stores
+$$ E=\frac{1}{2}\,C\,V^{2}
+with E in joules, C in farads and V the DC-link voltage. It can stay dangerous after the battery is isolated.
+## Motor control
+The controller takes the torque command and rotor position (resolver or encoder), calculates phase currents and switches the gates. In field-oriented control (Figure 4.10), Clarke and Park transformations convert three-phase currents into d and q components.
+$ T_{e}=\frac{3}{2}\,p\,[\lambda_{m}\,i_{q}+(L_{d}-L_{q})\,i_{d}\,i_{q}]
+T<sub>e</sub> is electromagnetic torque, p pole pairs, λ<sub>m</sub> magnet flux linkage, i<sub>d</sub> and i<sub>q</sub> current components, L<sub>d</sub> and L<sub>q</sub> inductances. With surface magnets L<sub>d</sub> is about equal to L<sub>q</sub>, so torque follows i<sub>q</sub>. A torque command does not prove the inverter delivers: position feedback, current sensing, gate drive, switches, DC-link voltage, windings or thermal protection can prevent it.
+## Boost converter
+Many hybrids raise battery voltage to a higher DC-link voltage. With the switch on, the inductor stores energy and the output capacitor helps supply the load; with it off, the inductor voltage adds to the input and energy moves to the DC link.
+!fig boost|Boost converter position between battery and motor inverter (schematic prepared for this handbook).
+For an ideal converter in continuous conduction:
+$ V_{out}=\frac{V_{in}}{1-D}
+D is duty cycle from 0 to 1.
+### Worked example (ideal)
+**Given:** 200 V input, D = 0.5.
+$$ V_{out}=\frac{200}{1-0.5}=400\,\mathrm{V}
+Losses, load and control change the real output. Higher voltage widens the motor operating range but raises insulation and protection demands. Not every hybrid has a separate boost converter.
+|Boost fault|Diagnostic direction
+|No voltage increase|Input, enable command, converter operation
+|DC-link over- or undervoltage|Feedback, regulation, supply, loading
+|Excessive ripple|Capacitors and switching
+|Overheating|Cooling, current, semiconductors
+|Isolation fault|OEM isolation procedure
+## HV distribution and precharge
+|Component|Role
+|Battery and main contactors|Source; connect or isolate
+|Precharge circuit|Limits capacitor inrush current
+|Inverter; DC-DC converter|Motor control; low-voltage supply
+|AC compressor; heater; HV cables|HV loads and conductors
+Precharge follows the sequence in lesson 4.13. For an HV supply fault, read battery and inverter DTCs, contactor command and feedback, precharge voltage rise, battery against DC-link voltage, interlock (HVIL) and insulation data. Failed precharge may be the battery, resistor, contactors, wiring or sensing, not the inverter.
+## Protection
+The system monitors DC-link voltage, overcurrent, semiconductor and motor temperature, gate drive, insulation and communication. It may cut torque or regeneration, disable a machine, open contactors, reduce power or prevent READY.
+## Workshop case: limited electric drive (simulated)
+|Parameter|Reading
+|Battery voltage|220 V
+|DC-link commanded; actual|450 V; 225 V
+|Inverter temperature|82 °C
+|Coolant pump command; feedback|90 %; 0 rpm
+Boost is not reaching its command and the pump may not be running; neither is yet proven failed. Read all DTCs and freeze frames, verify battery voltage and discharge limit, boost enable and command, sensing plausibility, pump power, ground and control, and the coolant circuit. Never probe energised gate circuits unless the OEM procedure authorises it.
+
+# 4.31 12 V System and DC-DC Converter
+A hybrid keeps a 12 V network for ECUs, body functions, BMS electronics, brake control, gateways, lighting and contactor control. The DC-DC converter, fed from the HV battery, takes the alternator's role: it supplies the network and charges the auxiliary battery. The battery supports wake-up and transients.
+!fig dcdc|Low-voltage supply from the traction battery (schematic prepared for this handbook).
+## The 12 V battery
+|Type|Note
+|Flooded lead-acid|Plates in liquid electrolyte
+|AGM|Electrolyte held in glass-fibre mat; high loads and stop-start
+|EFB|Enhanced flooded design for some stop-start vehicles
+|Lithium-based|Often has its own BMS
+Match chemistry, capacity, cranking need, charging compatibility and OEM specification, not just size and voltage. A lead-acid battery has six cells of about 2 V; fully charged and rested it may read about 12.6–12.8 V, a general reference only.
+**SoC** is how charged it is; **SoH** how far it has deteriorated. A battery can be 100 % charged at 60 % health. With simulated values, 45 Ah remaining of 60 Ah is 75 % SoC; 48 Ah measured against 60 Ah original is 80 % SoH.
+A weak 12 V battery can block READY, raise many communication DTCs, reset ECUs, upset contactor control and prevent a complete scan. Check the supply before condemning modules.
+## Converter operation
+High-frequency switches drive the power stage; a transformer, where fitted, gives voltage change and isolation; rectification and filtering produce DC; feedback regulates it. Topologies differ, including non-isolated types. Some systems regulate at about 13.5–14.8 V; the target is OEM-specific.
+|Control input|Purpose
+|HV input and LV output voltage|Supply and regulation
+|Output current and temperature|Load and thermal limits
+|Enable or wake-up command and messages|Activation and coordination
+|Battery-management information|Charging and power limits
+States include standby, enabled, converting, current limiting, thermal derating and fault shutdown. A communication fault alone can stop a healthy converter.
+## Calculations (simulated)
+$ P=V\times I
+$$ P_{out}=14\,\mathrm{V}\times100\,\mathrm{A}=1400\,\mathrm{W}
+$ \eta=\frac{P_{out}}{P_{in}}\times100\%
+$$ \eta=\frac{1400}{1500}\times100\%\approx93.3\%
+$ P_{loss}=P_{in}-P_{out}=1500-1400=100\,\mathrm{W}
+$$ I_{in}=\frac{P_{in}}{V_{in}}=\frac{1500\,\mathrm{W}}{400\,\mathrm{V}}=3.75\,\mathrm{A}
+A small HV current therefore supports a large 12 V current.
+## Protection and faults
+|Protection|Possible causes
+|Input over- or undervoltage|HV supply, contactors, connections, sensing
+|Output overvoltage|Regulation, sensor or power-stage fault
+|Output overcurrent|LV short, failed load, excessive demand
+|Overtemperature|Cooling fault, load, internal losses
+Never assume the LV side is isolated or safe to connect to any test reference; consult the wiring diagram.
+|Output reading|Possible meaning
+|None|Inactive, disabled or faulty
+|Low|Load, voltage drop or converter
+|High|Regulation or sensing
+|Fluctuating or lost when hot|Supply, connection or thermal protection
+|Normal, battery still discharging|Battery, wiring or operating strategy
+## Wake-up and sleep
+Wake-up events (key, unlock, charger, schedule, remote command) activate modules and the network in an architecture-defined order. In sleep most ECUs shut down and only a small standby current remains.
+|Fault|Possible causes
+|Will not wake|Weak battery, missing supply or wake input, network or ECU fault
+|Will not sleep|Active ECU, continuing traffic, door or hood signal, keyless or telematics, software
+|Repeated wake-up|A module or accessory waking the car, draining the battery
+## Diagnosis
+1. Confirm the warning, READY status and whether it is intermittent.
+2. Scan converter, BMS, VCU and network modules; save freeze frames.
+3. Test the 12 V battery by the method for its chemistry, not one resting voltage.
+4. Read enable request, status, HV input, LV output, current, temperature and protection.
+5. Measure output **under load** at the converter, battery terminals and distribution points; a good unloaded reading proves little.
+6. Check fuses, grounds, terminals, corrosion, water and heat, with HV procedures on the input side.
+7. Check cooling and communication, condemn the converter only after external causes are excluded, and verify the repair.
+## Workshop case: low-voltage warning after 20 minutes (simulated)
+|Parameter|Reading
+|Traction battery; converter input|360 V; 359 V
+|Enable; status|On; active
+|Converter output; battery voltage|12.1 V; 12.0 V
+|Output current; temperature|18 A; 45 °C
+Input and enable are present but 12.1 V looks low for a charging supply; confirm the OEM target. Candidates are the power stage, output sensing, a protection limit, excess load, a resistive output connection or the battery. Good converter output with low battery-terminal voltage points to wiring or fuses; low output despite good supply, command, wiring and load points to the converter.
+
+# 4.32 Hybrid Cooling and Thermal Management
+Battery, inverter, motor-generators, engine and DC-DC converter all make heat. When cooling is inadequate the vehicle may cut power, restrict regeneration or protect itself.
+## Battery cooling
+Resistive heating rises with the square of current:
+$$ P_{loss}=I^{2}R
+P<sub>loss</sub> in watts, I in amperes, R in ohms. **Air cooling** uses a fan, intake, ducts and sensors, often drawing cabin air; a blocked grille or dirty fan raises temperature, fan speed and warnings. **Liquid cooling** uses plates or channels, pump, heat exchanger, sensors and hoses. Read all sensor temperatures and the spread between them, fan command and speed, current, SoC and DTCs.
+## Inverter cooling
+Losses come from conduction, switching, capacitors and busbars. A typical circuit has an electric pump, cold plate, radiator or exchanger, hoses and sensors. Leaks, air locks, pump failure, blockage, radiator restriction or a bad sensor can cause overtemperature DTCs, reduced torque and regeneration or shutdown. Do not replace the inverter on the DTC alone.
+## Engine and motor cooling
+The engine uses radiator, pump, thermostat, fan, sensor and heater circuit. Motors lose heat in windings, magnetic material, rotor and bearings, and may be cooled by water jacket, oil or housing passages. Circuits may be shared or separate; never assume one common circuit.
+!img img_motor_cool.png|Cutaway of a liquid-cooled electric drive motor showing stator, rotor, cooling jacket and coolant channels.|200
+|Hot component|System response
+|Motor|Torque limitation
+|Inverter|Current restriction
+|Battery|Less charge or discharge power
+|Engine|Power limitation or protective shutdown
+## Electric coolant pumps
+Circulation may be needed with the engine off. The pump may have its own electronics and speed feedback, and may be commanded by PWM or a network, not a plain 12 V feed. Faults include motor, open or short circuit, connector, impeller, trapped air, blockage and low level. Compare command, speed and temperatures; check power, ground and control from the wiring diagram; use the approved active test; confirm flow. Never run a pump dry unless the maker permits it.
+## Fault patterns and sensors
+|Symptom|Possible causes
+|Battery overheating|Airflow, fan, excessive losses
+|Inverter overheating|Pump, restriction, poor heat exchange
+|Motor overheating|Cooling, load or winding fault
+|Engine overheating|Low coolant, thermostat or pump
+|Uneven battery temperatures|Uneven airflow or local restriction
+An NTC thermistor's resistance falls as temperature rises:
+$ R=R_{0}\,e^{\,\beta\left(\frac{1}{T}-\frac{1}{T_{0}}\right)}
+R is resistance at T, R<sub>0</sub> at reference T<sub>0</sub>, β the material constant, temperatures in kelvin. Use OEM curves. Check readings against ambient and other sensors for open, short, connector, wiring and fitting faults.
+## Workshop case: power reduces after 20 minutes (simulated)
+|Parameter|Reading
+|Inverter; coolant temperature|105 °C; 68 °C
+|Pump command; feedback|90 %; 0 rpm
+|Motor; battery temperature|76 °C; 34 °C
+1. Check coolant level and leaks.
+2. Inspect pump wiring and connectors; check power, ground and control.
+3. Run the approved active test and confirm actual circulation.
+4. Check for air or blockage and recheck inverter temperature.
+A command is not proof of rotation, rotation is not proof of flow, and normal coolant temperature does not prove flow through the cold plate. Thermal imaging supports but does not replace electrical and flow tests. Follow HV isolation where work requires HV access.
