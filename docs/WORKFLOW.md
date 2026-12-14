@@ -31,11 +31,11 @@ builds and has been checked. Do not edit another person's task file without tell
 - Paths in the scripts point at a local working folder; adjust `SRC` / image paths for your machine.
 
 ## Module 3 tasks
-Plan: `docs/module-3-map.md` (two-book overlap map). Task report: `docs/module-3-task1-report.md`.
+Plan: `docs/module-3-map.md` (two-book overlap map). Task reports: `docs/module-3-task1-report.md`, `docs/module-3-task2-report.md`.
 | Task | Lessons | Status |
 |---|---|---|
 | 1 | 3.1-3.4 power-electronics intro, inverter architecture, power semiconductors, three-phase bridge switching | built, checked (branch `m3-task1`) |
-| 2 | PWM and phase-current control, switching losses, gate drive | not started |
+| 2 | 3.5-3.8 PWM, phase-current control and FOC, switching and conduction losses, gate-driver circuits | built, checked (branch `m3-task2`, stacked on `m3-task1`) |
 | 3 | DC link, DC-link faults, inverter protection, thermal management, output waveforms | not started |
 | 4 | DC-DC converter, onboard charger, EMI material, motor-control communication | not started |
 | 5 | Motor fundamentals, PMSM, induction, switched reluctance, motor comparison | not started |
