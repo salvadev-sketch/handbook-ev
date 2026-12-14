@@ -1,0 +1,89 @@
+# Module 6 handoff (status: 14 December 2026)
+
+Title: **MODULE 6 – ELECTRONICS, NETWORKS, PROGRAMMING, SECURITY & ADAS**
+Deliverable: ONE professional A4-landscape PDF, only when the whole module is finished.
+
+## Owner's rules (from the original brief)
+- Sources: Book 1 (Module 6 is about pp. 2107–2872; later pages are chat leftovers) and Book 2.
+- Combine, remove duplication, keep all important technical content. Not a page copy. Use the fuller explanation
+  and add the other book's extras once. Do not invent lessons.
+- Work one task at a time. After each, report **in text only**: lessons covered, page count, fixes, images used or
+  rejected, limits. **Wait for the owner's "go".** Do not deliver a PDF before the module is complete.
+- Never invent specifications, measurements, bus timings, voltages, protocol values or standard clauses.
+  If a source is unclear or contradicts itself, say so.
+- Real stacked fractions; every variable defined; arithmetic checked. Worked calculations: given, required,
+  formula, substitution, steps, answer with unit, interpretation.
+- Images sit beside the explanation they support, captioned, numbered sequentially, no repeats. Reject unrelated,
+  foreign-language, watermarked or decorative images and report each. Own schematics only from lesson numbers,
+  labelled "prepared for this handbook".
+- No quizzes or exams. Professional English, consistent terminology.
+- Design: two columns, dense but readable, dark-green header strip (handbook title left, module title right),
+  orange corner accent, consistent footer and page numbers, aligned tables.
+- Final QC: equations, tables, figures with captions, no overlap or empty pages, lesson order, contents page
+  numbers. State what could not be inspected. Report page count, lessons, content not incorporated, images
+  rejected, and whether maths and image placement were checked.
+- Priority: technical accuracy, maths, image placement, design.
+
+## Owner decisions
+- Include Book 2 brake-by-wire / steer-by-wire / suspension (8.11–8.12) as a short chapter.
+- Renumber chapters at final assembly so there are no gaps (update in-text cross-references too).
+
+## Done (built and checked at reduced page size)
+| Task | Lessons | Book 2 | Pages |
+|---|---|---|---|
+| 1 | 6.1–6.4 | 8.1 | 11 |
+| 2 | 6.5, 6.6, 6.7, 6.9 | – | 8 |
+| 3 | 6.10, 6.13–6.16 | 6.10.5 | 7 |
+| 4 | 6.17–6.20 | 9.9 | 6 |
+| 5 | 6.21–6.26 | – | 8 |
+| 6 | 6.27–6.30, 6.41, 6.42 | 8.2, 8.8 | 6 |
+| 7 | 6.31–6.33, 6.38–6.40, OTA (chapter "6.39A") | 8.3–8.5 | 7 |
+| 8 | 6.34–6.37, 6.43 | 9.10 | 6 |
+
+Total so far: 59 pages.
+
+## Remaining
+| Task | Lessons (Book 1 pages) | Book 2 (PDF pages, approx.) |
+|---|---|---|
+| 9 | 6.44 (2497), 6.45 (2507), 6.46 (2517), 6.47 (2528), 6.48 (2537), 6.49 EMI (2547–2566) | 9.11 (769–778), only if it adds |
+| 10 | 6.50 (2567), 6.51 (2583), 6.52 (2597), 6.53 (2609–2625) | – |
+| 11 | 6.54 (2625), 6.55 (2643), 6.57 (2676), 6.58 (2688), 6.59 (2705), 6.60 (2718), 6.64 (2773) | 8.6 (612), 8.7 (617) |
+| 12 | 6.56 (2663), 6.61 (2731), 6.62 (2745), 6.63 (2760), 6.65 (2785), 6.66 (2801), 6.67 (2809), 6.68 ×2 (2823, 2841), 6.69 (2859–2872) | – |
+| 13 | ADAS and chassis (Book 1 has no ADAS lessons) | 8.9 (631), 8.10 (647), 8.11 (655), 8.12 (665), 8.13 (673–682), 9.13 (791–801) |
+| 14 | Final assembly: contents, renumbering, cross-references, figure numbers, page-by-page QC | |
+
+## Source findings
+- 6.8, 6.11, 6.12 are missing (6.13 refers back to 6.12 on signal decoding).
+- 6.19 has two CAN FD drafts (merged). 6.20 is a different lesson (powertrain CAN) with its title page lost.
+- 6.29 survives only as sections 9–12; title supplied by us.
+- The second "6.48" is really 6.49 (EMI). Two different lessons are labelled 6.68.
+- 6.5 case: P0113 "circuit high" does not obviously follow from a collapsed 5 V reference (cautioned in text).
+- 6.43: U0293 / U0155 descriptions conflict with 6.17 (cautioned in text).
+- 6.33: "half pressed" pedal 1.50 V is not midway between 0.50 and 4.50 V (noted in text).
+- ADC: sources use both /4095 and /4096 (explained in 6.4.4). Flash vs EEPROM placement varies (stated as design dependent).
+- 6.9 CRC example lost its value (no number invented).
+- Defects to strip: chat text, image-search code, chat URLs, site names, French glossaries, broken tables,
+  flattened equations; Book 2 has raw LaTeX and leaked image URLs.
+
+## Images held for later tasks (Book 1 page numbers; check each before use)
+- Task 9: p366 EMI choke diagram (it is for a USB/1394 supply, so check relevance).
+- Task 11/12: p554, p558 attack surface; p560, p562, p565 board photos (p560 carries a brand logo);
+  p568, p582 gateway/attack-path graphics; p592, p593, p596 ISO/SAE 21434 and standards graphics;
+  p605 (two), p606, p610 secure boot and digital signature diagrams.
+- Already rejected: p365 (Turkish), p520 and p603 (website marks), p525 (AI mark), p571 (Japanese),
+  p604 upper-right photo "p604_1" (Polish), p607 (TechTerms mark), p600_0 (vendor mark).
+
+## Limits of the work so far
+- No line-by-line check that nothing was omitted from the sources.
+- Pages inspected mostly at reduced size; small labels in a few photo figures may be hard to read in print.
+
+## How to build and edit
+    pip install -r requirements.txt pymupdf
+    sh module6/build.sh 8               # -> module6/out/task8_check.pdf
+
+`taskN.md` holds the text, `taskN.py` builds it, `common.py` is the renderer and the drawn schematics
+(it reuses `pipeline/gen.py` and `eq.py`). `taskN.py` also builds earlier tasks first so figure numbers continue.
+Markup: `#`/`##`/`###` headings; `|a|b` table rows (first row is the header; **leave a blank line between two
+tables**); `+` numbered step; `-` bullet; `>` caution box; `$$` LaTeX equation; `!img:pPAGE_K caption` (extracted from Book 1 at build time by `extract_images.py`);
+`!name caption` for a schematic defined in `common.draw()`.
+The final assembly script (contents page, single PDF) still has to be written; `module2/task8.py` is the model.
