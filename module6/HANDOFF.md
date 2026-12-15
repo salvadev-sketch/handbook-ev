@@ -40,13 +40,13 @@ Deliverable: ONE professional A4-landscape PDF, only when the whole module is fi
 | 7 | 6.31–6.33, 6.38–6.40, OTA (chapter "6.39A") | 8.3–8.5 | 7 |
 | 8 | 6.34–6.37, 6.43 | 9.10 | 6 |
 | 9 | 6.44–6.49 (oscilloscope, sensors, actuators, power output and voltage drop, grounding and shared supplies, EMI) | 9.11 (sensor DTC categories only) | 9 |
+| 10 | 6.50–6.53 (data logging and event records, decision trees and evidence, intermittent faults, fault signatures) | – | 8 |
 
-Total so far: 68 pages.
+Total so far: 76 pages.
 
 ## Remaining
 | Task | Lessons (Book 1 pages) | Book 2 (PDF pages, approx.) |
 |---|---|---|
-| 10 | 6.50 (2567), 6.51 (2583), 6.52 (2597), 6.53 (2609–2625) | – |
 | 11 | 6.54 (2625), 6.55 (2643), 6.57 (2676), 6.58 (2688), 6.59 (2705), 6.60 (2718), 6.64 (2773) | 8.6 (612), 8.7 (617) |
 | 12 | 6.56 (2663), 6.61 (2731), 6.62 (2745), 6.63 (2760), 6.65 (2785), 6.66 (2801), 6.67 (2809), 6.68 ×2 (2823, 2841), 6.69 (2859–2872) | – |
 | 13 | ADAS and chassis (Book 1 has no ADAS lessons) | 8.9 (631), 8.10 (647), 8.11 (655), 8.12 (665), 8.13 (673–682), 9.13 (791–801) |
@@ -57,6 +57,12 @@ Total so far: 68 pages.
 - Book 2 9.11 mostly repeats 6.45/6.47/6.48; only its sensor DTC categories and range/performance table were added (in 6.45).
 - No Book 1 images used: every figure in 6.44-6.49 carries a third-party website name. Four new schematics added to `common.py` (duty, hbridge, sharedref, emipath), figures 35-38. Image p366 (EMI choke) not used.
 - French glossaries and chat leftovers dropped. Earlier schematics (driver types, flyback, ground drop, brownout) are referred to as "earlier in this module"; fix wording at final assembly.
+
+## Task 10 notes
+- 6.50-6.53 overlap earlier chapters (voltage drop, ground offset, PWM duty, CAN levels, scope triggers): kept short and cross-referenced (6.44, 6.47, 6.48) instead of repeating. Cross-references use the current numbers; renumber at final assembly.
+- Book 1 6.53 signature matrix (p.2620-2621) is garbled in the source; rebuilt as a clean table from its content. Stray text "Operation CHARM" in 6.53 dropped. Copper example recomputed: 0.20 x (1 + 0.00393 x 60) = 0.247 ohm (+23.6 %).
+- No Book 1 images used (all carry third-party website names). Three new schematics: prepost, dectree, eventline (figures 39-41).
+- Fixed in task 9: raw underscores (V_diff etc.) in running text.
 
 ## Source findings
 - 6.8, 6.11, 6.12 are missing (6.13 refers back to 6.12 on signal decoding).

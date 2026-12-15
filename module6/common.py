@@ -201,6 +201,24 @@ def draw(name):
         box(d,6,10,100,98,'Switching source');box(d,274,10,100,98,'Victim circuit')
         for y,a in((92,'Conducted: shared supply or ground'),(58,'Capacitive: fast dV/dt'),(24,'Inductive: fast di/dt')):
             ln(d,106,y,274,y);ln(d,268,y+4,274,y,268,y-4);tx(d,190,y+4,a,'middle')
+    elif name=='eventline':
+        d.height=92
+        X=lambda t:30+t*.78
+        ln(d,24,46,360,46)
+        for i,(t,a,b) in enumerate(((0,'12 V supply drop','0 ms'),(80,'VCU reset','+80 ms'),(140,'CAN timeout','+140 ms'),(220,'Torque limit','+220 ms'),(400,'Warnings','+400 ms'))):
+            d.add(Circle(X(t),46,3.5,fillColor=ORANGE if i==0 else GREEN,strokeColor=colors.black))
+            up=i%2==0
+            tx(d,X(t),64 if up else 32,a,'middle');tx(d,X(t),55 if up else 23,b,'middle')
+        tx(d,190,6,'Relative time from the first event (example values)','middle')
+    elif name=='dectree':
+        d.height=124
+        box(d,110,98,160,22,'Complaint: ECU communication lost');box(d,110,62,160,22,'Check ECU supply and ground')
+        ln(d,190,98,190,84);ln(d,190,62,190,48,81,48,81,36);ln(d,190,48,299,48,299,36)
+        box(d,6,12,150,24,'PASS: test the communication circuit');box(d,224,12,150,24,'FAIL: investigate supply or ground')
+    elif name=='prepost':
+        d.height=70
+        box(d,20,30,120,24,'Pre-trigger: 5 s');box(d,140,30,56,24,'Event');box(d,196,30,170,24,'Post-trigger: 10 s')
+        tx(d,80,16,'what led up to the fault','middle');tx(d,281,16,'what followed: reset, recovery, degraded mode','middle')
     else:
         tx(d,140,104,'Battery +','middle');ln(d,140,101,140,88,95,88,95,75);ln(d,140,88,200,88,200,66)
         box(d,65,53,60,22,'Coil');ln(d,95,53,95,40,140,40,140,30);ln(d,140,40,200,40,200,54)

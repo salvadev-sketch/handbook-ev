@@ -36,7 +36,7 @@ $$D=\frac{T_{ON}}{T}\times 100\%=\frac{6}{10}\times 100\%=60\%
 !duty PWM signal with a 10 ms period and 6 ms ON time. Schematic prepared for this handbook.
 > Duty cycle does not always equal actuator speed or power. The relationship depends on the actuator and its control strategy.
 ## 6.44.5 CAN levels and differential voltage
-High-speed CAN uses two wires. In the illustrative levels below, the differential voltage V_diff is the CAN-H voltage (V_H) minus the CAN-L voltage (V_L), which in the dominant state is 3.5 V − 1.5 V = 2 V. Real levels depend on the transceiver, the network and the measurement conditions.
+High-speed CAN uses two wires. In the illustrative levels below, the differential voltage is the CAN-H voltage minus the CAN-L voltage, which in the dominant state is 3.5 V − 1.5 V = 2 V. Real levels depend on the transceiver, the network and the measurement conditions.
 |State|CAN-H|CAN-L
 |Recessive|about 2.5 V|about 2.5 V
 |Dominant|about 3.5 V|about 1.5 V
