@@ -1,0 +1,560 @@
+# 5.36 | Coolant Flow and Heat Transfer
+Coolant carries heat away from the battery, motor, inverter, DC-DC converter, onboard charger (OBC) and cabin heating circuits to a radiator, chiller or other exchanger. A circuit can have a working pump and still cool poorly because of restricted flow, trapped air, wrong valve position, a poor heat exchanger or weak circulation. The technician needs both the electrical behaviour of the pump and the hydraulic behaviour of the circuit.
+
+## Heat transport and flow rate
+Heat passes from the component through its package and interface into a cold plate or jacket, warms the coolant, and is released at a radiator or passed to another circuit before the coolant returns.
+
+= Volumetric and mass flow
+@eq Q_{\mathrm{v}} = \frac{V}{t} \qquad \dot{m} = \frac{m}{t} \qquad \dot{m} = \rho Q_{\mathrm{v}}
+@where Q_v = volumetric flow rate (m³/s, often quoted in L/min); V = volume (m³); t = time (s); m = mass (kg); ρ = coolant density (kg/m³); ṁ = mass flow rate (kg/s)
+@ex Converting litres per minute to mass flow (illustrative)
+G: ρ = 1050 kg/m³; Q_v = 10 L/min.
+R: Mass flow rate.
+F: \dot{m} = \rho Q_{\mathrm{v}}
+S: Q_{\mathrm{v}} = \frac{10 \times 10^{-3}}{60}\,\mathrm{m^3/s}
+S: \dot{m} = 1050 \times \frac{0.010}{60}
+A: \dot{m} = 0.175\,\mathrm{kg/s}
+I: 0.175 kg of coolant passes each second. Real density depends on formulation and temperature.
+@end
+
+## Flow and temperature rise
+@eq \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T \qquad \Delta T = T_{\mathrm{out}} - T_{\mathrm{in}} \qquad \Delta T = \frac{\dot{Q}}{\dot{m} c_{\mathrm{p}}}
+@where Q with a dot = heat-transfer rate (W); ṁ = mass flow rate (kg/s); c_p = specific heat capacity (J/kg·K); T_in, T_out = coolant temperature entering and leaving the component (°C)
+@ex Temperature rise at a fixed load (illustrative)
+G: 4000 W enters the coolant; ṁ = 0.10 kg/s; c_p = 3800 J/kg·K.
+R: Temperature rise.
+F: \Delta T = \frac{\dot{Q}}{\dot{m} c_{\mathrm{p}}}
+S: \Delta T = \frac{4000}{0.10 \times 3800} = \frac{4000}{380}
+A: \Delta T = 10.53\,\mathrm{K}
+I: Halving the rise needs twice the flow, if the heat load stays the same.
+@end
+| Mass flow | Temperature rise at 4 kW
+| 0.10 kg/s | 10.53 K
+| 0.15 kg/s | 7.02 K
+| 0.20 kg/s | 5.26 K
+| 0.25 kg/s | 4.21 K
+
+@fig flowdt | Coolant temperature rise against mass flow for 4 kW and a specific heat of 3800 J/kg·K (calculated).
+! Workshop interpretation: A large temperature difference can mean low flow, but also a higher heat load. Always consider load and both temperatures. More flow does not give proportionally better cooling: thermal resistance, channel design, turbulence and exchanger capacity also limit it. Lesson 5.32 works the inverter heat calculation.
+
+## Pressure and flow resistance
+The pump must overcome the resistance of narrow passages, restricted hoses, partly closed valves, blocked or contaminated exchangers and channels, wrong routing, air pockets and damaged internal passages. A simplified turbulent-flow model is:
+@eq \Delta P = K Q_{\mathrm{v}}^2
+@where ΔP = pressure difference; K = resistance coefficient of the circuit; Q_v = volumetric flow rate (in units matching K)
+Real behaviour depends on the flow regime and components. When resistance rises, the pump delivers less at its operating point, so pump speed alone does not prove adequate flow.
+
+## Laminar and turbulent flow
+In laminar flow the fluid moves in orderly layers with little mixing. Turbulent flow has eddies, mixes more and can improve heat transfer. The Reynolds number characterises the regime:
+@eq \mathrm{Re} = \frac{\rho v D}{\mu}
+@where Re = Reynolds number (no unit); ρ = density (kg/m³); v = average velocity (m/s); D = hydraulic diameter (m); μ = dynamic viscosity (Pa·s)
+| Reynolds number | Regime (circular passage)
+| Below 2300 | Laminar
+| 2300 to 4000 | Transitional
+| Above 4000 | Turbulent
+
+These are general engineering guidelines, not OEM limits. Small and non-circular passages need their own analysis.
+
+## Convection in the passages
+@eq \dot{Q} = h A (T_{\mathrm{s}} - T_{\mathrm{f}})
+@where h = convective heat-transfer coefficient (W/m²·K); A = effective surface area (m²); T_s = surface temperature; T_f = representative fluid temperature (°C)
+The coefficient depends on velocity, fluid properties, passage geometry, flow regime and surface. Higher velocity can help, but costs pressure loss and pump power.
+
+## Coolant at each component
+| Part | Task of the coolant
+| Battery cooling plate | Control cell temperature and limit differences across the pack
+| Inverter cold plate | Remove semiconductor heat
+| Motor cooling jacket | Remove stator heat
+| Battery chiller | Pass heat to the refrigerant circuit
+
+Circuits may differ in coolant, pumps, flow and temperature targets. Never assume one common loop.
+
+## Flow diagnosis
+1. Identify the affected circuit.
+2. Read DTCs and freeze-frame data.
+3. Monitor inlet and outlet temperatures, pump command and feedback, valve positions, component and ambient temperatures and operating mode.
+4. Check level, leaks, hoses, kinks, valve connections, expansion tank, trapped air and contamination.
+5. Compare pump command with feedback and use the OEM flow test where provided.
+6. Compare temperatures under a known load. Calculate heat rate only when flow and coolant properties are known.
+7. Verify the repair under OEM test conditions.
+
+## Workshop case
+= Inverter overheating in sustained acceleration (simulated, illustrative data)
+| Parameter | Reading
+| Coolant inlet / outlet | 32 °C / 47 °C
+| Pump requested / actual speed | 4000 / 3950 rpm
+| Coolant flow | Not measured
+| Inverter temperature | 91 °C
+
+The rise is 47 − 32 = 15 K. It deserves investigation but does not alone prove low flow, and pump speed near command does not prove flow either. Possible causes: restricted passage, partly closed valve, trapped air, blocked cold plate, excessive heat generation or poor module contact. Check load, valve command and position, bleed if air is suspected, inspect for restrictions, measure flow with approved equipment and open the cold plate interface only by OEM procedure. Do not replace the pump just because the inverter is hot.
+
+## Safety
+- Follow HV isolation before reaching components that require it.
+- Never open a hot or pressurised circuit.
+- Use only the specified coolant and concentration and never mix incompatible types.
+- Do not bypass flow sensors, thermal protection or interlocks.
+- Follow OEM filling, bleeding, leak-test and pressure-test procedures.
+
+# 5.37 | Thermal Resistance and Thermal Capacity
+Correct coolant flow is not enough if heat cannot travel from its source to the coolant. Thermal resistance describes how strongly a path opposes heat flow. Thermal capacity describes how much energy a part absorbs for each degree of temperature rise.
+
+## Thermal resistance
+| Electrical | Thermal
+| Voltage difference | Temperature difference
+| Current | Heat-transfer rate
+| Resistance | Thermal resistance
+
+@eq \dot{Q} = \frac{\Delta T}{R_{\theta}}
+@where Q with a dot = heat-transfer rate (W); ΔT = temperature difference (K or °C); Rθ = thermal resistance (K/W or °C/W)
+@ex Junction above its cooling surface (illustrative)
+G: Heat 120 W; Rθ = 0.25 °C/W; cooling surface 50 °C.
+R: Temperature difference and junction temperature.
+F: \Delta T = \dot{Q} R_{\theta} \qquad T_{\mathrm{j}} = T_{\mathrm{s}} + \Delta T
+S: \Delta T = 120 \times 0.25 = 30\,\mathrm{K}
+S: T_{\mathrm{j}} = 50 + 30
+A: T_{\mathrm{j}} = 80\,^{\circ}\mathrm{C}
+I: A simplified steady-state estimate. Real limits and resistances are OEM-specific.
+@end
+
+## Conduction through materials
+@eq R_{\theta} = \frac{L}{kA}
+@where L = thickness (m); k = thermal conductivity (W/m·K); A = heat-transfer area (m²)
+| Material | General behaviour
+| Copper | Very high conductivity
+| Aluminium | High conductivity
+| Steel | Lower than copper and aluminium
+| Thermal interface material | Fills microscopic gaps
+| Plastic | Generally low conductivity
+| Air | Poor conductor
+
+An air gap under a power semiconductor raises resistance sharply, so thermal interface materials (grease, pads, insulating sheets, gap fillers) are used. The material must have the specified conductivity, thickness, insulation and mechanical compatibility; never substitute another compound (Lesson 5.32).
+
+## Resistances in series
+Heat in an inverter crosses junction, package, substrate or baseplate, interface material, cold plate and coolant passage. In series the resistances add.
+@fig rnet | Series thermal path with the example values of this lesson. Values are illustrative.
+@eq R_{\theta,\mathrm{total}} = R_1 + R_2 + R_3 + \cdots
+@ex Total resistance and temperature rise (illustrative)
+G: Junction-package 0.08, package-baseplate 0.04, interface 0.06, cold plate-coolant 0.07 °C/W; heat 100 W.
+R: Total resistance and temperature difference.
+F: \Delta T = \dot{Q} R_{\theta,\mathrm{total}}
+S: R_{\theta,\mathrm{total}} = 0.08 + 0.04 + 0.06 + 0.07 = 0.25\,^{\circ}\mathrm{C/W}
+S: \Delta T = 100 \times 0.25
+A: \Delta T = 25\,\mathrm{K}
+I: One defective layer, such as a poorly fitted interface, raises the total and causes overheating.
+@end
+
+## Parallel paths
+A motor can lose heat through its jacket, housing, surrounding air and connected structures. For ideal parallel paths:
+@eq \frac{1}{R_{\mathrm{eq}}} = \frac{1}{R_1} + \frac{1}{R_2}
+@ex Two parallel paths (illustrative)
+G: R₁ = 0.4 °C/W; R₂ = 0.8 °C/W.
+R: Equivalent resistance.
+F: \frac{1}{R_{\mathrm{eq}}} = \frac{1}{R_1} + \frac{1}{R_2}
+S: \frac{1}{R_{\mathrm{eq}}} = \frac{1}{0.4} + \frac{1}{0.8} = 2.5 + 1.25 = 3.75
+A: R_{\mathrm{eq}} = 0.267\,^{\circ}\mathrm{C/W}
+I: Lower than either path alone, because heat uses both.
+@end
+
+## Thermal capacity
+@eq C_{\mathrm{th}} = m c_{\mathrm{p}} \qquad E = C_{\mathrm{th}} \Delta T
+@where C_th = thermal capacity (J/K); m = mass (kg); c_p = specific heat capacity (J/kg·K); E = heat energy (J)
+@ex Battery thermal capacity (illustrative)
+G: Mass 400 kg; effective c_p = 900 J/kg·K; rise 10 K.
+R: Thermal capacity and energy.
+F: C_{\mathrm{th}} = m c_{\mathrm{p}} \qquad E = C_{\mathrm{th}} \Delta T
+S: C_{\mathrm{th}} = 400 \times 900 = 360\,000\,\mathrm{J/K}
+S: E = 360\,000 \times 10
+A: E = 3\,600\,000\,\mathrm{J} = 3.6\,\mathrm{MJ}
+I: A simplified average; it ignores heat lost or removed during warming.
+@end
+| Component | Thermal behaviour
+| HV battery pack | Large thermal mass; changes slowly
+| Inverter | Small mass; semiconductor temperature can rise quickly
+| Electric motor | Significant mass; windings, rotor and housing differ
+| OBC | Power stages can rise quickly in sustained AC charging
+| DC-DC converter | Semiconductors and magnetic parts can change quickly
+
+## Thermal time constant
+@eq \tau = R_{\theta} C_{\mathrm{th}}
+@where τ = time constant (s); Rθ = thermal resistance (K/W); C_th = thermal capacity (J/K)
+@ex Time constant (illustrative)
+G: Rθ = 0.20 K/W; C_th = 500 J/K.
+R: Time constant.
+F: \tau = R_{\theta} C_{\mathrm{th}}
+S: \tau = 0.20 \times 500
+A: \tau = 100\,\mathrm{s}
+I: In a simple first-order system, about 63.2 % of the total change happens in one time constant.
+@end
+@fig tau | First-order thermal response: 63.2 %, 86.5 %, 95.0 % and 99.3 % after 1, 2, 3 and 5 time constants.
+So an inverter may heat quickly in acceleration while the battery rises much more slowly.
+
+| Thermal resistance | Thermal capacity
+| Opposes heat flow | Sets energy needed per degree
+| Unit K/W | Unit J/K
+| Influences temperature difference | Influences speed of heating and cooling
+| Depends on conductivity, thickness, area, contact | Depends on mass and specific heat
+
+## Changing loads
+At low load inverter losses and cooling demand are small. In hard acceleration phase current, conduction loss and often switching loss rise and junction temperature can climb quickly. In regenerative braking power flows the other way but the semiconductors still produce heat.
+
+## Workshop case
+= Repeated inverter derating (simulated, illustrative data)
+| Parameter | Reading
+| Cold-plate temperature | 48 °C
+| Estimated junction temperature | 105 °C
+| Semiconductor heat loss | 120 W
+| Coolant flow | Within OEM specification
+
+@eq R_{\theta} = \frac{T_{\mathrm{j}} - T_{\mathrm{c}}}{P_{\mathrm{loss}}} = \frac{105 - 48}{120} = 0.475\,^{\circ}\mathrm{C/W}
+Suppose the OEM reference under comparable conditions is 0.25 °C/W. The higher value suggests added resistance: poor interface contact, damaged or wrongly fitted material, loose mounting, internal module degradation or an inaccurate junction estimate. Confirm conditions and the thermal model first; the calculation alone does not identify the failed part.
+
+## Key points
+- Normal coolant flow does not guarantee good heat transfer.
+- High capacity delays temperature change; it does not remove heat.
+- Junction temperature may be estimated, not measured.
+- Use OEM torques, interface materials and assembly procedures, and do not dismantle sealed HV modules without an approved procedure.
+
+# 5.38 | Temperature-Dependent Performance
+Temperature changes resistance, battery reactions, charging acceptance, discharge power, semiconductor behaviour, lubricant viscosity, coolant properties and durability. The battery management system (BMS), vehicle control unit (VCU) and thermal controller act to keep components within limits. A temperature-related limit is often normal protection, not a defect.
+
+## Lithium-ion batteries
+At low temperature electrolyte conductivity falls, lithium-ion transport and reaction kinetics slow and impedance rises. Discharge power, regenerative acceptance and charging current may be restricted.
+! Lithium plating: Charging a cold cell at unfavourable current can deposit metallic lithium on the graphite anode instead of intercalating it, causing lost capacity, higher resistance and, in some conditions, greater safety risk. This is why the BMS may cut charging power sharply in the cold.
+
+At high temperature unwanted side reactions speed up: electrolyte degradation, solid-electrolyte interphase (SEI) growth, capacity fade, possible gas generation and greater thermal-runaway risk if control fails. A warm battery may still deliver high power for a time before protection acts.
+
+## Charging acceptance
+The BMS sets allowable charging from cell temperature, state of charge (SoC), cell voltage, state of health, internal resistance, chemistry, imbalance and maker limits.
+@ex Charging power at two current limits (illustrative)
+G: Battery voltage 400 V; permitted current 150 A, reduced to 50 A in the cold.
+R: Power in each case.
+F: P = V I
+S: P_1 = 400 \times 150 = 60\,000\,\mathrm{W}
+S: P_2 = 400 \times 50 = 20\,000\,\mathrm{W}
+A: P_1 = 60\,\mathrm{kW} \qquad P_2 = 20\,\mathrm{kW}
+I: The fall comes from the current limit. Check temperature and BMS limits before blaming the charger, OBC or pack. These are not universal limits.
+@end
+
+## Discharge and regenerative braking
+@eq V_{\mathrm{drop}} = I R
+@where V_drop = internal voltage drop (V); I = battery current (A); R = effective internal resistance (Ω)
+@ex Voltage drop in the cold (illustrative)
+G: 200 A; resistance 0.05 Ω warmer and 0.08 Ω colder.
+R: Both voltage drops.
+F: V_{\mathrm{drop}} = I R
+S: V_1 = 200 \times 0.05 = 10\,\mathrm{V}
+S: V_2 = 200 \times 0.08 = 16\,\mathrm{V}
+A: V_2 - V_1 = 6\,\mathrm{V}
+I: Terminal voltage is lower and resistive heating higher; the BMS may limit discharge current.
+@end
+Regenerative braking needs a battery able to accept power. When cold or near its maximum SoC, regenerative torque may be reduced and the friction brakes do more, coordinated by the VCU. Less regeneration in cold weather may therefore be normal protection, not a motor or inverter fault.
+
+## Motors
+Motor heat comes from winding resistance, hysteresis, eddy currents, friction and stray losses (Lesson 5.31). Copper resistance rises with temperature:
+@eq R_{T} = R_0 \left[ 1 + \alpha (T - T_0) \right]
+@where R_T = resistance at temperature T; R₀ = resistance at reference temperature T₀; α = temperature coefficient of copper, about 0.00393 per °C near 20 °C
+@ex Hot winding and copper loss (illustrative)
+G: R₀ = 0.020 Ω at 20 °C; winding 120 °C; current 200 A on the basis of this resistance.
+R: Hot resistance and copper loss cold and hot.
+F: R_{T} = R_0 [1 + \alpha (T - T_0)] \qquad P_{\mathrm{cu}} = I^2 R
+S: R_{120} = 0.020 \times [1 + 0.00393 \times (120 - 20)] = 0.020 \times 1.393 = 0.02786\,\Omega
+S: P_{20} = 200^2 \times 0.020 = 800\,\mathrm{W}
+S: P_{120} = 200^2 \times 0.02786
+A: P_{120} = 1114.4\,\mathrm{W}
+I: Resistance and loss are about 39.3 % higher. Heating raises resistance, which adds heating, so cooling must contain it.
+@end
+In PMSM and many BLDC motors, hot permanent magnets (for example neodymium-iron-boron) may lose flux density and torque per ampere and be at greater risk of demagnetisation, depending on grade, design and operating point. A rotor can be affected while stator temperature is still in range.
+
+## Power electronics, OBC and DC-DC
+IGBTs, Si and SiC MOSFETs and diodes change conduction and switching behaviour with temperature, leakage current generally rises, packaging is stressed and excess junction temperature damages devices. The OBC may reduce charging power; the DC-DC converter may lose efficiency, limit current or shut down. Check converter temperatures and DTCs if the 12 V system behaves unusually.
+
+## Thermal derating
+| Operating condition | Illustrative available inverter power
+| Normal temperature | 150 kW
+| Elevated temperature | 120 kW
+| High temperature | 80 kW
+| Severe limitation | Further restricted or off
+
+These figures are illustrative; derating maps are maker-specific. Derating may reduce motor torque, acceleration, regeneration, charging power and DC-DC output.
+
+## Fluids and preconditioning
+Coolant density and viscosity generally fall as temperature rises, specific heat changes, and boiling behaviour depends on formulation and pressure. Refrigerant pressure is tied to saturation temperature, which affects compressor load, heat-pump and chiller capacity and cabin comfort; compare readings with the data for the correct refrigerant.
+
+Preconditioning brings the battery or cabin to a suitable temperature before fast charging, departure or driving (Lessons 5.23 and 5.35). Strategy depends on vehicle, chemistry, available energy and ambient temperature.
+
+## Diagnosis
+1. Identify the system: battery, inverter, motor, OBC, DC-DC or HVAC/heat pump.
+2. Read DTCs and freeze-frame data.
+3. Compare battery minimum, maximum and module temperatures, motor, inverter and OBC temperatures, coolant and ambient.
+4. Read limits: charge and discharge current, inverter torque, derating status, pump request and feedback, heating or cooling request.
+5. Decide whether the limit is expected. A fault is more likely if readings are implausible, rise unexpectedly or exceed limits despite correct conditions.
+6. Check sensors, flow, exchangers, interfaces, refrigerant and commands.
+7. Verify under OEM test conditions.
+
+## Workshop case
+= Reduced acceleration and slow DC charging (simulated, illustrative data)
+| Parameter | Reading
+| Battery maximum / minimum | 48 °C / 43 °C
+| Inverter temperature | 72 °C (status normal)
+| Ambient temperature | 35 °C
+| Charging-current limit | Reduced
+| Battery thermal status | High-temperature limitation
+
+The BMS is limiting a warm battery. The data do not support an inverter overheating diagnosis. Possible causes: weak battery coolant circulation, poor radiator heat rejection, chiller problem, faulty sensor or heat left from earlier use. Check coolant temperatures, pump and valves, radiator and chiller, compare sensors, confirm the BMS requests cooling and recheck after repair. Do not replace battery or inverter only because power is reduced.
+
+# 5.39 | Thermal Fault Diagnosis
+A thermal fault means a component cannot hold its required temperature; it does not mean a cooling part has failed. Inverter overheating, for example, may come from low flow, blocked passages, wrong sensor readings, poor interface contact, excessive losses, wrong pump or valve commands, radiator or chiller trouble or software.
+! Central principle: Find whether the problem lies in heat generation, heat transfer, heat rejection, temperature measurement or thermal control.
+
+## System areas and fault classes
+| Area | Main parts | Question
+| Heat generation | Battery, motor, inverter, OBC | Where does heat start?
+| Measurement | Temperature sensors | What are the real temperatures?
+| Transport | Coolant, pumps, hoses, valves | Is heat being moved?
+| Rejection | Radiator, chiller, condenser | Is heat being removed?
+| Control | BMS, VCU, HVAC controller | Are commands correct?
+
+| Class | Examples | Typical symptoms
+| Measurement | Open or short circuit, wrong resistance, corrosion, intermittent wiring, poor installation | Implausible values, odd cooling commands, needless derating
+| Coolant circulation | Failed pump, restriction, air, low level, stuck valve, blocked plate | Overheating, large or uneven temperature differences
+| Heat exchanger | Blocked or dirty radiator or condenser, poor airflow, chiller fault | High coolant outlet, limited cooling capacity
+| Refrigerant | Wrong charge, compressor or expansion valve fault, restriction, sensor fault | Poor cabin or battery cooling, abnormal pressure
+| Control | Wrong command, faulty input, communication or calibration fault | Actuator not run, unexpected protection, many DTCs
+
+## Tools
+| Equipment | Use
+| OEM scanner | DTCs, live data, actuator tests
+| Multimeter and oscilloscope | Circuit tests and intermittent signals
+| Contact probe | Independent temperature check
+| Thermal camera | Surface temperature pattern
+| Coolant pressure tester and filling equipment | Leak test, filling and bleeding
+| Refrigerant service station | Recovery, evacuation and charging
+| Approved flow equipment | Proof of circulation
+
+A thermal camera reads surface radiation only, not junction or cell temperature, and depends on emissivity, distance and conditions.
+
+## Staged diagnosis
+@chain diagflow | Thermal diagnosis sequence. Return to an earlier stage if the evidence does not fit.
+Initial assessment :: conditions and complaint
+DTCs and freeze-frame data :: all relevant modules
+Live data :: compare related values
+Sensor verification
+Coolant circulation
+Radiator, chiller and refrigerant
+Thermal interface
+Control system
+Repair and verification
+@end
+
+= Initial assessment and DTCs
+Record vehicle, ambient temperature, SoC, operating mode, charging or driving condition, time since start and complaint. Overheating only in DC charging needs a different route from overheating under acceleration, and readings just after shutdown may not be normal because heat is still moving. Scan the BMS, VCU, thermal, inverter, motor, OBC and HVAC controllers.
+| DTC description | Direction
+| Battery temperature sensor circuit | Sensor, wiring, controller input
+| Coolant pump performance | Pump, supply, control, restriction
+| Battery cooling performance | Circulation, chiller, radiator
+| Inverter overtemperature | Temperature, flow, interface
+| Refrigerant pressure | Circuit, sensor, compressor
+| Thermal-management communication | Wiring, module power, network
+
+Code numbers, criteria and procedures are OEM-specific; similar descriptions need not mean the same failure.
+
+= Live data
+| Parameter | Meaning
+| Battery minimum, maximum and spread | Coldest, hottest and uniformity
+| Coolant inlet and outlet | Temperatures entering and leaving a part
+| Pump and valve request and actual | Command against feedback
+| Compressor speed, refrigerant pressure | Refrigerant demand and state
+| Thermal derating status | Whether output is restricted
+
+For 38 °C maximum and 31 °C minimum the spread is 38 − 31 = 7 K. Acceptability depends on the design and OEM limits; a large spread may mean uneven heat, poor distribution or a sensor problem.
+
+## Sensors, circulation and exchangers
+Sensor checks follow Lesson 5.35. If one battery sensor reads −40 °C while others read 29, 30 and 29 °C, test the circuit for an open, damaged wiring, poor contact or a failed sensor before replacing anything.
+
+For circulation inspect level, condition, leaks, hoses, pump, valves, air and cold-plate passages. A pump requested at 4000 rpm and reading 3980 rpm follows its command, but flow is still unproven.
+@ex Heat carried by the coolant (illustrative)
+G: ṁ = 0.12 kg/s; c_p = 3800 J/kg·K; inlet 32 °C, outlet 40 °C.
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \Delta T = 40 - 32 = 8\,\mathrm{K}
+S: \dot{Q} = 0.12 \times 3800 \times 8
+A: \dot{Q} = 3648\,\mathrm{W} \approx 3.65\,\mathrm{kW}
+I: Compare with the component's expected heat at that load.
+@end
+At the radiator check airflow, fins, fan, temperatures, flow and heat rejection under the specified test. At the chiller check cooling demand, coolant temperatures, refrigerant pressure and temperature, compressor and expansion-valve command and DTCs. Diagnose both the coolant and refrigerant sides before condemning it.
+
+## Thermal interface and control
+@eq R_{\theta} = \frac{T_{\mathrm{j}} - T_{\mathrm{c}}}{P_{\mathrm{loss}}}
+@where Rθ = thermal resistance (K/W); T_j = junction temperature; T_c = cooling-surface temperature (°C); P_loss = semiconductor heat (W)
+Check interface thickness, contact, torque, pads, module fitting and package damage. A value above the OEM reference under comparable conditions points to the thermal path. Do not dismantle sealed assemblies without an approved procedure.
+
+Control runs from sensor to controller, map or target, command, actuator and feedback. Faults include wrong input, missing command, wrong feedback, unstable ECU supply or ground, lost communication and wrong software. Use OEM actuator tests; never bypass protection to force an actuator on.
+
+## Battery overheating
+Heat comes from internal resistance (plus electrochemical effects), high charging current, poor circulation, a degraded cell with higher resistance or control failure.
+@ex Resistive heating in a battery (illustrative)
+G: Current 200 A; effective resistance 0.008 Ω.
+R: Resistive heat rate.
+F: P = I^2 R
+S: P = 200^2 \times 0.008 = 40\,000 \times 0.008
+A: P = 320\,\mathrm{W}
+I: Only the resistive part for the assumed resistance.
+@end
+Read maximum, minimum and spread, current, coolant temperatures, pump command and feedback and cooling request. A 48 °C maximum with 37 °C minimum is an 11 K spread to investigate against OEM limits.
+! Stop normal diagnosis: If temperature rises rapidly or there is smoke, unusual odour, venting or physical damage, follow the maker's battery incident procedure.
+
+## Pump failures
+| Failure | Possible effect
+| Motor winding or internal electronics fault | No operation or wrong speed control
+| Impeller damage or blockage | Reduced flow
+| Bearing damage | Noise or vibration
+| Air lock | Poor circulation
+| Open supply or bad ground | Absent or unstable operation
+
+Check supply voltage, ground voltage drop under load, PWM or communication signal, speed feedback and current against OEM data (Lesson 5.24). Simulated example: command 85 %, feedback 84 %, inlet 31 °C, outlet 32 °C, battery still warming. The small rise does not show adequate cooling; verify flow, heat load, sensors and exchanger. After repair bleed, check for leaks, compare temperatures and confirm no DTC returns.
+
+## Refrigerant leakage
+Loss of refrigerant cuts heat transfer and may trigger compressor protection. Common points are compressor seals, pipe joints, O-rings, condenser, evaporator, chiller, service ports and lines. Symptoms (weak cooling or heating, abnormal pressure, long compressor running, pressure DTCs) are not exclusive to leaks. Locate with an electronic detector, approved dye where permitted, leak solution or an OEM pressure-decay test with the specified gas and pressure. Establish charge by recovering and weighing, never from pressure alone. Recover, repair, renew seals, leak-test, evacuate, recharge the specified mass and verify. Never release refrigerant to the atmosphere (Lesson 5.29).
+
+## Heat-pump faults
+| Fault | Possible symptom
+| Compressor failure | No effective heat transfer
+| Reversing or expansion valve fault | Wrong mode or poor flow control
+| Refrigerant leakage | Weak heating or cooling
+| Temperature or pressure sensor fault | Wrong control decisions
+| Coolant valve failure | Wrong thermal routing
+| Communication fault | Lost coordination
+
+Not all heat pumps use a reversing valve. Read requested and actual mode, compressor speed, high and low pressures, expansion, reversing and coolant valve commands, cabin outlet and ambient (Lesson 5.30).
+
+## Thermal runaway monitoring
+Thermal runaway is uncontrolled self-heating in a cell, started by internal short, damage, electrical abuse, overcharge, external heat, manufacturing defect or severe degradation. Heating accelerates exothermic reactions, temperature and pressure rise, the cell may vent flammable gas, and fire can spread to neighbours. The course depends on chemistry, construction, SoC and cause. The BMS watches cell and module temperature, current, voltage, rise rate, differences and isolation; some systems add gas, smoke or pressure detection.
+@ex Temperature rise rate (illustrative)
+G: 30 °C rising to 42 °C in 4 minutes.
+R: Average rise rate.
+F: \mathrm{rate} = \frac{\Delta T}{\Delta t}
+S: \mathrm{rate} = \frac{42 - 30}{4}
+A: \mathrm{rate} = 3\,^{\circ}\mathrm{C/min}
+I: Rapid and to be acted on at once, but not alone proof of thermal runaway.
+@end
+! Suspected thermal runaway: Stop charging and operation if safe. Do not open the pack. Keep people away, follow the emergency procedure, call emergency services where required and tell responders the vehicle has a high-voltage lithium-ion battery. A damaged battery can reignite after it seems to have cooled.
+
+## Workshop case
+= Power reduction after 20 minutes of driving (simulated, illustrative data)
+| Parameter | Reading
+| Ambient temperature | 33 °C
+| Inverter temperature | 96 °C
+| Coolant inlet / outlet | 35 °C / 49 °C
+| Pump requested / actual | 4200 / 4150 rpm
+| Fan requested / actual | 3000 / 2950 rpm
+| Thermal derating | Active
+
+The rise is 49 − 35 = 14 K. Pump and fan follow their commands, but flow and heat rejection are unproven. Check DTCs, pump circuit, level and leaks, valve command, then flow and radiator performance. In this simulation the flow test finds a restricted passage starving the cold plate. Repair it by OEM procedure, fill, bleed and verify. In a real vehicle no cause may be assumed without testing.
+
+## Decision table
+| Observation | Priority check
+| Implausible temperature | Sensor circuit and mounting
+| High temperature, low flow | Pump, valve, air, restriction
+| High temperature, normal flow | Exchanger, interface, excess heat
+| Hot battery in DC charging | Cooling demand, chiller, radiator
+| Poor cabin cooling | Refrigerant circuit and HVAC control
+| OBC hot in AC charging | OBC cooling circuit and stages
+| Pump commanded but not running | Supply, ground, control, pump
+| Several modules lose communication | Power, grounds, network
+
+## Safety
+- Observe HV authorisation, isolation, PPE and absence-of-voltage checks.
+- Never open a hot or pressurised coolant circuit; use approved refrigerant equipment.
+- Connect test equipment to HV circuits only if it is rated for it and the procedure permits.
+- Do not bypass thermal protection, and follow OEM compressor oil, refrigerant, filling and pressure-test rules.
+
+# 5.40 | Cooling-System Workshop Cases
+These cases join the charging and thermal lessons. All readings are simulated training data, not OEM specifications. The first two are charging failures that show why a thermal or safety limit must be ruled out before replacing charging parts.
+
+## Case 1: AC charging does not start
+The station shows the vehicle connected but no charging begins. The path is AC supply, EVSE, charging interface, vehicle safety checks, OBC, BMS limits and HV switching.
+| Parameter | Observation
+| EVSE connection | Detected
+| Control Pilot | Normal connection state
+| OBC input voltage | Present
+| OBC output current | 0 A
+| BMS charge permission | Not granted
+| Battery temperature | 28 °C
+
+The supply reaches the OBC but the BMS withholds permission, so do not replace the OBC yet. Check BMS DTCs, battery voltage and cell data, HVIL, contactor state, charging interlock and OEM permission parameters. Other possible causes of no AC charging are EVSE, connector, Control Pilot, OBC, BMS restriction, contactor or precharge, unstable 12 V supply and HVIL faults (Lessons 5.5, 5.10).
+
+## Case 2: DC fast charging does not start
+AC charging works. DC charging uses an external converter and additional digital communication; the OBC normally does not do the main conversion.
+| Parameter | Observation
+| DC connector | Detected
+| CCS communication | Handshake incomplete
+| Battery temperature | 25 °C
+| BMS charge permission | Available
+| DC power delivery | Not started
+
+Temperature and permission appear acceptable. Check communication wiring, connector and locking, power-line communication (PLC), vehicle and station communication controllers (EVCC and SECC), station compatibility and both fault logs (Lesson 5.12). Other causes of DC failure include locking, insulation, contactor, permission, temperature and voltage-mismatch conditions. Do not condemn battery or contactors without evidence.
+| Comparison | AC charging | DC fast charging
+| Main AC to DC conversion | Vehicle OBC | External charger
+| Signalling | Commonly Control Pilot PWM | Additional digital communication
+| Main diagnostic focus | OBC and AC supply | Charging controller, BMS, station output
+
+## Case 3: Battery warning and reduced power in DC charging
+The liquid circuit has pump, cooling plate, reservoir, radiator or exchanger, valves, sensors and, where fitted, a chiller. Three data sets of the same complaint:
+| Parameter | Set A | Set B | Set C
+| Ambient | 30 °C | not given | 29 °C
+| Battery max / min | 46 / 38 °C | 44 / 36 °C | 45 / 37 °C
+| Coolant inlet / outlet | 32 / 35 °C | 31 / 35 °C | 31 / 34 °C
+| Pump command / feedback | 95 / 94 % | 90 / 90 % | 95 / 95 %
+| Charging power | Reduced | Reduced | Reduced
+
+@ex Battery temperature spread, set B
+G: Maximum 44 °C; minimum 36 °C.
+R: Spread.
+F: \Delta T = T_{\mathrm{max}} - T_{\mathrm{min}}
+S: \Delta T = 44 - 36
+A: \Delta T = 8\,\mathrm{K}
+I: Sets A and C also give 8 K. Compare with the maker's limit; uneven cooling, abnormal cell heating or sensor error are possible.
+@end
+The pump responds to command, but flow is unverified and the reduced power may be correct protection. Verify sensors against each other and independently; check cell voltage and temperature distribution and history; confirm flow; look for leaks, air, restricted hoses, blocked plates and wrong routing; test radiator, valves and chiller; and consider high current or abnormal cell resistance. Possible causes are insufficient circulation, restriction, valve or chiller fault, cell degradation or sensor error. The first scan does not establish a root cause.
+
+## Case 4: Weak cabin heating
+| Parameter | Observation
+| Heating request | Active
+| Ambient temperature | 8 °C
+| Compressor | Commanded and running
+| Cabin outlet air | Not warm enough
+| PTC heater command | Not active
+| HVAC DTC | None stored
+
+A running compressor with weak heat does not prove it is defective. Check heating mode, refrigerant pressures and temperatures, reversing valve if fitted, expansion valve, coolant routing, cabin sensor and PTC availability. Then check the air path: blower, cabin filter, air-mix door, heater core or exchanger and actuator feedback. Separate heat production or transfer, heat distribution and temperature control; a fault in any one gives the same complaint.
+
+A second report at 7 °C, with weak heating, a running compressor, an active coolant valve command and pressures not yet investigated, follows the same route.
+
+## Case 5: Verification after repair
+A cleared DTC is not proof of repair.
+1. Confirm the original fault and root cause are corrected.
+2. Inspect connectors, hoses, wiring, seals and fasteners.
+3. Fill, bleed, service refrigerant or calibrate as specified.
+4. Record the original data, then clear and rescan.
+5. Run the functional test that matches the complaint.
+6. Review sensors, commands, electrical values and thermal response.
+7. Record cause, repair, measurements and result.
+| Repaired system | Required proof
+| AC charging | Stable AC charging
+| DC charging | Communication, power delivery, BMS monitoring
+| Battery cooling | Circulation and stable temperature
+| Cabin heating | Correct mode and warm airflow
+| Cooling pump | Command, electrical operation and real flow
+| Refrigerant circuit | Correct charge, leak check, performance
+
+= Example: restricted coolant hose repaired
+| Parameter | Before | After
+| Pump command | 90 % | 75 %
+| Battery maximum | 44 °C | 32 °C
+| Battery minimum | 36 °C | 30 °C
+| Coolant circulation | Restricted | Verified
+| Charging power | Reduced | Improved
+
+The spread falls from 8 K to 2 K. The figures suggest recovery only if test conditions were comparable; acceptance follows OEM limits.
+
+## Master technician principle
+Diagnose the whole energy and heat path. A charging complaint may start in the battery, cooling system, communication network, HV switching or the station itself. A protective response is not the original fault.

@@ -1,0 +1,771 @@
+# 5.15 | Charging Power Limitations
+A charging system does not always run at the maximum power advertised by the station or specified for the vehicle. A vehicle may support 150 kW DC and be connected to a 350 kW station, yet the battery may accept only 65 kW at its present temperature and State of Charge (SoC). The limit can come from the Battery Management System (BMS), the charging hardware, the station or the electrical supply.
+! Diagnostic principle: Actual charging power is set by the most restrictive operating limit in the whole charging system.
+@fig limits | Sources of charging-power limits. The smallest applicable limit governs.
+
+## Power relationship
+For DC charging:
+@eq P = V \times I
+@where P = charging power (W); V = charging voltage (V); I = charging current (A)
+@ex Effect of a current limit
+G: Charging voltage 400 V; current 200 A, later limited by the BMS to 125 A.
+R: Charging power before and after.
+F: P = V \times I
+S: P_1 = 400 \times 200 = 80000\,\mathrm{W}
+S: P_2 = 400 \times 125 = 50000\,\mathrm{W}
+A: P_1 = 80\,\mathrm{kW} \qquad P_2 = 50\,\mathrm{kW}
+I: At the same voltage, limiting the current lowers the power in proportion.
+@end
+For balanced three-phase AC charging:
+@eq P = \sqrt{3} \times V_{\mathrm{L}} \times I_{\mathrm{L}} \times PF
+@where V_L = line-to-line voltage (V); I_L = line current (A); PF = power factor
+The onboard charger (OBC) also limits the AC power that can be converted and delivered to the battery (Lessons 5.5 and 5.9).
+
+## Battery temperature
+Lithium-ion charge acceptance depends on temperature. When the battery is cold, lithium-ion diffusion slows, internal resistance rises, reaction rates fall and the risk of lithium plating increases. Plating is the deposit of metallic lithium on the anode surface instead of intercalation into the anode; it can permanently damage the cell and reduce safety. When the battery is hot, degradation and side reactions accelerate and thermal-management demand rises. In both cases the BMS reduces the permitted current.
+
+When DC power is unexpectedly low, examine minimum and maximum cell temperature, the spread between cells or modules, coolant inlet and outlet temperature, heating and cooling requests and the BMS current limit. Do not assume that the average temperature represents every cell.
+
+## State of Charge and cell voltage
+Power normally falls as the battery approaches full charge. At low SoC cells generally accept more current, subject to temperature and voltage limits. Charging is commonly described in two regions:
+- Constant current (CC): current stays relatively high while voltage rises; power may rise or stay fairly steady.
+- Constant voltage (CV): voltage approaches the upper limit, current tapers and power falls.
+@fig cccv | Idealised constant-current and constant-voltage regions. No scale: the profile depends on chemistry, design and OEM calibration.
+Every cell has a maximum charging voltage. If the limit is 4.20 V and one cell reaches 4.19 V while the others remain at 4.10 V, that one cell can set the limit although the pack SoC is not particularly high. A battery with cell imbalance may therefore fast-charge at reduced power.
+
+## Station, vehicle and supply limits
+| Source | Possible limits
+| Charging station | Maximum power, current and voltage; grid power available; power-module availability; cooling and temperature derating
+| Vehicle, AC | OBC rating, number of active phases, AC voltage and current limit, OBC temperature, supply frequency and conditions
+| Vehicle, DC | Battery voltage range, contactor ratings, battery current limit, HV connection temperature, thermal-management capability
+| Cable and connector | Conductor area and material, insulation temperature rating, contact resistance, cooling design, ambient temperature, temperature monitoring
+| Electrical supply, AC | Low voltage, phase imbalance, missing phase, restricted circuit current, frequency out of range, installation capacity
+A station rated at 150 kW with abnormal cooling may derate to 90 kW. A vehicle rated for 11 kW AC cannot obtain 22 kW by connecting to a 22 kW EVSE.
+
+A resistive connection produces heat:
+@eq P_{\mathrm{loss}} = I^2 R
+@where P_loss = heat generated at the connection (W); I = current (A); R = connection resistance (Ω)
+@ex Abnormal contact resistance (illustrative)
+G: Contact resistance 0.005 Ω; current 250 A.
+R: Heat generated at the contact.
+F: P_{\mathrm{loss}} = I^2 R
+S: P_{\mathrm{loss}} = 250^2 \times 0.005 = 62500 \times 0.005
+A: P_{\mathrm{loss}} = 312.5\,\mathrm{W}
+I: This is a serious heat source in a connector and may cause current reduction or shutdown. Acceptable resistance and temperature limits come from the connector and OEM specifications.
+@end
+
+## Power sharing
+Stations may divide available power between outlets. A station with 300 kW serves Vehicle A requesting 180 kW and Vehicle B requesting 150 kW, a total of 330 kW. One possible allocation is 170 kW to A and 130 kW to B; the actual split depends on the station's control strategy.
+
+## BMS current limit
+The BMS continuously calculates the permitted current from maximum cell voltage, minimum and maximum temperature, SoC, internal resistance, State of Health (SoH), thermal capability, isolation and contactor status and OEM limits.
+| Parameter (illustrative) | Reading
+| Battery voltage | 420 V
+| Requested current | 250 A
+| BMS permitted current | 160 A
+| Actual charging current | 160 A
+@eq P = 420 \times 160 = 67200\,\mathrm{W} = 67.2\,\mathrm{kW}
+Although 250 A is requested, the controller must respect the lower permitted current.
+
+## Derating
+Derating is the deliberate reduction of power below the maximum rating. It is a protective strategy and not necessarily a fault.
+| Limiting condition | Possible control response
+| Battery too cold or too hot | Reduce charging current
+| High cell voltage | Reduce charging current
+| High connector temperature | Reduce current or stop
+| OBC overheating | Reduce AC charging power
+| EVSE overheating | Reduce DC output
+| Grid power restriction | Share or reduce output
+| Cell imbalance | Apply battery charging limits
+Distinguish normal protective derating from abnormal derating caused by a defective component.
+
+## Diagnostic sequence
+1. Confirm the complaint: station rating, vehicle specification, SoC, ambient conditions and actual power.
+2. Scan the BMS, charging control module, OBC, Electric Vehicle Communication Controller (EVCC) and thermal controllers.
+3. Compare requested, permitted and measured current.
+4. Check minimum and maximum cell voltage, temperatures, SoC and SoH.
+5. Check coolant temperature, pump, valve commands, cooling requests and feedback.
+6. Check connector temperature, cable rating, contactor feedback and electrical measurements by approved procedures.
+7. Compare EVSE available power with the vehicle request; look for derating or sharing.
+8. Identify which controller or physical condition imposes the lowest limit.
+! Important: Never bypass BMS current limits, temperature protection, interlocks or contactor safety controls to increase power.
+
+## Reading a live-data snapshot
+| Parameter (hypothetical DC session) | Value
+| Battery voltage | 390 V
+| EVSE available power | 150 kW
+| Vehicle requested current | 300 A
+| BMS permitted current | 120 A
+| Actual charging current | 120 A
+| Battery temperature, minimum and maximum | 18 °C and 21 °C
+| Battery SoC | 72 %
+| Maximum cell voltage | 4.12 V
+@eq P = 390 \times 120 = 46800\,\mathrm{W} = 46.8\,\mathrm{kW}
+The station has enough power but the vehicle accepts 46.8 kW. Find out why the BMS limits current to 120 A: a calibrated limit, operating conditions, a cell-voltage restriction or another protection. These values alone do not prove a failed battery component.
+
+## Workshop case: low DC power with no DTC
+Simulated data. A vehicle that normally reaches about 120 kW now charges at about 45 kW. Station rating 150 kW, SoC 55 %, battery 24 °C, no charging Diagnostic Trouble Code (DTC).
+| Parameter | Reading
+| Battery voltage | 400 V
+| EVSE available current | 350 A
+| Vehicle requested current | 300 A
+| BMS permitted current | 112.5 A
+| Actual current | 112.5 A
+@eq P = 400 \times 112.5 = 45000\,\mathrm{W} = 45\,\mathrm{kW}
+The charger can supply more, but the vehicle does not permit it. Investigate individual cell voltages and deviation, temperature distribution, SoH and internal resistance, the BMS power-limitation status and OEM specifications. The absence of a DTC does not mean the battery is operating without limitations.
+= Key technician points
+- Maximum power is not guaranteed throughout a session.
+- Temperature and SoC strongly influence acceptance.
+- The BMS protects individual cells, not only the pack voltage.
+- Stations derate for thermal and electrical reasons.
+- A power limitation does not by itself mean a component has failed.
+
+# 5.16 | Connector and Charging-Cable Temperature Monitoring
+High charging currents flow through cables, connector contacts and inlet terminals, and every conductor has resistance. Excessive heating can degrade insulation, deform contacts, raise resistance, damage terminals, reduce power, interrupt charging and in extreme cases cause fire. Temperature-monitoring circuits detect it so that current can be reduced or charging stopped.
+
+## Monitoring locations
+Depending on connector and vehicle design, sensors may monitor connector power contacts, cable conductors or assemblies, vehicle inlet terminals, DC power connections, liquid-cooled cable assemblies and power terminals inside the charging equipment. Not every system monitors every location.
+
+## Why connections heat
+Heat rises with the square of current (the relationship of Lesson 5.15).
+@ex Heat at a contact (illustrative)
+G: Contact resistance 0.002 Ω; current 200 A, then 300 A.
+R: Heat generated in each case.
+F: P_{\mathrm{loss}} = I^2 R
+S: P_{200} = 200^2 \times 0.002 = 80\,\mathrm{W}
+S: P_{300} = 300^2 \times 0.002 = 180\,\mathrm{W}
+A: P_{200} = 80\,\mathrm{W} \qquad P_{300} = 180\,\mathrm{W}
+I: A 50 % increase in current gives a 125 % increase in heat.
+@end
+@fig heat | Heat generated in a 0.002 Ω connection against current.
+
+## Temperature sensors
+A Negative Temperature Coefficient (NTC) thermistor is a resistor whose resistance falls as temperature rises.
+| Temperature (example only) | NTC resistance
+| 20 °C | 12 kΩ
+| 40 °C | 5.8 kΩ
+| 60 °C | 3.0 kΩ
+| 80 °C | 1.7 kΩ
+Actual characteristics depend on the sensor. The sensor sits near the connection, its resistance changes, the monitoring circuit detects the change, the controller converts it to temperature, compares it with calibrated limits and reduces or stops charging if needed.
+
+A Positive Temperature Coefficient (PTC) thermistor increases in resistance over its specified region and is used in some protection and sensing applications; NTC sensors are common where continuous measurement is needed. Resistance Temperature Detectors (RTDs), semiconductor sensors and integrated electronic sensors are also used. Identify the sensor type and test procedure from the OEM or EVSE documentation.
+
+## Sensor circuit
+A common arrangement is a voltage divider: reference voltage, pull-up resistor, NTC, sensor ground, analogue-to-digital converter and software.
+@fig ntc | NTC voltage divider with the thermistor on the ground side.
+@eq V_{\mathrm{out}} = V_{\mathrm{ref}} \times \frac{R_{\mathrm{NTC}}}{R_{\mathrm{pullup}} + R_{\mathrm{NTC}}}
+@where V_out = measured signal voltage (V); V_ref = reference voltage (V); R_NTC = thermistor resistance (Ω); R_pullup = pull-up resistance (Ω)
+@ex Signal voltage (illustrative)
+G: V_ref = 5 V; R_pullup = 10 kΩ; R_NTC = 5 kΩ.
+R: Signal voltage.
+F: V_{\mathrm{out}} = V_{\mathrm{ref}} \times \frac{R_{\mathrm{NTC}}}{R_{\mathrm{pullup}} + R_{\mathrm{NTC}}}
+S: V_{\mathrm{out}} = 5 \times \frac{5}{10 + 5}
+A: V_{\mathrm{out}} \approx 1.67\,\mathrm{V}
+I: In this arrangement the signal voltage falls as temperature rises.
+@end
+! Important: Some circuits are arranged the other way, so the voltage rises with temperature. Confirm the topology before interpreting a reading.
+
+## Liquid-cooled charging cables
+High-power DC systems may use liquid-cooled cables containing high-current conductors, coolant passages, temperature sensors, inlet and outlet connections, insulation and a protective cover. Current heats the conductors, coolant absorbs the heat, a heat exchanger removes it and cooled fluid returns to the cable. Permitted current depends on the thermal design and operating conditions. Not every high-power cable is liquid-cooled.
+
+## Protection strategy
+@chain protect | Simplified thermal-protection sequence. Thresholds and actions are OEM-specific.
+Temperature sensor :: connector or cable temperature
+Monitoring controller :: converts the signal to temperature
+Limit evaluation :: compares with calibrated limits
+Normal :: continue at the permitted current
+Excessive :: reduce current or stop charging
+@end
+
+## Temperature-monitoring faults
+| Fault | Possible cause | Diagnostic direction
+| Temperature too high | Genuine overheating | Inspect contacts and cooling
+| Temperature too low | Sensor or circuit fault | Check plausibility
+| Open circuit | Broken wire, disconnected sensor | Check continuity
+| Short circuit | Damaged insulation or sensor | Check against wiring data
+| Fluctuating | Loose or intermittent wiring | Monitor live data safely
+| Sensors disagree | Drift or measurement fault | Compare independent readings
+| Cable overheating | Conductor or cooling problem | Inspect cable and cooling
+A high reading may come from a hot connection, a faulty sensor, wiring or terminal resistance, an abnormal reference or ground, or an implausible signal treated as a protective fault. Never replace a sensor before confirming the cause.
+
+## Diagnostic procedure
+1. Confirm the fault: record the exact DTC, reporting controller, status and conditions.
+2. With charging safely stopped and the service procedure followed, inspect housing, contacts, discoloration, melting, corrosion, deformation and cable damage. Do not touch or disconnect damaged HV connections until the safety procedure has been followed.
+3. Compare connector and cable temperature, signal voltage, sensor plausibility, current and protection status.
+4. From the OEM wiring diagram identify sensor supply, ground, signal, pins and the resistance-temperature relationship.
+5. On liquid-cooled cables check coolant level and condition, pump, flow, hoses, leaks, heat exchanger and temperature feedback.
+6. Verify plausible readings, no sensor or thermal faults, correct current behaviour and no abnormal heating in the authorized functional test. Never create excessive temperatures to test protection.
+
+## Workshop case: power drops after several minutes
+Simulated data. DC charging starts normally, then power falls sharply.
+| Parameter | Start | After 10 minutes
+| Charging current | 250 A | 120 A
+| Connector temperature | 32 °C | 78 °C
+Battery temperature (27 °C) is stable and 150 kW is available from the station, but connector temperature has risen and the controller has cut the current. Stop safely, inspect contacts for damage and contamination, check sensor plausibility and terminals, check cooling if the cable is liquid-cooled and compare with the thermal specifications. A damaged or poorly mating terminal is a possible cause, but these readings do not prove it: a faulty sensor or cooling problem must also be considered.
+
+## Localised electrical overheating
+A loose terminal raises contact resistance; the extra heat degrades the surface and reduces contact pressure; resistance rises further and the damage accelerates. This feedback explains why a small resistance increase is serious at high current. It is local connection overheating, not the electrochemical thermal runaway of a lithium-ion cell.
+= Key technician points
+- NTC resistance falls as temperature rises.
+- Higher current and contact resistance produce significant heat.
+- A high-temperature DTC needs both the physical connection and the sensor circuit checked.
+- Never bypass temperature protection.
+
+# 5.17 | Charging System Diagnostic Trouble Codes
+A Diagnostic Trouble Code (DTC) is an identifier stored by a control module when it detects an abnormal signal, operating condition, communication failure or malfunction. Charging DTCs can involve AC and DC charging circuits, the OBC, EVSE communication, Control Pilot (CP), Proximity Pilot (PP), contactors, interlocks, temperature sensors, the BMS and communication networks.
+! Diagnostic principle: A DTC identifies a detected condition. The technician must establish the physical or electronic root cause.
+
+## Modules that monitor charging
+| Module | Main monitoring responsibility
+| BMS | Battery voltage, temperature, current and charging limits
+| OBC | AC conversion and internal operation
+| EVCC | Charging communication and coordination
+| Vehicle Control Unit (VCU) | Vehicle-level authorization and control
+| Battery disconnect controller | Contactor and HV switching, where separate
+| Thermal controller | Battery and charging-system cooling
+| EVSE controller | Station operation and protection
+Names and responsibilities differ by manufacturer; some integrate the EVCC into another controller.
+
+## DTC structure
+Many codes follow the structure defined in SAE J2012 and ISO 15031-6.
+@fig dtcfmt | Parts of a five-character DTC. The code shown illustrates the format only.
+| First character | System category
+| P | Powertrain
+| B | Body
+| C | Chassis
+| U | Network communication
+In the second position 0 indicates a standardized code and 1 a manufacturer-controlled code; other values depend on the format definition. Get the meaning of a specific code from OEM diagnostic information. Charging faults are not restricted to P codes: they also appear as B, U and manufacturer-specific codes.
+
+## Common charging fault categories
+CP faults include open or short circuit, wrong duty cycle, abnormal voltage, diode-check failure and instability. Causes include connector damage, a broken conductor, corrosion, EVSE control faults, inlet wiring damage and controller input failure. Test as described in Lesson 5.10.
+
+PP faults include wrong cable coding, open or short circuit, abnormal resistance and unstable detection, caused by resistor, wiring or terminal faults (Lesson 5.11).
+| OBC fault category | Possible meaning
+| AC input voltage | Supply outside operating limits
+| AC input current | Measurement or input-stage problem
+| Power Factor Correction (PFC) | PFC circuit fault
+| DC output abnormality | Conversion or feedback problem
+| Internal overtemperature | Cooling failure or excessive losses
+| Internal communication | Controller or communication failure
+| Insulation | Leakage or insulation degradation
+The OBC may also report semiconductor switch, gate driver and DC-link faults. Before condemning it, establish that correct AC supply reaches the vehicle and that authorization and communication work.
+
+DC charging faults include voltage mismatch, current limitation, handshake failure, contactor failure, High-Voltage Interlock Loop (HVIL) interruption, insulation fault, connector temperature protection and session termination, arising from the EVSE, vehicle wiring, battery limits or communication.
+
+## DTC status
+| Status | Meaning
+| Current or active | Fault presently detected
+| Pending | Detected, confirmation criteria may not be complete
+| Confirmed or stored | Confirmation criteria met
+| History | Occurred previously, may no longer be present
+| Permanent | Regulated code not normally removed by clearing; its monitor must confirm the fault has gone
+Scan tools do not all use the same wording. A history code for connector temperature still needs explanation: did the connector overheat, was the session interrupted, is it normal now and is the problem intermittent? Clearing without finding the cause is not a repair.
+
+## Freeze-frame data
+Where supported, freeze-frame data records conditions at detection: battery voltage, current, SoC and temperature; connector temperature; charging voltage and current; vehicle speed; ignition state; session status and module supply voltage.
+| Parameter (simulated connector overheating) | Recorded value
+| Battery voltage | 410 V
+| Charging current | 220 A
+| Connector temperature | 86 °C
+| Battery temperature | 29 °C
+| Battery SoC | 64 %
+| Charging state | DC fast charging
+The connector was hot during high-current charging: investigate connector, cable, sensor circuit and cooling. These values are not universal thresholds.
+
+## Fault descriptions and first checks
+These are categories, not code numbers. Confirm codes and descriptions in OEM information.
+| Fault description | Suspected area | First direction
+| Connector temperature high | Connector or sensor | Temperature data and physical connection
+| CP signal abnormal | CP circuit | Voltage and PWM
+| PP resistance incorrect | PP circuit | Resistance coding
+| OBC internal fault | OBC | Supply, communication, internal codes
+| DC communication failure | EVCC or EVSE | Communication status and network
+| HVIL circuit open | HV interlock | OEM interlock diagnosis
+| Contactor feedback mismatch | Contactor circuit | Compare command and feedback
+| Battery current limited | BMS | Battery charging limits
+| Insulation resistance low | HV system | Approved isolation-fault procedure
+| Coolant temperature high | Thermal system | Cooling operation and sensors
+
+## Scan-tool workflow
+1. Confirm model, year, powertrain and charging architecture.
+2. Scan the whole vehicle, not only the OBC.
+3. Save codes, descriptions, status and freeze-frame data before clearing.
+4. Separate the primary fault from consequential ones.
+5. Compare requested, permitted and actual values.
+6. Use OEM wiring diagrams for pins, supplies, grounds, communication and sensor circuits.
+7. Perform targeted measurements, signal analysis and inspection.
+8. Repair by the OEM procedure, confirm normal charging and watch for return.
+
+## Primary and secondary faults
+@chain primary | A simulated chain from one primary fault to a customer complaint.
+Connector temperature sensor reports excessive temperature :: primary fault
+Charging controller reduces current :: protective response
+EVCC records a power limitation :: secondary record
+Customer reports slow charging
+@end
+Replacing the OBC or battery because power is low would be unsupported. Always identify the initiating fault first.
+
+## Workshop case: AC charging will not start
+Simulated data.
+| Module | Fault description | Status
+| EVCC | Charging authorization incomplete | Current
+| OBC | AC charging unavailable | Current
+| BMS | No active battery fault | None
+| VCU | Charging request rejected | Current
+Several modules report symptoms; that does not mean three components failed.
+| Live-data parameter | Reading
+| Connector detected | Yes
+| PP status | Valid
+| CP state | Abnormal
+| PWM detected | No
+| Charging authorization | Not granted
+| OBC enable request | No
+The connector is detected but there is no valid CP signal. Check EVSE CP output, inlet CP terminal, CP wiring, signal reference and ground, and EVCC input processing. The OBC has received no enable request, so replacing it would be premature. After correcting the confirmed fault verify state transitions, PWM detection, authorization, enable request and normal charging.
+
+## Intermittent, communication and software faults
+- Intermittent faults may appear only at high ambient temperature or current, with cable movement or vibration, with low 12 V supply or during network interruption. Use event records and data logging to reproduce them safely.
+- A U code may indicate lost communication: CAN wiring, termination, shorts, power or ground, controller or gateway. Use the OEM network topology before testing.
+- Software and calibration: check technical service bulletins, updates, charging calibration, configuration and required adaptations. Never reprogram a module merely because a charging DTC is present.
+! Safety: HV charging circuits can stay energized during and after charging. Use OEM procedures, required PPE and rated instruments. Never disconnect HV parts under load, bypass HVIL or contactor protection or probe HV with an ordinary multimeter set-up. Verify isolation and absence of voltage before HV work. A diagnostic scan does not replace safety procedures.
+
+# 5.18 | Charging Session Diagnosis
+Session diagnosis analyses the whole sequence from connection to termination. A session is a coordinated process: controllers communicate, verify safety conditions, authorize, control power and monitor the battery. It can fail at connector detection, authorization, handshake, insulation monitoring, contactor operation, power delivery, current regulation or termination. The objective is to find the exact stage at which it stops, and why.
+| Component | Diagnostic responsibility
+| EVSE | Supplies and controls power
+| Charging inlet | Connection and connector detection
+| EVCC | Charging communication
+| BMS | Battery permission and limits
+| OBC | AC to DC conversion
+| VCU | Vehicle-level operating conditions
+| HV contactors | Connect and isolate the battery HV circuit
+| Thermal controller | Battery and charging-system temperature
+
+## The seven stages
+@chain stages | A diagnostic framework. Exact order differs between AC and DC systems.
+1. Connector insertion and detection
+2. Initial communication
+3. Charging authorization
+4. Safety verification
+5. Power-path activation
+6. Power delivery and regulation
+7. Charging termination
+@end
+
+## Stage 1: insertion and detection
+Detection may use PP, CP, connector-position sensing, lock feedback and the mechanical lock.
+| Live data | Expected condition
+| Connector detected | Yes
+| PP status | Valid
+| CP state | Valid
+| Lock command | Activated when required
+| Lock feedback | Matches command
+Common faults are inlet damage, PP resistor fault, broken detection wiring, lock actuator or sensor failure and corrosion. If the connector is not detected, check these circuits before the OBC or battery.
+
+## Stage 2: initial communication
+AC charging typically uses CP PWM, with PLC-based communication such as ISO 15118 on some systems. DC charging uses digital communication such as DIN SPEC 70121, ISO 15118 or CAN-based CHAdeMO (Lesson 5.12).
+| Live data (illustrative) | Example
+| Communication status | Established
+| Protocol | ISO 15118
+| Vehicle and EVSE identification | Valid
+| Charging request | Received
+| Communication timeout | No
+If communication fails, the vehicle may refuse to activate the power path.
+
+## Stage 3: authorization
+Requirements may include user authentication, Plug & Charge certificate validation, station authorization, vehicle request acceptance and battery permission. Basic AC charging can begin on CP signalling alone; DC charging normally needs digital communication and safety checks. If detection and communication succeed but authorization fails, check authentication status, EVCC messages, station authorization, vehicle configuration, BMS permission and DTCs.
+
+## Stage 4: safety verification
+Checks may include HVIL, insulation monitoring, contactor feedback, lock confirmation, temperatures, battery limits and HV circuit status. An insulation fault can stop charging. An open HVIL can reject or interrupt it.
+! Important: HVIL and insulation monitoring are different protections. A valid HVIL status does not prove acceptable insulation resistance.
+
+## Stage 5: power-path activation
+In AC charging the EVSE supplies AC and the OBC converts it. In DC charging the station's output switching is coordinated with the vehicle's HV switching (Lesson 5.14).
+| Contactor data | Example
+| Command | On
+| Feedback | On
+| Precharge status | Complete
+| HV bus voltage | Within specified range
+| Charging permission | Granted
+A command and feedback mismatch can mean an open coil circuit, mechanical failure, welded contacts, feedback fault, inadequate precharge or a control-module problem.
+
+## Stage 6: power delivery and regulation
+@ex Delivered DC power
+G: Charging voltage 400 V; current 150 A.
+R: Charging power.
+F: P = V \times I
+S: P = 400 \times 150 = 60000\,\mathrm{W}
+A: P = 60\,\mathrm{kW}
+I: Compare this with the request, the permitted current and the station capability.
+@end
+| Parameter | Purpose
+| Battery voltage and current | Actual pack condition
+| Requested and permitted current | Vehicle demand and limit
+| EVSE available current | Station capability
+| SoC | Charging progress
+| Minimum and maximum cell voltage | Individual cell extremes
+| Battery and connector temperature | Thermal conditions
+
+| Current limitation (illustrative) | Value
+| EVSE available current | 300 A
+| Vehicle requested current | 250 A
+| BMS permitted current | 180 A
+| Actual current | 180 A
+| Battery voltage | 400 V
+@eq P = 400 \times 180 = 72000\,\mathrm{W} = 72\,\mathrm{kW}
+The station can give 300 A but the BMS permits 180 A: investigate the battery limitation before suspecting the EVSE.
+
+## Stage 7: termination
+Normal reasons are target SoC, user stop, end of a scheduled period and vehicle strategy. Abnormal reasons include communication timeout, connector overheating, HVIL interruption, insulation fault, contactor mismatch, battery overtemperature, excessive cell voltage, EVSE fault and supply interruption. Before clearing, record termination reason, last state, time, battery voltage and current, connector temperature, communication status, contactor command and feedback and all related DTCs.
+
+## Charging interruption
+An interruption is a session that starts and then stops before the intended end.
+| Cause group | Examples
+| Electrical | Supply out of limits, overcurrent protection, insulation or leakage fault, contact resistance
+| Thermal | Battery too hot or cold, connector overheating, EVSE power module or cable protection
+| Communication | Unexpected CP change, PLC loss, CAN fault, controller reset
+| Battery | Permitted limit reached, BMS reduction or termination, protection active
+First establish whether vehicle or station ended the session. Compare timestamps of vehicle DTCs, BMS status, EVSE records, communication logs and voltage and current. The first event in the timeline is often more useful than the final message.
+| Simulated session A | Initial | Before shutdown
+| DC voltage | 400 V | 395 V
+| DC current | 150 A | 0 A
+| Battery temperature | 28 °C | 44 °C
+| Status | Active | Stopped
+In a second simulated case a session stops after about 12 minutes: power fell from 85 kW to 42 kW, battery temperature was 44 °C and a charging-system fault was recorded. A power reduction does not by itself prove a fault, and one temperature value does not prove battery overheating. Compare individual sensors with OEM limits, check plausibility and thermal operation, BMS limits, EVSE records, connector temperature, DTC timing and whether it happens at other stations.
+
+## AC and DC session comparison
+| Stage | AC charging | DC fast charging
+| Detection | CP and PP | CP and PP, depending on connector
+| Communication | Usually CP PWM | Digital
+| Power conversion | Vehicle OBC | EVSE
+| Battery charging | BMS and OBC | BMS and communication control
+| HV switching | Vehicle specific | Vehicle and EVSE coordinated
+| Current regulation | OBC input and output | EVSE output within vehicle limits
+| Termination | CP and vehicle control | Digital stop sequence and isolation
+
+## Workshop case: DC charging stops after three minutes
+Simulated data. The record shows detection, communication, authorization and safety checks successful, power delivery started, then a communication interruption.
+| Module | Fault
+| EVCC | Charging communication interrupted
+| BMS | Charging session terminated
+| Thermal controller | No active fault
+| VCU | Charging stopped unexpectedly
+
+| Parameter | Reading
+| Battery voltage | 395 V
+| Initial charging current | 180 A
+| Battery temperature | 26 °C
+| Connector temperature | 34 °C
+| Communication status | Interrupted
+| Current at shutdown | 0 A
+Temperatures do not suggest thermal protection, so the main direction is communication: EVCC fault records, PLC quality, station logs, wiring and connectors, module power and ground, and whether the fault follows the vehicle. If the vehicle charges normally elsewhere, the first station becomes the stronger suspect; if the fault follows the vehicle, look at vehicle communication and control. This is evidence, not proof of a failed part.
+
+## Event timeline
+| Time (illustrative) | Event | Result
+| 10:00:00 | Connector inserted | Successful
+| 10:00:02 | CP detected | Successful
+| 10:00:05 | Communication started | Successful
+| 10:00:12 | Authorization | Accepted
+| 10:00:18 | Safety checks | Passed
+| 10:00:25 | Power delivery | Started
+| 10:03:10 | Communication timeout | Failed
+| 10:03:11 | Charging termination | Activated
+The timeline shows the fault arose during sustained delivery, not at connection. Compare EVCC, BMS, VCU and EVSE logs where available, allowing for unsynchronized clocks.
+! Safety: Never disconnect HV connectors under load, bypass HVIL or interlocks or force contactors closed. Use approved CP and PP adapters and rated instruments. Stop on any sign of overheating, arcing or damage and never use damaged cables.
+
+# 5.19 | Charging Faults and Workshop Cases
+This lesson brings Lessons 5.1 to 5.18 together. Complaints include no charging, AC working but DC failing, stopping unexpectedly, low power, stopping at a particular SoC, a very hot connector and station or vehicle fault messages. They can originate in the vehicle, station, supply, communication or battery. The aim is to isolate the cause, not to replace parts by symptom.
+
+## Fault classification
+| Category | Main components
+| AC supply | Grid, EVSE, protective devices
+| AC charging | Inlet, OBC, AC input circuits
+| DC charging | DC inlet, HV charging path, contactors
+| Communication | CP, PP, EVCC, PLC, CAN
+| Battery | BMS, cells, temperature sensors
+| Thermal | Pumps, coolant circuits, sensors
+| Safety | HVIL, insulation monitoring, interlocks
+| Mechanical | Connector lock, terminals, cable
+
+## Diagnostic methodology
+1. Confirm the complaint: AC, DC or both; station type, SoC and ambient conditions.
+2. Scan BMS, OBC, EVCC, VCU and thermal controllers.
+3. Find the stage that fails from the session history.
+4. Compare requested, permitted and actual current.
+5. Inspect connectors, cables, terminals, cooling circuits and wiring.
+6. Measure by OEM wiring diagrams and approved procedures.
+7. Separate the initiating fault from secondary faults and protective responses.
+8. Repair and verify.
+
+## Vehicle not accepting charge
+| System | Possible fault
+| Charging inlet | Damaged, contaminated or corroded terminals
+| CP circuit | Incorrect pilot voltage or state
+| PP circuit | Cable coding or detection fault
+| OBC | Internal fault or missing enable conditions
+| BMS | Charging permission denied
+| HV battery | Voltage or temperature outside limits
+| HV contactors | Switching conditions not satisfied
+| 12 V system | Insufficient control supply voltage
+| EVSE | Supply, protection or communication fault
+| Authorization | Session not permitted
+
+| Live data | Diagnostic purpose
+| Connector detected and lock status | Connection and lock feedback
+| CP state and PP status | Basic connection and cable information
+| EVSE available current | Advertised current
+| OBC input and output | AC supply and conversion activity
+| Charging permission | Whether the BMS permits charging
+| Battery temperature and SoC | Thermal and charge-limit conditions
+| Charging inhibit reason | Reported restriction, if supported
+@fig decision | First direction from the pattern of failure. Not a substitute for OEM fault trees.
+
+## Connector and locking symptoms
+| Symptom | Possible cause
+| Will not lock | Actuator, wiring or obstruction
+| Locks but no charging | Lock feedback or communication fault
+| Stops when cable moves | Loose connection or unstable detection
+| Stays locked afterwards | Actuator, control or release mechanism
+| Intermittent detection | Damaged contacts or wiring
+Full interlock diagnosis is in Lesson 5.13. Do not force a locked connector: use the OEM emergency release procedure.
+
+## Communication layers
+| Layer | Diagnostic focus
+| CP | Pilot state and PWM
+| PP | Cable coding and detection
+| PLC | CCS high-level link
+| ISO 15118 | Session establishment and negotiation
+| CAN | CHAdeMO and other CAN-based systems
+| Backend and OCPP | Authorization and remote management
+A communication DTC alone does not prove that a controller or modem has failed.
+
+## Case 1: AC charging completely inoperative
+Simulated data. The connector fits, the vehicle detects it and the station shows a vehicle connected; there is no visible damage.
+| Module | Fault description
+| EVCC | CP signal abnormal
+| OBC | Charging authorization not received
+| BMS | No active battery fault
+| VCU | Charging request rejected
+Connector detected and PP valid, but CP state invalid, no PWM, authorization rejected and OBC enable off. Possible causes are a damaged CP terminal, open CP conductor, defective EVSE pilot circuit, inlet wiring or an EVCC input fault. Inspect inlet and connector, confirm CP and PP integrity, capture the CP waveform through an adapter, compare with the specification, check EVCC supply, ground and input, and confirm the location before replacing anything.
+
+## Case 2: AC power limited to 3.6 kW
+Simulated data. An 11 kW vehicle on an 11 kW station consistently takes about 3.6 kW, with no major DTC.
+| Parameter | Reading
+| AC supply | 230 V
+| Active phases | 1
+| Charging current | 15.7 A
+| Measured power | About 3.6 kW
+@eq P = V \times I = 230 \times 15.7 = 3611\,\mathrm{W} \approx 3.6\,\mathrm{kW}
+The system is charging on one phase at about 16 A (unity power factor assumed). Investigate EVSE phase availability, installation configuration, phase voltages, cable and EVSE ratings, OBC phase status and current limits. An 11 kW three-phase rating needs a compatible three-phase supply. Do not replace the OBC yet.
+
+## Case 3: DC power suddenly reduced
+Simulated data.
+| Parameter | Initial | After reduction
+| Battery voltage | 390 V | 405 V
+| Charging current | 256 A | 86 A
+| Battery SoC | 35 % | 70 %
+| Battery temperature | 28 °C | 31 °C
+@eq P_1 = 390 \times 256 = 99840\,\mathrm{W} \approx 99.8\,\mathrm{kW}
+@eq P_2 = 405 \times 86 = 34830\,\mathrm{W} \approx 34.8\,\mathrm{kW}
+Current fell as SoC rose, which can be the normal charging curve. Check that the reduction matches the OEM profile: permitted current, maximum cell voltage, temperature distribution, EVSE current and limitation status. A power reduction at higher SoC is not automatically a fault.
+
+## Case 4: charging stops for connector overheating
+Simulated data. DC charging stops after about 15 minutes with a connector-temperature warning: current 250 A, battery 27 °C, connector 89 °C, EVSE warning active and charging permission withdrawn. Possible causes are high contact resistance, damaged contacts, poor mating, a faulty sensor, inadequate cable cooling or connector deterioration. Stop by the station procedure, inspect for heat damage, check contacts, review sensor readings and history, check coolant circulation if liquid-cooled and compare with specifications.
+! Important: Treat a high temperature reading as genuine overheating until proven otherwise. Do not continue high-current charging to reproduce it.
+
+## Case 5: DC handshake failure
+Simulated data.
+| Parameter | Status
+| Connector detection | Successful
+| CP signalling | Valid
+| Digital communication | Failed
+| Authorization | Not completed
+| Contactors | Not activated
+| Battery charging permission | Not established
+The sequence stops before power delivery. Retrieve EVCC and EVSE logs, find the last completed handshake stage, check DTCs, compare another station, inspect connector and communication circuits and check software updates and bulletins. Contactors that stay open may simply be a normal response to incomplete communication.
+
+## Case 6: DC refused for an insulation fault
+Simulated data. AC charging works; DC is refused.
+| Module | Fault
+| EVCC | DC charging safety check failed
+| BMS | Charging permission denied
+| Isolation monitoring | Insulation fault reported
+| OBC | No active fault
+Possible causes are degraded HV charging insulation, a damaged DC cable or inlet, moisture, a faulty monitoring device or HV component leakage, on either the vehicle or EVSE side. Identify which system reports it, retrieve isolation data, determine the side by OEM procedure, isolate as the HV safety protocol requires, test insulation only after isolation and verification, repair and perform the specified safety check.
+! HV safety critical: Never bypass insulation monitoring. Do not apply an insulation tester to connected electronic modules or HV components unless the OEM explicitly permits that exact test.
+
+## Case 7: charging contactors fail to close
+Simulated data. Communication completes, authorization and BMS permission are granted, contactor command is on, feedback off, precharge incomplete and current 0 A. Candidates are an open coil circuit, contactor, driver, feedback circuit, precharge circuit or voltage conditions. Identify the contactor, compare command and feedback, review precharge voltage, check DTCs and test by OEM procedure before replacing (Lesson 5.14). Never force a contactor closed.
+
+## Further no-start and DC-only cases
+Simulated data. A vehicle on an AC wallbox shows connector inserted, detected and locked, CP State B, PWM present, readiness not confirmed and 0 kW. Investigate the vehicle CP response circuit, controller supply and grounds, permission and inhibit status, OBC communication, DTCs and freeze-frame data and EVSE compatibility and logs. No root cause is yet confirmed.
+
+A second vehicle charges normally on AC but repeatedly fails on CCS: DC detection and locking are normal and CP is present, but PLC is intermittent and power never starts. AC success shows the AC path works; it does not identify the failed part. Inspect DC terminals and wiring, verify CP integrity, check PLC quality and logs, try another CCS station and check EVCC and SECC status.
+
+## Vehicle or EVSE?
+| Observation | Direction
+| Vehicle fails at several compatible stations | Vehicle-side systems
+| Vehicle works elsewhere | Original EVSE or installation
+| Several vehicles fail at one station | EVSE or supply problem strongly indicated
+| AC works, DC fails | DC-specific systems
+| DC works, AC fails | OBC and AC-specific systems
+| Stops at high current | Thermal and current limits
+| Stops at high SoC | Charging curve and cell limits
+These help set priorities; they do not prove component failure.
+
+## Post-repair verification
+Clearing a DTC is not evidence of repair. Inspect the repair, scan all modules, record the original data before clearing, verify CP, PP and digital communication, charge in the relevant mode with compatible equipment, monitor voltage, current, power, temperature, SoC, permission and lock status, confirm stability and normal termination and release, then scan again.
+@ex Charging power verification
+G: Scanner shows 380 V and 150 A during one DC test, and 420 V and 120 A during another.
+R: Charging power in each.
+F: P = V \times I
+S: P_a = 380 \times 150 = 57000\,\mathrm{W}
+S: P_b = 420 \times 120 = 50400\,\mathrm{W}
+A: P_a = 57\,\mathrm{kW} \qquad P_b = 50.4\,\mathrm{kW}
+I: Scanner and station values may be measured at different points and need not match exactly. Compare with the request, station capability and battery limits; a lower figure is not automatically a fault.
+@end
+For AC verification use the single-phase or balanced three-phase equations of Lesson 5.9 with true power factor.
+| Verification item | Expected result
+| Connector detection and locking | Correct operation
+| Communication and permission | Established and granted
+| Voltage, current and temperature | Within applicable limits
+| Stability and termination | No unexpected interruption, normal end
+| DTC status | No relevant returning fault
+
+## Diagnostic report
+| Section | Information
+| Complaint and vehicle | Exact symptom; model, year, powertrain
+| Charging method and EVSE | AC or DC; equipment type and rating
+| Battery condition | SoC, temperature, relevant cell data
+| Results | DTCs and status, live data, measurements with test conditions
+| Root cause, repair, verification | Confirmed failed condition, work done, post-repair result
+Example conclusion (format only, not an actual repair): "DC charging interruption was caused by excessive connector temperature. Inspection found an abnormal contact condition. The connector assembly was repaired or replaced to the manufacturer's procedure; the approved functional test showed normal charging with temperature within specification."
+
+## Common mistakes
+1. Replacing the OBC whenever AC charging fails.
+2. Replacing the battery whenever DC power is low.
+3. Ignoring station faults.
+4. Clearing codes before recording freeze-frame data.
+5. Treating normal current limitation as a hardware failure.
+6. Ignoring connector overheating.
+7. Assuming HVIL and insulation monitoring are the same.
+8. Measuring HV circuits without the OEM safety procedure.
+9. Bypassing protection to force a session.
+10. Replacing a module before checking power, ground, wiring and communication.
+
+# 5.20 | Bidirectional Charging: V2L, V2H and V2G
+Conventional charging moves energy one way, from grid to vehicle. Bidirectional charging also allows energy to leave the traction battery: it is converted from DC and supplied to external loads, a building or, in approved systems, the electrical grid. The three applications are Vehicle-to-Load (V2L), Vehicle-to-Home (V2H) and Vehicle-to-Grid (V2G).
+@fig v2x | The three bidirectional applications and their energy destinations.
+
+## Vehicle-to-Load (V2L)
+V2L powers external equipment such as lighting, laptops, small refrigerators, power tools and portable appliances. Stored DC energy passes through an inverter or approved outlet system to the AC load. Some vehicles use integrated bidirectional hardware and others dedicated electronics.
+@eq P = V \times I \times PF
+@where P = real power (W); V = output voltage (V); I = load current (A); PF = power factor
+@ex V2L load power
+G: 230 V; 10 A; power factor 0.95.
+R: Real power consumed.
+F: P = V \times I \times PF
+S: P = 230 \times 10 \times 0.95 = 2185\,\mathrm{W}
+A: P \approx 2.19\,\mathrm{kW}
+I: The connected load uses about 2.19 kW of real power.
+@end
+When diagnosing V2L check output voltage and frequency, maximum current, inverter temperature, output protection, grounding and leakage protection, vehicle operating conditions and activation signals. The system may shut down if the load exceeds its rating. Not every EV supports V2L, and a V2L outlet must not be assumed suitable for connection to a building installation.
+
+## Vehicle-to-Home (V2H)
+V2H supplies selected household circuits or, in a suitably designed system, more of the building demand. Uses include emergency backup, reducing consumption at expensive tariff periods, supporting solar systems and supplying selected circuits during an outage.
+@chain v2h | Typical V2H arrangement.
+EV traction battery
+Bidirectional charger
+Energy management and transfer equipment :: isolation from the grid
+Household distribution board :: also connected to the grid through the transfer arrangement
+Household loads
+@end
+@ex Household backup energy
+G: Lighting 200 W, refrigerator 150 W, television 100 W, internet equipment 30 W, other loads 320 W, for 5 hours.
+R: Total load and energy delivered.
+F: E = P \times t
+S: P = 200 + 150 + 100 + 30 + 320 = 800\,\mathrm{W} = 0.8\,\mathrm{kW}
+S: E = 0.8 \times 5
+A: E = 4\,\mathrm{kWh}
+I: The home needs 4 kWh delivered; the battery must supply more than this because of conversion losses.
+@end
+Check bidirectional charger communication, energy management controller, transfer switch, grid isolation, output voltage and frequency, protective earth, discharge limits and backup activation conditions.
+! Critical safety: During an outage the system must not energize the utility network. Anti-islanding protection with approved isolation and transfer equipment is required.
+
+## Vehicle-to-Grid (V2G)
+A V2G system draws energy from the grid, stores it and exports controlled power back, coordinated with the grid operator. Applications include peak shaving (export during high demand), load balancing, renewable integration when solar or wind output is unavailable and grid services such as frequency response where approved. Power passes between grid, bidirectional EVSE and battery.
+@ex Ideal export time
+G: Energy exported 10 kWh; export power 5 kW.
+R: Export time.
+F: t = \frac{E}{P}
+S: t = \frac{10}{5}
+A: t = 2\,\mathrm{h}
+I: Idealised: real time depends on conversion losses, battery limits and power availability.
+@end
+V2G needs more than a bidirectional inverter: compatible vehicle, bidirectional equipment, synchronization, voltage and frequency control, anti-islanding, export regulation, metering, grid-operator approval, communication and cybersecurity. Not every bidirectional charger is approved for grid export.
+
+## Bidirectional conversion
+Charging (AC to DC): AC enters, is filtered and power-factor corrected where applicable, converted to controlled DC and fed to the battery within BMS limits. Discharging (DC to AC): battery DC is switched by semiconductors into controlled AC, filtered to reduce switching harmonics, monitored and supplied to the permitted load or grid.
+@fig bidir | Functional power path of a bidirectional converter.
+| Component | Function
+| Semiconductor switches | Power conversion
+| Gate drivers | Control the switches
+| DC-link capacitor | Stabilizes the DC bus
+| Inductors | Filtering and energy transfer
+| PFC stage | Controls AC input current, where used
+| Output filter | Reduces switching harmonics
+| Current and voltage sensors | Monitor power flow and DC and AC voltage
+| Controller | Regulation and protection
+The controller regulates DC-link voltage, AC voltage and frequency, current, power direction, power factor, semiconductor temperature and faults.
+@ex Conversion efficiency
+G: DC energy from battery 10 kWh; efficiency 94 % (0.94).
+R: AC output energy and losses.
+F: E_{\mathrm{out}} = E_{\mathrm{in}} \times \eta
+S: E_{\mathrm{out}} = 10 \times 0.94
+A: E_{\mathrm{out}} = 9.4\,\mathrm{kWh}
+I: The other 0.6 kWh is lost in conversion in this simplified example.
+@end
+
+## Grid interaction
+Before exporting, the converter synchronizes with the grid.
+| Parameter | Purpose
+| Voltage | Match permitted grid conditions
+| Frequency | Match grid frequency
+| Phase angle | Align the AC waveform
+| Current | Control exported power
+| Power factor | Manage real and reactive power
+| Harmonic distortion | Keep waveform quality acceptable
+Real power (W) does useful work; reactive power (var) sustains electric and magnetic fields; apparent power is measured in VA.
+@eq S = \sqrt{P^2 + Q^2} \qquad PF = \frac{P}{S}
+@where S = apparent power (VA); P = real power (W); Q = reactive power (var); PF = power factor (for sinusoidal voltage and current)
+@fig triangle | Power triangle for the worked example.
+@ex Apparent power and power factor
+G: P = 4 kW; Q = 3 kvar.
+R: Apparent power and power factor.
+F: S = \sqrt{P^2 + Q^2} \qquad PF = \frac{P}{S}
+S: S = \sqrt{4^2 + 3^2} = \sqrt{25} = 5\,\mathrm{kVA}
+S: PF = \frac{4}{5} = 0.8
+A: S = 5\,\mathrm{kVA} \qquad PF = 0.8
+I: A grid-connected inverter manages more than the amount of real power.
+@end
+Anti-islanding protection stops a source from energizing an isolated part of the utility network after the grid fails, protecting utility workers, equipment, other users and the charging system.
+
+## Battery ageing
+Bidirectional use adds energy throughput. Life is influenced by depth of discharge, temperature, current, time at high SoC, equivalent full cycles, chemistry and age. The BMS must enforce OEM limits in both directions.
+
+## Diagnosis
+| Complaint | Initial investigation
+| No power at V2L outlet | Activation, output protection, inverter, connector
+| V2H does not supply home | Charger, transfer equipment, energy controller
+| V2G export unavailable | Grid authorization, communication, export permission
+| Charges but cannot discharge | Conversion capability, software permission
+| Export stops unexpectedly | Battery limits, temperature, grid conditions, protection
+| Abnormal AC voltage | Inverter control, voltage sensing, output filter
+Simulated case: a vehicle charges normally on AC but cannot supply the home through its bidirectional charger.
+| Parameter | Observation
+| SoC and temperature | 75 % and 25 °C
+| Normal AC charging | Successful
+| Charger communication | Established
+| Discharge permission | Not granted
+| AC export | Disabled
+Charging works but reverse flow has not been authorized. Investigate discharge permissions, software configuration, EVSE compatibility, energy management, grid or home isolation conditions and DTCs. Do not assume the inverter has failed.
+! Safety: The vehicle becomes a power source and external circuits may stay live with the grid off. Incorrect wiring can energize utility conductors. Use certified transfer and isolation equipment and approved anti-islanding protection. Never connect an EV inverter to a building circuit without an approved system.

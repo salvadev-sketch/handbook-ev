@@ -1,0 +1,686 @@
+# 5.1 | EV Charging Architecture
+EV charging architecture describes how electrical energy passes from an external source to the vehicle and is controlled, converted, protected and delivered to the high-voltage (HV) battery.
+
+## Introduction to EV charging architecture
+Plugging in does not connect electricity directly to the battery. A coordinated system must first verify connection status, safety conditions, communication, voltage compatibility, current limits and battery charge acceptance.
+= The charging process involves:
+- AC or DC electrical supply.
+- Charging station (EVSE, Electric Vehicle Supply Equipment).
+- Charging connector and vehicle inlet.
+- Charging communication circuits.
+- Onboard charger (OBC), for AC charging.
+- HV battery and Battery Management System (BMS).
+- Charging control ECU.
+- HV contactors and safety circuits.
+- Cooling and thermal-management systems.
+Charging faults may originate outside the vehicle, inside the charging equipment, in the communication circuit, in the onboard charger or in the battery-management system, so the technician must understand the whole energy pathway.
+@chain arch | Charging system: functional architecture. Each section has its own responsibility; a fault in any one can prevent charging or reduce charging power.
+External power source :: Grid supply and AC power infrastructure
+EVSE / charging station :: Protection, switching, control and charging communication
+Vehicle charging interface :: Connector, inlet, CP, PP and safety interlocks
+Vehicle charging system :: OBC (AC charging) or DC charging pathway
+HV battery and BMS :: Charge acceptance, voltage, current, SoC and temperature
+@end
+
+## The two main charging architectures
+| Feature | AC charging | DC charging
+| Energy path | AC supply → OBC → DC → battery | DC charging station → battery
+| AC-to-DC conversion | Inside the vehicle | Primarily in the external charger
+| Main converter | OBC | DC charging station
+| Supplied to vehicle | AC | DC
+| Charging power | Often lower | Often higher
+| Vehicle power electronics | OBC heavily involved | Dedicated DC charging pathway
+| Battery control | BMS manages acceptance | BMS manages acceptance
+| Communication | Required according to system | Required for controlled DC charging
+| Thermal management | OBC and battery | Charger, cable and connector, battery
+| Typical diagnostic focus | EVSE, OBC, CP/PP, supply, BMS | Station, communication, DC path, contactors, BMS
+In AC charging the onboard charger converts AC into DC suitable for the HV battery and regulates charging according to the vehicle's control architecture and BMS requirements. In DC charging the station converts grid AC into controlled DC; vehicle and charger coordinate voltage, current, safety conditions, communication and charging limits.
+
+## External supply and EVSE
+The supply may be single-phase AC, three-phase AC, or grid-fed DC charging infrastructure. It limits the maximum charging power.
+| Supply parameter | Description
+| Voltage | Electrical potential supplied
+| Frequency | AC frequency, typically 50 Hz in Rwanda
+| Phase | Single-phase or three-phase
+| Current | Maximum available current
+| Grounding | Required protective electrical arrangement
+| Circuit protection | Overcurrent and fault protection
+| Supply quality | Voltage stability and electrical integrity
+A charging station cannot safely provide unlimited current: the system must stay within the limits of the supply installation, EVSE, vehicle and cable.
+The EVSE connects the electrical installation to the vehicle charging interface. In AC charging it is normally not the AC-to-DC battery charger; it provides a controlled, protected connection and coordinates the process. It must not energize the power pathway in an unsafe condition. Standardized conductive charging is addressed by standards such as IEC 61851. EVSE architecture is covered in Lesson 5.4.
+
+## Vehicle inlet and onboard charger
+The vehicle inlet is the physical and electrical connection between the EVSE and the vehicle. Depending on standard and design it may include AC power terminals, DC power terminals, protective earth, Control Pilot (CP), Proximity Pilot (PP), temperature sensors, a locking mechanism, and HV isolation and safety interfaces.
+= The inlet must:
+- Provide the correct electrical connection.
+- Allow the vehicle to detect connector insertion.
+- Establish charging-control communication.
+- Verify the required safety conditions.
+- Prevent unsafe connector removal during charging.
+- Monitor connection or temperature conditions, where implemented.
+A damaged inlet can cause resistance, overheating, communication faults, intermittent charging or complete charging failure.
+The OBC converts incoming AC into regulated DC for the HV battery. It is not the main power converter during conventional external DC fast charging (Lesson 5.5).
+
+## BMS, charging control and contactors
+The BMS decides whether the battery can safely accept energy and how much power is permitted. The charging system may request a power level that the BMS then restricts.
+| BMS function | Purpose
+| Cell voltage monitoring | Prevent excessive cell voltage
+| Battery temperature monitoring | Protect against overheating or excessively cold charging
+| SoC estimation | Determine battery charge level
+| Charge-current limitation | Control allowable charging current
+| Charge-power limitation | Control allowable battery charging power
+| Cell balancing | Reduce cell voltage imbalance
+| Fault monitoring | Detect abnormal battery conditions
+| Charge permission | Authorize or restrict charging
+! Illustrative example: A DC charger can supply 150 kW, but at 8 °C and 62% SoC the BMS permits only 42 kW. Charging power is limited by battery acceptance, not by the charger.
+Charging control coordinates the EVSE and vehicle. It may be integrated into an EV charging ECU, the Vehicle Control Unit (VCU), the BMS, the OBC controller, the powertrain control module or a central control architecture.
+= Typical control responsibilities:
+- Connector detection and charging-request processing.
+- Charging authorization and communication with the EVSE.
+- Charge-current and voltage request, coordinated with BMS limits.
+- Charging contactor control.
+- Charging interruption and fault response.
+Charging contactors are electrically controlled switches that connect and disconnect HV pathways. Depending on architecture they may be battery main contactors, dedicated charging contactors, charging-path relays, integrated power-distribution units or HV junction boxes. They connect the battery to an authorized circuit, disconnect it when charging stops, prevent connection under unsafe conditions and respond to control-system faults. A contactor is not simply switched on because a connector is inserted: the safety conditions must be verified first.
+
+## Charging safety and interlocks
+= Before and during charging the system may monitor:
+- Connector insertion and locking.
+- Control Pilot state.
+- Protective-earth integrity.
+- HV isolation and insulation condition.
+- Contactor feedback.
+- Charging communication.
+- Voltage compatibility.
+- Temperature.
+@chain safety | Simplified safety control sequence. Actual states, checks and switching depend on the charging standard and vehicle design.
+Connector inserted
+Connector and charging state detected
+Control communication established
+Safety checks completed
+Charging authorized
+Charging pathway energized under controlled conditions
+@end
+
+## Charging power limitations
+Charging power is set by the lowest applicable limit in the complete system. A high-power station does not guarantee a high charging rate.
+@eq P_{actual} \leq \min(P_{EVSE},\ P_{vehicle},\ P_{battery},\ P_{connection})
+This is a simplified model; real control also uses voltage, current, temperature and dynamic limits.
+| Limitation | Examples
+| Charger | Station maximum output, voltage and current; thermal limits; faults
+| Battery | SoC, temperature, cell voltage, battery condition, charge acceptance
+| Connection | Connector temperature, contact resistance, cable rating, connection quality
+| Vehicle | OBC rating, system voltage, vehicle control and charging-path restrictions
+@ex Finding the limiting system
+G: Charging station 120 kW; vehicle capability 100 kW; battery acceptance 56 kW; cable and connection 110 kW.
+R: maximum expected charging power.
+F: P_{max} = \min(120,\ 100,\ 56,\ 110)\ \mathrm{kW}
+A: P_{max} = 56\ \mathrm{kW}
+I: The battery acceptance limit is the lowest, so the vehicle cannot use the station's full capability under these conditions.
+@end
+
+## Heat at charging connections
+Resistance, switching and conversion losses produce heat. The amount depends on charging current, contact and conductor resistance, semiconductor switching, converter efficiency, cooling effectiveness and ambient temperature.
+@ex Heating at an abnormal connection
+G: Contact resistance R = 0.015 Ω; current I = 80 A.
+R: heat generated P at the connection, in watts.
+F: P = I^{2}R
+S: P = 80^{2} \times 0.015 = 6400 \times 0.015
+A: P = 96\ \mathrm{W}
+I: A small contact resistance can produce significant localized heat at high current. Connector condition, terminal integrity and temperature monitoring matter.
+@end
+Charging thermal management may use coolant pumps, radiators, cooling fans, heat exchangers, chillers, temperature sensors, and liquid-cooled cables and stations. These are studied in the thermal-management lessons of this module.
+
+## Technician diagnostic view
+When a vehicle fails to charge, never assume that the OBC or battery is defective.
+| System | Possible fault
+| External supply | Missing phase, low voltage, supply interruption
+| EVSE | Internal fault, protection trip, contactor failure
+| Charging cable | Broken conductor, overheating, connection problem
+| Charging connector | Damaged pins, poor contact, contamination
+| Vehicle inlet | Locking fault, damaged terminal, temperature fault
+| CP/PP circuits | Incorrect signal, open circuit, communication issue
+| Onboard charger | Internal electronics or conversion failure
+| BMS | Charge restriction, battery fault, charging permission denied
+| HV charging circuit | Contactor, interlock or safety fault
+| Thermal system | Cooling pump, fan, coolant circulation or temperature problem
+### Basic charging diagnostic sequence
+1. Confirm the complaint: no charging, intermittent stopping or slow charging?
+2. Verify the external supply, charging station and protection status.
+3. Inspect connector, inlet, locking mechanism and visible damage.
+4. Scan vehicle charging ECUs: DTCs, live data and charging-permission status.
+5. Identify the pathway. AC: EVSE, inlet, OBC and control. DC: station, communication, vehicle DC path and battery permission.
+6. Identify the limiting system: EVSE, vehicle, battery, connection or temperature.
+7. Perform targeted tests using the manufacturer's circuit tests, communication checks and safety procedures.
+8. Verify the repair: normal charging and no recurring faults.
+! Key principle: Always identify the limiting system before replacing a component.
+
+# 5.2 | AC Charging Fundamentals
+In AC charging the vehicle receives alternating current and its onboard charger converts it into DC for the HV battery, unlike DC fast charging where the main conversion is in the station. Voltage, current, phase configuration, frequency, power factor and charger capacity are essential when diagnosing slow or interrupted charging, unavailable AC charging, OBC faults, current limitation, EVSE compatibility, supply-voltage problems and charging DTCs.
+
+## Alternating voltage and RMS values
+Alternating current periodically changes direction. A typical supply is sinusoidal:
+@eq v(t) = V_{peak}\,\sin(2\pi f t)
+@where v(t) = instantaneous voltage (V); Vₚₑₐₖ = peak voltage (V); f = frequency (Hz); t = time (s)
+A standard multimeter normally displays the RMS (root mean square) value, the effective voltage in terms of heating effect in a resistive load. For a pure sine wave:
+@eq V_{RMS} = \frac{V_{peak}}{\sqrt{2}} \qquad V_{peak} = V_{RMS}\,\sqrt{2}
+@ex Peak voltage of a 230 V supply
+G: V_RMS = 230 V.
+R: peak voltage.
+F: V_{peak} = V_{RMS}\,\sqrt{2}
+S: V_{peak} = 230 \times 1.414
+A: V_{peak} \approx 325\ \mathrm{V}
+I: The meter reads about 230 V while the waveform swings between about +325 V and −325 V. The peak value determines the approximate voltage available after rectification, before regulation and losses.
+@end
+@wave
+## Frequency
+Frequency is the number of complete cycles per second, in hertz. A 50 Hz supply completes 50 cycles per second and a 60 Hz supply 60. Many systems in Rwanda operate at 50 Hz. The supply sets the frequency; the OBC does not normally change it. Abnormal frequency, poor supply quality or unstable voltage may cause equipment to reject the supply or interrupt charging.
+
+## Single-phase and three-phase supply
+Single-phase charging uses a line conductor, a neutral and protective earth.
+| Conductor | Function
+| L (line) | Supplies AC voltage
+| N (neutral) | Current return path in the supply arrangement
+| PE (protective earth) | Safety earthing/protective conductor
+Three-phase AC uses three voltages of equal frequency and magnitude, 120 electrical degrees apart, on conductors L1, L2 and L3, often with N and PE. For a balanced star-connected system:
+@eq V_{Line} = \sqrt{3}\,V_{Phase} \qquad V_{Phase} = \frac{V_{Line}}{\sqrt{3}}
+@ex Phase voltage of a 400 V system
+G: V_Line = 400 V.
+R: phase-to-neutral voltage.
+F: V_{Phase} = \frac{V_{Line}}{\sqrt{3}}
+S: V_{Phase} = \frac{400}{1.732}
+A: V_{Phase} \approx 230.9\ \mathrm{V}
+I: A nominal 400/230 V system provides about 230 V phase-to-neutral and 400 V between phases.
+@end
+| Feature | Single-phase | Three-phase
+| Supply conductors | L, N, PE | L1, L2, L3, often N, PE
+| Typical nominal voltage | 230 V | 400 V line-to-line
+| Power capability | Lower | Higher
+| Common location | Residential | Commercial
+| Supply arrangement | Simpler | Better power distribution at higher AC power
+| Vehicle and OBC compatibility | Vehicle-dependent | Vehicle-dependent; needs compatible EVSE and OBC
+! Important: A vehicle with a three-phase OBC does not necessarily use all three phases. It may operate single-phase when the supply or EVSE is so configured, depending on the design.
+
+## AC charging power
+@eq P = V \times I \times PF
+@where P = real power (W); V = RMS voltage (V); I = RMS current (A); PF = power factor
+@ex Single-phase power at unity power factor
+G: V = 230 V; I = 16 A; PF ≈ 1.
+R: charging power.
+F: P \approx V \times I
+S: P \approx 230 \times 16 = 3680\ \mathrm{W}
+A: P \approx 3.68\ \mathrm{kW}
+I: Strictly, 230 V × 16 A = 3.68 kVA is the apparent power. Real power equals this multiplied by the power factor.
+@end
+For a balanced three-phase system:
+@eq P = \sqrt{3} \times V_{L} \times I_{L} \times PF
+@where V_L = line-to-line RMS voltage (V); I_L = line current (A); PF = total power factor
+@ex Three-phase power at unity power factor
+G: V_L = 400 V; I_L = 16 A; PF ≈ 1.
+R: charging power.
+F: P \approx \sqrt{3} \times V_{L} \times I_{L}
+S: P \approx 1.732 \times 400 \times 16 = 11085\ \mathrm{W}
+A: P \approx 11.1\ \mathrm{kW}
+I: At 16 A, three-phase gives about 11.1 kW against 3.68 kW single-phase at 230 V.
+@end
+| Single-phase 230 V | Approximate power
+| 10 A | 2.3 kW
+| 13 A | 2.99 kW
+| 16 A | 3.68 kW
+| 20 A | 4.60 kW
+| 32 A | 7.36 kW
+| Three-phase 400 V | Approximate power
+| 16 A | 11 kW
+| 32 A | 22 kW
+These are calculated values at a power factor near 1, not guaranteed charging rates. Actual power depends on the lowest relevant limit: supply capacity, EVSE current setting, cable rating, OBC rating, phase configuration, battery acceptance, SoC, battery temperature and system losses.
+! Illustrative example: A 22 kW AC EVSE connected to a vehicle with a 7.4 kW OBC gives at most about 7.4 kW. A higher-rated EVSE cannot raise the OBC's limit.
+
+## Power factor
+Power factor relates real power to apparent power:
+@eq PF = \frac{P}{S}
+@where P = real power (kW); S = apparent power (kVA)
+In power electronics the current and voltage may not have a simple phase relationship, and distorted current also affects power factor. Modern OBCs typically use Power Factor Correction (PFC), which improves use of the supply, reduces unnecessary reactive demand and disturbances, helps control input current and supports efficient conversion.
+@ex Real input power of an OBC
+G: V = 230 V; I = 16 A; PF = 0.98.
+R: real input power.
+F: P = V \times I \times PF
+S: P = 230 \times 16 \times 0.98 = 3606.4\ \mathrm{W}
+A: P \approx 3.61\ \mathrm{kW}
+I: The apparent power is 3.68 kVA; it is not necessarily the real power consumed.
+@end
+
+## OBC efficiency and losses
+The OBC is not 100% efficient. Losses arise from semiconductor conduction and switching, transformers (where used), inductors, capacitors, internal resistance, cooling-system operation and control electronics.
+@eq \eta = \frac{P_{output}}{P_{input}} \times 100\%
+@where η = efficiency (%); P_output = DC power delivered by the charger (kW); P_input = real AC power entering the charger (kW)
+@ex Charger output and losses
+G: AC real input power 7.2 kW; efficiency 94%.
+R: DC output power and power lost.
+F: P_{output} = \eta \times P_{input}
+S: P_{output} = 0.94 \times 7.2 = 6.768\ \mathrm{kW}
+S: P_{loss} = 7.2 - 6.768 = 0.432\ \mathrm{kW}
+A: P_{output} \approx 6.77\ \mathrm{kW}
+I: A station may report 7.2 kW drawn while the battery receives less because of OBC losses and vehicle-system consumption. Power factor and efficiency are different quantities.
+@end
+
+## Current limitation
+The vehicle determines the maximum allowable current from the supply and system limits: EVSE capacity, Control Pilot current advertisement, cable rating, OBC input-current rating, electrical installation rating, temperature, supply voltage and vehicle control.
+If an EVSE can supply 32 A but advertises only 16 A, the vehicle must not exceed 16 A, giving about 3.68 kW at 230 V. With a 32 A limit, and all other conditions permitting, the same vehicle could reach about 7.36 kW. This is why one vehicle charges at different rates on different stations.
+
+## Charging time
+@eq t = \frac{E}{P}
+@where t = charging time (h); E = energy required (kWh); P = average charging power (kW)
+@ex AC charging time
+G: Battery capacity 60 kWh; SoC from 20% to 80%; average power delivered to the battery 7 kW.
+R: charging time.
+F: E = C_{bat} \times \frac{SoC_{target} - SoC_{now}}{100} \qquad t = \frac{E}{P}
+S: E = 60 \times \frac{80-20}{100} = 36\ \mathrm{kWh}
+S: t = \frac{36}{7}
+A: t \approx 5.14\ \mathrm{h}
+I: About 5 hours 9 minutes at constant power. Losses, temperature, power variation, balancing, SoC restrictions and auxiliary consumption usually make real charging longer.
+@end
+
+## AC charging diagnostics
+| Diagnostic area | What to investigate
+| External AC supply | Voltage, frequency, phase availability
+| Circuit protection | Breaker, RCD and protective devices, according to the installation
+| EVSE | Current setting, status, faults, output authorization
+| Charging cable | Conductor integrity, damage, rating
+| Connector | Terminal condition, overheating, locking
+| Control Pilot | Charging state and current-limit signaling
+| Vehicle inlet | Inlet damage, terminal condition, temperature
+| Onboard charger | Input, conversion, output, internal faults
+| BMS | Charging permission, SoC, temperature, limits
+| Thermal management | Cooling demand, pump operation, thermal restrictions
+| Symptom | Possible causes
+| Charging power lower than expected | EVSE set to lower current; lower-rated OBC; only one phase available; low supply voltage; single-phase operation; battery temperature or SoC limit; power shared with other loads
+| Charging starts, then stops | Supply instability; EVSE protection event; communication interruption; connector locking fault; OBC thermal protection; battery restriction; contactor or control fault
+| Vehicle does not accept AC charging | Incorrect EVSE operation; inlet damage; CP/PP circuit fault; OBC failure; HV interlock problem; authorization failure; BMS fault; software or configuration issue
+! Safety: AC charging circuits can expose technicians to lethal voltages and fault currents. Use appropriate instruments, PPE, isolation procedures and OEM instructions. Unplugging the connector does not make every part of the system safe.
+
+# 5.3 | DC Fast Charging Fundamentals
+DC fast charging supplies regulated DC to the vehicle from an external power-conversion station. This lesson covers the DC power path, station architecture, charging power and time, and why power falls during a session.
+
+## DC charging power path
+The station performs the main AC-to-DC conversion, so the vehicle's onboard AC charger is generally bypassed. The battery's charging control strategy still governs the delivery, and vehicle monitoring and protection are not bypassed.
+@chain dcpath | DC fast-charging power path (simplified).
+Grid AC supply
+DC charging station :: AC conversion, voltage regulation, current control, protection
+DC charging cable and connector
+Vehicle DC charging circuit :: Protection, sensing and switching according to OEM design
+HV traction battery
+@end
+| Characteristic | Onboard charging | Offboard DC charging
+| Conversion location | Inside vehicle | Charging station
+| Input | AC | Usually grid AC
+| Delivered to vehicle battery circuit | Controlled DC from OBC | Controlled DC from station
+| Main power electronics | Vehicle OBC | External charger
+| Typical power capability | Limited by OBC rating | Often substantially higher
+| Main diagnostic areas | OBC, AC inlet, control, communication | Station, DC inlet, battery limits, communication
+
+## DC fast-charger architecture
+@chain dcarch | Main stages of a DC fast charger. The conversion topology varies between manufacturers.
+AC electrical grid supply
+Input protection and filtering
+AC/DC power-conversion modules
+DC output control and protection
+Vehicle battery charging circuit
+@end
+= Main components:
+- AC input switchgear.
+- Rectifier and power-conversion modules, and DC-link components.
+- DC output contactors.
+- Voltage and current sensors.
+- Insulation monitoring and protection systems.
+- Cooling equipment.
+- Charging communication controller.
+- Charging cable and connector.
+Some chargers have several power modules that can be allocated between outputs; a station with a shared 120 kW capacity may divide it between two vehicles according to station architecture, module configuration and charging requests.
+
+## Charging power and time
+@eq P = V \times I
+@where P = DC power (W); V = DC voltage (V); I = DC current (A)
+@ex Instantaneous DC output power
+G: V = 400 V; I = 250 A.
+R: output power.
+F: P = V \times I
+S: P = 400 \times 250 = 100\,000\ \mathrm{W}
+A: P = 100\ \mathrm{kW}
+I: This is the output at those conditions only. The vehicle may accept less because of temperature, SoC, voltage limits, BMS restrictions or charger limits.
+@end
+@ex Idealized DC charging time
+G: Energy required E = 40 kWh; average charging power P = 80 kW.
+R: charging time.
+F: t = \frac{E}{P}
+S: t = \frac{40}{80} = 0.5\ \mathrm{h}
+A: t = 30\ \mathrm{minutes}
+I: An idealized estimate; conversion losses, temperature, SoC, power limits and the charging curve affect real time.
+@end
+
+## Why DC charging power changes
+A DC charger does not necessarily hold its rated power throughout a session. Lithium-ion charging commonly uses a controlled constant-current and constant-voltage strategy: as the battery approaches its upper charging-voltage limit, current is generally reduced. This is one reason charging from 80% to 100% can take disproportionately longer than from 10% to 80%.
+= Charging power is also limited or reduced by:
+- Battery voltage, chemistry and design.
+- Maximum permitted charging current.
+- Low or high battery temperature, and high SoC.
+- Charging-station output capability and power sharing.
+- Cable and connector thermal limits.
+- Vehicle charging-control strategy.
+! Diagnostic principle: Reduced DC charging power does not by itself indicate a defective station or battery. The BMS may be limiting power deliberately.
+
+## Diagnosing DC charging faults
+! Workshop example: A vehicle charges normally from an AC wallbox but repeatedly fails to start DC fast charging. AC charging working does not prove that every part of the DC circuit works.
+= Investigate:
+- DC connector and locking system.
+- DC charging communication and handshake.
+- Vehicle DC charging contactors and circuits.
+- Insulation monitoring and safety interlocks.
+- BMS charging permission and battery limits.
+- Station compatibility and station fault records.
+| Station symptom | Investigation
+| Charger fails to power up | AC input, control supply, internal protection
+| Starts but no DC output | Communication, contactor control, protection status
+| Output power is low | Module availability, thermal limits, power allocation
+| Charging stops unexpectedly | Communication, insulation monitoring, protection records
+| Charger overheats | Cooling flow, fans, filters, thermal sensors
+| Several connectors fail | Shared power modules, controller, incoming supply
+| Customer complaint | Initial diagnostic direction
+| AC fails, DC works | OBC, AC supply, AC inlet, AC charging control
+| DC fails, AC works | DC inlet, DC circuit, communication, station
+| Both fail | Shared charging permission, BMS, 12 V supply, HV protection
+| Starts, then stops | DTCs, temperature, communication, supply stability, protection events
+| Power is low | Vehicle limits, battery temperature, SoC, station capability
+These are starting points, not proof of a failed component.
+! Important: Never condemn a power module only because the charger reports a DC output fault. Review the charging sequence and station fault records first.
+! Safety: DC fast-charging equipment contains hazardous voltages and stored energy. Do not open or probe power modules, contactors or DC output circuits unless specifically authorized, trained and equipped. Station work also requires appropriate EVSE technician qualifications.
+
+# 5.4 | EVSE Architecture and Charging Infrastructure
+EVSE is the equipment that provides the controlled electrical connection between the supply and the vehicle. It is not simply a cable but a safety, control, monitoring and switching system, so charging failures can originate in the EVSE, its supply circuit, control circuitry, communication, protection devices, cable or connector.
+
+## EVSE and charger: the difference
+EVSE detects the vehicle, communicates charging availability, sets current limits, authorizes and switches power, monitors electrical faults, responds to abnormal conditions and ends charging safely.
+| Function | AC EVSE | DC charging station
+| Supply connection | AC | Usually AC grid input
+| Main conversion | Vehicle OBC | Station power electronics
+| Vehicle power input | AC | DC
+| Current control | EVSE advertises available current; vehicle controls its draw | Station regulates DC output to negotiated limits
+| Protection | EVSE protection systems | Station protection systems
+| Communication | Control Pilot and applicable signaling | Digital communication plus applicable control signaling
+| Power switching | AC switching | DC output switching
+| Cooling | Passive or active | Often substantial active cooling
+
+## Functional architecture and components
+@chain evse | EVSE functional blocks. The arrangement differs between portable, wall-mounted, commercial and high-power equipment.
+AC input and supply distribution :: Line, neutral, protective earth, supply monitoring
+Protection and safety :: Overcurrent, residual-current and other protective functions
+Control electronics :: EVSE controller, state management, fault processing
+Communication and signaling :: Control Pilot, proximity detection, network where applicable
+Power switching :: Contactor or relay control and power authorization
+Cable and vehicle connector :: Power transfer and vehicle interface
+@end
+| AC EVSE component | Technical function
+| Circuit breaker or protective device | Overcurrent protection according to installation design
+| RCD | Detects residual-current faults under the required protection scheme
+| DC residual-current detection | Detects specified DC leakage, where required
+| Contactor | Switches the AC supply to the vehicle
+| Control board and microcontroller | Execute charging logic and control decisions
+| Control Pilot circuit | Generates and monitors signaling
+| Current sensor and voltage sensing | Monitor current and supply conditions
+| Temperature sensor | Detects excessive temperature, where fitted
+| Communication module | Network connectivity and monitoring
+| Low-voltage power supply | Powers the EVSE electronics
+| Connector and cable | Transfer AC energy and signals
+| Surge protection device (SPD) | Limits transient overvoltage
+| Metering system | Measures energy supplied
+Not every EVSE contains all of these in the same arrangement.
+
+## Power circuit, control circuit and contactor
+The power path runs: electrical supply (L/N or L1/L2/L3/N) → protective devices → power contactor → charging cable → vehicle inlet → onboard charger.
+| Power circuit | Control circuit
+| Carries charging current | Carries control signals and low-voltage power
+| Includes contactors and power conductors | Includes controller and signal electronics
+| Transfers energy to the vehicle | Determines when and how power is authorized
+| Handles the high-current load | Monitors operating conditions
+| Needs power-path protection | Needs signal and control integrity
+The control circuit handles vehicle detection, charging-state recognition, pilot and current-limit signaling, contactor control, fault processing, temperature monitoring, status indication and backend communication. A control failure can stop the contactor closing even when the power circuit is intact.
+With the contactor open, no AC power is available through the charging pathway, although the EVSE may remain powered for control and monitoring. When the coil is energized the contacts close and the vehicle can draw current within the permitted limits.
+@chain contactor | EVSE contactor control logic.
+Vehicle detected
+Signaling and safety conditions checked
+EVSE controller authorizes charging
+Contactor coil energized
+Power contacts close
+@end
+= Possible contactor faults:
+- Coil open circuit or coil supply failure.
+- Mechanical sticking.
+- Burned or welded contacts; excessive contact resistance.
+- Control driver failure.
+- Incorrect feedback status, where monitored.
+A contactor can fail mechanically even when its control signal is correct. Separate the control command, the coil circuit and the actual contact behaviour.
+
+## Protection and earthing
+| Protection | Purpose and notes
+| Overcurrent (breakers, fuses) | Protects against overloads, short circuits and certain conductor faults; caused by short circuits, wiring faults, equipment failure or abnormal loads. Must suit the conductor, circuit and installation
+| Residual-current (RCD) | Detects a difference between currents in the monitored live conductors, which may indicate leakage through an unintended path such as earth
+| Protective earth | Protects against dangerous touch voltages during insulation or equipment faults
+| Overtemperature | Monitors internal or connector temperature; may derate, stop, open the contactor, record a fault or require reset
+| Short-circuit | Devices must be able to interrupt the fault current under the specified conditions
+| Surge protection (SPD) | Limits transients such as lightning-induced surges and switching transients
+| Insulation monitoring | Common in DC systems: detects insulation degradation between the DC power circuit and earth and can prevent or end a session. The vehicle has its own HV insulation monitoring
+| Emergency stop | Initiates emergency shutdown, where provided
+EV installations require appropriate residual-current protection, including consideration of DC residual current. Depending on EVSE design and installation standard this may be a Type A RCD with a 6 mA DC residual-current detection function, a Type B RCD, or another arrangement permitted by the manufacturer and local regulations. Do not assume every charger needs the same RCD type.
+= Protective-earth and earthing checks:
+- Protective-earth continuity and conductor connections.
+- Correct bonding and earthing-system compatibility.
+- Earth fault-loop characteristics, where applicable.
+- Correct operation of protective devices.
+
+## Control Pilot and Proximity Pilot
+In IEC 61851 AC charging the Control Pilot (CP) identifies connection and charging states and, in applicable modes, indicates available current by a PWM signal. It is associated with vehicle detection, state transitions, current signaling, vehicle readiness, authorization and fault states. It is a control signal, not the charging-power conductor (Lesson 5.10).
+The Proximity Pilot (PP) is associated with connector detection and, depending on the connector standard, cable information. Resistor coding in some AC connectors identifies the cable current rating, preventing current above that rating (Lesson 5.11).
+| Signal | Primary function
+| CP | Charging state and control signaling between EVSE and vehicle
+| PP | Proximity and connector/cable-related detection, depending on system
+
+## Communication and smart charging
+A networked EVSE may include Ethernet, Wi-Fi or cellular connectivity with a SIM card, backend communication, remote monitoring, authorization, energy metering, firmware management, fault reporting and smart charging.
+@chain network | Network-connected EVSE.
+EVSE controller :: Local charging control and safety logic
+Communication module :: Ethernet, Wi-Fi or cellular
+Charging network backend :: Monitoring, authorization, records, remote management
+@end
+A backend communication failure may affect authorization, monitoring or availability. It does not mean the power electronics are defective: depending on configuration the EVSE may work offline or may require network authorization.
+Smart charging controls power according to supply capacity, user settings, network commands or energy management. A load-management system shares limited capacity between connected vehicles and changes the allocation as vehicles connect, disconnect or change demand.
+@ex Dynamic load management
+G: Site capacity 60 kW; three vehicles each request 22 kW.
+R: whether the requests can be met, and one possible allocation.
+F: P_{total} = P_{A} + P_{B} + P_{C}
+S: P_{total} = 22 + 22 + 22 = 66\ \mathrm{kW}
+A: P_{allocated} = 22 + 20 + 18 = 60\ \mathrm{kW}
+I: Demand exceeds capacity by 6 kW, so the controller must restrict it. The allocation is illustrative, not a standard control strategy. A shared site can therefore charge a vehicle slowly without any vehicle fault.
+@end
+
+## Types of charging infrastructure
+| Type | Main characteristics
+| Portable EVSE | Compact, portable, generally lower power, connects to suitable outlets
+| Wallbox | Fixed AC charging, residential or small commercial
+| Commercial AC charger | Public, workplace and fleet use; may integrate network, metering and access control
+| DC fast charger | External power conversion, DC output control, advanced monitoring
+| High-power DC system | High-power modules, enhanced thermal management, specialized cables
+A residential installation typically has the utility supply, distribution board, a dedicated and correctly rated charging circuit (sized for continuous load), overcurrent and residual-current protection, the wallbox, the cable or connector and the vehicle OBC. Voltage, current rating and installation requirements depend on country, utility supply and equipment.
+@ex Home charging power with power factor
+G: V = 230 V, I = 16 A, PF = 0.99 (single-phase); V_L = 400 V, I_L = 16 A, PF = 0.99 (three-phase).
+R: real power for each supply.
+F: P_{1} = V I\,PF \qquad P_{3} = \sqrt{3}\,V_{L} I_{L}\,PF
+S: P_{1} = 230 \times 16 \times 0.99 = 3643\ \mathrm{W}
+S: P_{3} = 1.732 \times 400 \times 16 \times 0.99 = 10974\ \mathrm{W}
+A: P_{1} \approx 3.64\ \mathrm{kW} \qquad P_{3} \approx 10.97\ \mathrm{kW}
+I: Illustrative values, not a specification. The vehicle may charge more slowly because of its OBC, battery or EVSE limits.
+@end
+= For slow or interrupted home charging, consider:
+- Supply voltage under load and voltage drop along the circuit.
+- Conductor size and installation method.
+- Protective-device suitability and RCD compatibility.
+- Earth continuity and earthing arrangement.
+- Connector temperature and terminal condition.
+- Vehicle OBC limits.
+! Important: A correct no-load voltage reading does not prove that the circuit can safely carry its rated charging current.
+Commercial sites (car parks, shopping centres, offices, hotels, fleet depots) add a main distribution board, distribution protection, multiple EVSE units, energy metering, a load-management controller, network communication and a backend platform for monitoring, authorization and billing. If several vehicles charge slowly at one site, investigate site-wide power limits, load-management settings, incoming capacity, communication between units, individual faults and backend restrictions or schedules.
+
+## EVSE fault detection and diagnosis
+A fault may open the contactor, reduce current, stop charging, trigger emergency shutdown, show a status, store or report a code, or block restart. The response depends on fault type, severity and standard.
+| Fault category | Possible fault
+| Supply | Voltage outside permitted range
+| Overcurrent | Excessive current detected
+| Residual current | Leakage current detected
+| Protective earth | Protective system abnormality
+| Contactor | Failed to operate correctly
+| CP | Invalid or abnormal control-pilot signal
+| PP | Proximity or cable detection problem
+| Temperature | Internal or connector overheating
+| Communication | Vehicle or backend communication failure
+| Internal controller | Control electronics malfunction
+### Diagnostic workflow
+1. Identify the EVSE: manufacturer, model, AC or DC, rated voltage, maximum current and power, connector standard, fault indication.
+2. Verify the supply to the equipment's service procedure: voltage, phases, frequency, protective devices, interruptions, installation condition.
+3. Check EVSE status: powered, vehicle and connector detected, errors, authorization, switching operation.
+4. Inspect cable and connector: damage, contamination, moisture, discoloration, terminals, temperature, locking.
+5. Check signaling and communication: CP state, PP condition, communication, current limit, vehicle readiness, authorization.
+6. Check protection events: residual current, overcurrent, protective earth, temperature, contactor and internal faults.
+7. Compare with a known-compatible station or vehicle, following the appropriate procedure, to separate EVSE, vehicle, cable, supply and communication faults.
+8. Confirm the root cause with measurements and records, then verify successful charging, protection and normal termination after repair.
+! Safety boundary: Internal EVSE testing can expose lethal mains voltage, high fault current and charged DC-bus capacitors. Do not open or probe an energized charger or distribution board unless trained, authorized and equipped. Follow manufacturer isolation, lockout and absence-of-voltage procedures.
+
+# 5.5 | Onboard Charger (OBC)
+The OBC is the power-electronic system inside the vehicle that converts external AC into DC suitable for charging the HV traction battery.
+
+## Function and position
+= Primary functions:
+- Convert AC input into regulated DC.
+- Control charging voltage and current.
+- Maintain compatibility with the supply and improve power factor.
+- Limit electrical noise and harmonics.
+- Communicate with the charging controllers and BMS.
+- Protect the vehicle against abnormal electrical conditions.
+The OBC is normally housed in a sealed power-electronics enclosure. It does not decide all charging limits itself: it works within the commands and safety constraints of the charging control system and BMS.
+@chain obcpath | Position of the OBC in the AC charging pathway.
+AC grid supply :: 230 V single-phase or 400 V three-phase, depending on installation
+EVSE :: Safety, switching, current-limit signaling, authorization
+Vehicle AC inlet :: Connector, temperature monitoring, interlocks
+Onboard charger :: AC-to-DC conversion and charging regulation
+HV battery pack :: Controlled DC charging current
+@end
+
+## Internal stages
+@chain obcstages | Main power stages of an OBC. The architecture depends on the design.
+Input protection and EMI filtering
+Rectification
+Power Factor Correction (PFC)
+DC link
+DC-DC conversion :: Regulated output to the battery charging circuit
+@end
+Input protection and filtering commonly uses fuses, surge-protection components, common-mode chokes, differential-mode inductors, X and Y capacitors and input current sensing. The filter reduces noise entering the OBC, keeps switching noise out of the supply, helps meet electromagnetic-compatibility (EMC) requirements and suppresses high-frequency disturbances.
+
+## Rectification
+Rectification turns alternating voltage into unidirectional voltage. A four-diode bridge conducts through one diode pair on the positive half-cycle and the other pair on the negative half-cycle, so the output polarity does not reverse. For a 230 V supply:
+@eq V_{peak} = V_{RMS}\sqrt{2} = 230 \times 1.414 \approx 325\ \mathrm{V}
+The rectified waveform can therefore reach about 325 V before loading and losses.
+! Workshop caution: OBC input and DC-link circuits are not safe low-voltage circuits and can retain hazardous energy after external power is disconnected.
+
+## Power factor correction
+Without correction the charger may draw distorted current that does not follow the voltage waveform, raising RMS input current and conductor heating, using the supply poorly, increasing harmonics and lowering system efficiency. Active PFC, used by most modern high-power OBCs, controls the input current to be approximately sinusoidal and aligned with the voltage. It commonly uses a switching semiconductor, boost inductor, diode or synchronous switch, DC-link capacitor, current and voltage sensors and a controller. A boost stage raises the rectified voltage to a controlled DC-link voltage (V_DC > V_rectified), adjusting switching duty cycle to regulate it while shaping the input current. The target depends on design and supply.
+@eq PF = \frac{P_{real}}{S_{apparent}}
+@where PF = power factor; P_real = real power (W); S_apparent = apparent power (VA)
+
+## DC link
+The DC link between the front end and the DC-DC stage stores energy, reduces ripple, gives the converter a stable DC source, supports transient demand and reduces fluctuations from the AC input and switching.
+@eq E = \frac{1}{2}\,C\,V^{2}
+@where E = stored energy (J); C = capacitance (F); V = capacitor voltage (V)
+@ex Energy stored in a DC-link capacitor bank
+G: C = 1000 µF = 0.001 F; V = 400 V.
+R: stored energy.
+F: E = \frac{1}{2}\,C\,V^{2}
+S: E = \frac{1}{2} \times 0.001 \times 400^{2}
+A: E = 80\ \mathrm{J}
+I: An illustrative value showing that the capacitor holds hazardous energy.
+@end
+! High-voltage hazard: The DC-link capacitor may remain charged after AC disconnection. Follow the OEM discharge time and voltage-verification procedure.
+
+## DC-DC conversion and output regulation
+The DC-DC stage converts the DC-link voltage into a controlled battery-side output and, depending on architecture, provides galvanic isolation. It may contain MOSFETs or IGBTs, a high-frequency transformer (where isolated), switching inductors, rectifier components, output capacitors, voltage and current feedback and gate drivers.
+Switching far above 50 Hz allows smaller transformers and magnetics, higher power density, faster control and possibly lower mass, but raises switching losses and electromagnetic interference, so efficiency, thermal performance, size and EMC must be balanced.
+The charging controller regulates output voltage and current according to pack voltage, maximum charging current, battery temperature, SoC, cell voltage limits, BMS permission and vehicle power limits, adjusting continuously as conditions change.
+@ex DC power delivered to the battery
+G: Output voltage V = 380 V; charging current I = 20 A.
+R: DC power.
+F: P = V \times I
+S: P = 380 \times 20 = 7600\ \mathrm{W}
+A: P = 7.6\ \mathrm{kW}
+I: The approximate power delivered at that operating point.
+@end
+
+## Ratings and charging time
+| Characteristic | Single-phase OBC | Three-phase OBC
+| AC input | One phase | Three phases
+| Typical use | Residential | Higher-power AC charging
+| Power capability | Generally lower | Generally higher
+| Current distribution | One AC line | Several phase lines
+| Internal complexity | Lower in many designs | Greater in many designs
+| Charging time (comparable conditions) | Generally longer | Can be shorter
+Common power classes include 3.3, 6.6, 7.2, 11 and 22 kW. They are not comparable with DC fast-charging ratings. A three-phase OBC may still charge at lower power because of EVSE, supply, cable, battery or temperature limits.
+@ex Comparing 7.2 kW and 11 kW chargers
+G: Energy to deliver E = 30 kWh; P = 7.2 kW or 11 kW, supply able to support each.
+R: idealized time for each.
+F: t = \frac{E}{P}
+S: t_{7.2} = \frac{30}{7.2} \qquad t_{11} = \frac{30}{11}
+A: t_{7.2} \approx 4.17\ \mathrm{h} \qquad t_{11} \approx 2.73\ \mathrm{h}
+I: Excludes losses, battery restrictions, power variation and taper; real time is generally longer.
+@end
+
+## Cooling and thermal management
+Heat comes from semiconductor conduction and switching losses, transformer copper and core losses, inductor and capacitor losses and connection resistance. Cooling may be liquid (coolant channels in or next to the housing), air, conduction into the enclosure or mounting, or integrated cold plates.
+Inadequate cooling can cause power derating, thermal protection, higher semiconductor losses, faster capacitor degradation, reliability problems and interrupted charging. If charging power falls while the supply is stable, check OBC temperature together with battery temperature, current limits and EVSE capability.
+
+## Communication and monitored data
+The OBC communicates with the BMS, charging control unit, VCU, EVSE interface and thermal-management controller; the architecture differs between manufacturers.
+| Parameter | Diagnostic purpose
+| AC input voltage | Supply abnormalities
+| AC input current | Loading and input limits
+| DC-link voltage | Intermediate power stage
+| OBC output voltage and current | Output regulation and power delivery
+| OBC and coolant temperature | Thermal limitation
+| OBC status | Operating state
+| Charging-power limit | Active limitation
+| Isolation status | Safety condition, where applicable
+
+## OBC faults and diagnostic procedure
+| Fault | Possible symptom | Diagnostic direction
+| AC input | Charging fails to start | Supply voltage, input protection, inlet
+| Rectifier | Abnormal DC bus, charging failure | Rectifier components, input waveform
+| PFC | Input-current abnormality, DTC | PFC switching, current feedback
+| DC link | Voltage instability | Capacitors, ripple, sensing
+| DC-DC converter | No or incorrect output | Switching devices, drivers, transformer, feedback
+| Cooling | Reduced charging power | Pump, coolant flow, temperature sensors
+| Communication | Charging inhibited | CAN communication, control messages
+| Output-current sensing | Incorrect charging regulation | Current sensor and feedback circuit
+| Insulation-related | Charging inhibited | Isolation monitoring, OEM-directed tests
+### Diagnostic sequence
+1. Confirm the complaint: no charging, intermittent, slow, or stopping after a period.
+2. Scan the charging controller, BMS, VCU and power-electronics modules; save freeze-frame or event data.
+3. Check supply voltage, phase availability, EVSE capability and current limits.
+4. Compare live data: AC input, DC-link voltage, OBC output, power command, actual current, temperatures.
+5. Check cooling commands, pump status, temperature sensors and coolant-flow data.
+6. Check charging permission, interlocks, communication faults and ECU status.
+7. Only after narrowing the fault, test components with approved equipment and OEM procedures.
+! Diagnostic principle: A charging failure does not automatically mean the OBC is defective. The EVSE, supply, inlet, battery restriction, BMS inhibition, interlock, communication or thermal limitation may be preventing charging.
+
+## OBC and DC fast charger compared
+| Feature | Onboard charger | DC fast charger
+| Location | Inside vehicle | External station
+| Input | AC | AC grid supply
+| AC-to-DC conversion | Inside vehicle | Outside vehicle
+| Output | Controlled DC to battery | Controlled DC to vehicle battery circuit
+| Main limitation | OBC rating, vehicle conditions | Station capability, vehicle acceptance
+| Typical speed | Lower | Higher
+| Vehicle OBC involvement | Required for AC charging | Normal OBC conversion stage is bypassed
+The vehicle still uses its battery-management, charging-control and safety systems during DC fast charging.

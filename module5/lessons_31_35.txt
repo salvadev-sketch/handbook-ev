@@ -1,0 +1,521 @@
+# 5.31 | Electric Motor Cooling Systems
+A traction motor turns electrical energy into torque, but part of the energy becomes heat through winding resistance, magnetic losses, friction and other electromagnetic effects. Cooling keeps the motor in its specified temperature range. Excess temperature can damage stator winding insulation, demagnetise permanent magnets, degrade bearing lubricant, cause thermal expansion of rotor and stator, reduce torque and efficiency and lead to power limitation or shutdown.
+! Technician's principle: A motor may be normal at low load yet overheat under sustained high torque, high speed or repeated acceleration.
+
+## Sources of heat
+= Copper losses
+@eq P_{\mathrm{cu}} = I^2 R
+@where P_cu = copper loss (W); I = winding current (A); R = winding resistance (Ω)
+@ex Copper loss (illustrative)
+G: Phase current 150 A; relevant winding resistance 0.02 Ω.
+R: Resistive heating on this basis.
+F: P_{\mathrm{cu}} = I^2 R
+S: P_{\mathrm{cu}} = 150^2 \times 0.02 = 22500 \times 0.02
+A: P_{\mathrm{cu}} = 450\,\mathrm{W}
+I: This is for the stated current and resistance basis. Real three-phase loss depends on winding configuration and how current is expressed. For example, if 150 A were the RMS current in each of three identical phases of 0.02 Ω, the total would be three times this, 1350 W.
+@end
+
+= Iron, mechanical and other losses
+Iron losses in the magnetic core are mainly hysteresis (repeated magnetisation) and eddy currents (currents induced in the core), influenced by flux density, electrical frequency and core construction. Mechanical losses are bearing friction, windage, rotor drag through air or oil and seal friction. Further losses may occur in rotor conductors, magnets, structural metal and stray paths.
+
+## Cooling architectures
+| Method | Principle
+| Liquid jacket | Coolant passages around the stator housing
+| Rotor internal cooling | Oil or another specified medium through rotor passages
+| Direct winding oil cooling | Insulating oil on end windings or other surfaces
+| Air cooling | Ventilation or external surfaces; generally less effective for high power density
+
+Some motors combine methods.
+@fig motor | Where heat is removed in a motor, shown as a simplified cross-section. A particular motor may use only some of these methods.
+
+## Stator, rotor and winding cooling
+In a liquid jacket, heat moves from the windings through insulation and core into the housing, where coolant takes it to a radiator or heat exchanger. Effectiveness depends on flow, inlet temperature, jacket design, area, coolant properties and stator-to-housing contact.
+! Important diagnostic point: Normal coolant temperature does not prove the stator is cooled correctly. Restricted passages or poor contact can cause local hot spots.
+
+Rotor cooling matters in high-power-density motors, sometimes with oil through a hollow shaft. In a permanent magnet synchronous motor (PMSM), excess rotor temperature reduces magnetic flux, torque and efficiency and can cause irreversible demagnetisation above the material limit. Limits depend on magnet grade and OEM design.
+
+In direct winding oil cooling, an electric or mechanical pump sends specified oil through a filter and passages or spray nozzles onto the surfaces; the warmed oil gives its heat to the vehicle cooling system through an exchanger.
+! Do not: Substitute gearbox oil or another lubricant without OEM approval. Oil in electrical contact needs specified electrical, chemical, thermal and material-compatibility properties.
+
+## Coolant circuit
+| Component | Function
+| Electric coolant pump | Circulates coolant
+| Cooling jacket | Absorbs motor heat
+| Hoses | Carry coolant
+| Temperature sensors | Monitor coolant temperature
+| Radiator and fan | Reject heat to air
+| Control valves | Direct flow
+| Thermal controller | Controls pump, valves and fan
+
+Motor and inverter may share a circuit or be separate because their temperature needs differ. Confirm with the OEM diagram.
+@ex Heat carried from the motor (illustrative)
+G: ṁ = 0.20 kg/s; c_p = 3800 J/kg·K; inlet 35 °C, outlet 45 °C.
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \Delta T = 45 - 35 = 10\,\mathrm{K}
+S: \dot{Q} = 0.20 \times 3800 \times 10
+A: \dot{Q} = 7600\,\mathrm{W} = 7.6\,\mathrm{kW}
+I: The coolant carries about 7.6 kW under steady conditions. It is not necessarily all the motor's heat, because some leaves by other paths.
+@end
+
+## Temperature monitoring and derating
+Sensors may monitor stator winding and core, coolant inlet and outlet and, where fitted, rotor and bearings, using NTC or PTC thermistors, RTDs or other OEM technology. Rotor temperature is sometimes estimated rather than measured, so not every displayed value is a direct reading.
+
+As temperature approaches its limit, the controller raises cooling demand and pump or fan speed; if that is not enough it limits torque or power (thermal derating), and may shut down in a controlled way. Reduced acceleration does not by itself mean a mechanical fault.
+
+## Common faults
+| Fault | Possible cause | Result
+| High stator temperature | Low coolant flow | Motor overheating
+| High coolant outlet temperature | Excessive heat load or poor heat rejection | Thermal limitation
+| Uneven winding temperatures | Local blockage or cooling imbalance | Hot spots
+| Low coolant flow | Pump failure or restriction | Insufficient heat removal
+| Coolant leakage | Damaged hose or seal | Loss of cooling capacity
+| Oil cooling failure | Oil pump or nozzle blockage | Rotor or winding overheating
+| Incorrect temperature reading | Sensor or wiring fault | Incorrect thermal control
+| Repeated thermal derating | Inadequate cooling or excessive load | Reduced performance
+
+## Diagnosis
+1. Confirm the complaint: reduced power, warnings, derating, DTCs, noise or faults only at high load.
+2. Scan motor, inverter, thermal and vehicle control units (VCU) and record freeze-frame data.
+3. Compare live data:
+| Parameter | What to investigate
+| Stator and rotor temperature | Rise under load; direct or estimated
+| Coolant inlet and outlet | Supply condition and heat removed
+| Pump requested and actual speed, flow estimate | Circulation
+| Motor torque and speed | Operating load
+| Derating status | Protection activity
+
+4. Check level, leaks, hoses, connectors, pump, radiator, fan, restrictions and trapped air.
+5. Read the temperature difference together with flow and load; a large difference can also mean low flow.
+6. After repair, run the approved function test and confirm temperature, flow and protection status.
+
+## Workshop case
+= Power limitation in sustained acceleration (simulated, illustrative data)
+| Parameter | Reading
+| Stator temperature | 112 °C
+| Coolant inlet / outlet | 35 °C / 39 °C
+| Pump requested / actual speed | 4000 / 3950 rpm
+| Motor torque | High
+| Thermal derating | Active
+
+Level is correct, no leak is visible and the pump works electrically, but coolant flow is below the OEM reference. Possible causes: partly blocked jacket, restricted hose or passage, trapped air, damaged impeller or a restriction in an exchanger or valve. Verify flow by the approved method, inspect for restrictions, bleed as specified, check pump hydraulic performance and retest. Pump speed alone does not prove enough coolant flows through the motor.
+
+## Safety
+- Follow OEM HV isolation and verify absence of voltage.
+- Do not open a hot or pressurised circuit; use the specified coolant and bleeding procedure.
+- Never run a motor outside approved test conditions and keep clear of rotating parts.
+- Observe oil handling and contamination requirements on oil-cooled motors.
+- Do not bypass thermal protection or temperature sensors.
+
+# 5.32 | Inverter Cooling Systems
+The traction inverter turns high-voltage DC into controlled three-phase AC for the motor. Its semiconductors produce heat while switching and conducting, and cooling must keep their junction temperatures within limits. Overheating can degrade semiconductors, raise losses, impair switching, limit torque, destroy a power module and damage DC-link capacitors. An inverter may communicate normally and still have a serious thermal problem inside its power stage.
+
+## Semiconductor losses
+The switches are mainly insulated-gate bipolar transistors (IGBTs) or silicon carbide (SiC) MOSFETs, with silicon MOSFETs in some applications, plus freewheeling and other diodes.
+
+= Conduction losses
+For a simple resistive model, and for an IGBT approximately:
+@eq P_{\mathrm{cond}} = I^2 R \qquad P_{\mathrm{cond}} \approx V_{\mathrm{CE(sat)}} I
+@where P_cond = conduction loss (W); I = current through the device (A); R = effective resistance (Ω); V_CE(sat) = collector-emitter saturation voltage (V)
+Actual average loss depends on current waveform, duty and device characteristics.
+
+= Switching losses
+Voltage and current overlap during each transition.
+@eq P_{\mathrm{sw}} = f_{\mathrm{sw}} (E_{\mathrm{on}} + E_{\mathrm{off}})
+@where P_sw = switching loss (W); f_sw = switching frequency (Hz); E_on, E_off = turn-on and turn-off energy per event (J)
+Higher frequency can raise switching loss, depending also on device, modulation and operating point. Further losses come from diode conduction and recovery, busbars and connections, DC-link capacitors and gate-driver circuits.
+
+## Thermal path
+@chain invpath | Heat path from semiconductor to ambient air. A problem at any stage raises junction temperature.
+Semiconductor junction and chip
+Package or substrate
+Thermal interface material
+Cooling plate
+Coolant
+Radiator or heat exchanger, then ambient air
+@end
+A cold plate is usually aluminium, with straight, parallel, serpentine, microchannel or pin-fin passages near the modules. It must transfer heat without excessive pressure drop. Performance depends on flow, inlet temperature, channel geometry, pressure drop, plate material, interface quality and coolant composition. Some inverters share the motor circuit; others have their own.
+! Diagnostic significance: A partly restricted channel can cause a local hot spot while overall coolant temperature looks reasonable.
+
+## Thermal interface material
+Thermal interface material (TIM) fills microscopic air gaps: grease, pads, phase-change materials and conductive films; some modules use integrated baseplates or other interfaces. A small area of poor contact can raise temperature sharply. When refitting a module, use the approved TIM, surface preparation, thickness or quantity, bolt sequence and torque, and do not reuse material unless permitted.
+
+## Junction temperature
+The junction temperature at the active region differs from coolant or housing temperature. It depends on losses, thermal resistance and capacitance, coolant temperature, cooling and duration. A simplified steady-state relation is:
+@eq T_{\mathrm{j}} = T_{\mathrm{c}} + P_{\mathrm{loss}} R_{\theta \mathrm{jc}}
+@where T_j = junction temperature (°C); T_c = case temperature (°C); P_loss = semiconductor power loss (W); Rθjc = junction-to-case thermal resistance (°C/W)
+@ex Junction temperature (illustrative)
+G: Case 70 °C; loss 150 W; Rθjc = 0.12 °C/W.
+R: Junction temperature.
+F: T_{\mathrm{j}} = T_{\mathrm{c}} + P_{\mathrm{loss}} R_{\theta \mathrm{jc}}
+S: T_{\mathrm{j}} = 70 + (150 \times 0.12) = 70 + 18
+A: T_{\mathrm{j}} = 88\,^{\circ}\mathrm{C}
+I: An estimate under simplified steady-state assumptions; it does not replace OEM limits or controller values.
+@end
+Thermal resistances in series add, and give the temperature rise:
+@eq R_{\theta,\mathrm{total}} = R_1 + R_2 + R_3 + \cdots \qquad \Delta T = P_{\mathrm{loss}} R_{\theta,\mathrm{total}}
+A poor interface raises the total resistance, and so the junction temperature, even with adequate coolant flow.
+
+## IGBT and SiC
+| Characteristic | IGBT | SiC MOSFET
+| Material | Silicon | Silicon carbide
+| Switching capability | Generally lower | Generally higher
+| Switching losses | Typically higher at comparable high frequency | Often lower
+| Conduction behaviour | Depends on current and device characteristics | Depends on on-resistance and temperature
+| Cooling requirement | High-power thermal management | High-power thermal management
+| Typical application | Traction inverters | Modern high-efficiency traction inverters
+
+SiC can reduce loss and raise power density, but still needs carefully engineered cooling.
+
+## Heat carried by the coolant
+@ex Inverter coolant (illustrative)
+G: ṁ = 0.15 kg/s; c_p = 3800 J/kg·K; inlet 30 °C, outlet 38 °C.
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \Delta T = 38 - 30 = 8\,\mathrm{K}
+S: \dot{Q} = 0.15 \times 3800 \times 8
+A: \dot{Q} = 4560\,\mathrm{W} = 4.56\,\mathrm{kW}
+I: Heat into the coolant, not necessarily the inverter's total loss.
+@end
+
+## Temperature monitoring and derating
+| Point or parameter | Purpose
+| Power module temperature | Module condition
+| Junction temperature estimate | Internal chip temperature
+| Cold-plate temperature | Plate condition
+| Coolant inlet and outlet | Cooling supply and result
+| DC-link capacitor temperature | Capacitor protection
+| Ambient temperature | Reference
+
+A value labelled IGBT or module temperature may be calculated by a thermal model from current, switching losses and measured temperatures; check its OEM definition. As limits approach, the controller raises cooling demand and pump or fan speed, then limits current or torque and may shut down. Symptoms include reduced acceleration and torque, power-limit warnings, temporary loss of propulsion and overtemperature DTCs. Thresholds are manufacturer-specific.
+
+## Common faults
+| Fault | Possible cause | Result
+| Inverter overheating | Insufficient coolant flow | Semiconductor temperature rise
+| Local module hot spot | Poor TIM contact | Uneven thermal loading
+| High coolant outlet temperature | Excessive losses or poor heat rejection | Reduced cooling margin
+| Low coolant flow | Pump or restriction fault | Inadequate heat removal
+| Coolant leakage | Damaged seal or hose | Loss of cooling
+| Implausible temperature signal | Sensor or wiring fault | Incorrect thermal control
+| Repeated power derating | Cooling deficiency | Reduced performance
+| Capacitor overheating | Poor cooling or excessive ripple losses | DC-link degradation
+
+## Diagnosis
+1. Confirm the complaint and when it happens.
+2. Scan inverter, motor, VCU and thermal controllers; record DTCs and freeze-frame data.
+3. Review inverter and junction temperature, coolant inlet and outlet, pump speeds and flow estimate, motor current, DC-link voltage and derating status.
+4. Check level and condition, hoses, leaks, pump, airflow, fan, restrictions and trapped air.
+5. Compare coolant temperatures and flow with OEM values under known conditions; decide whether one module or the whole inverter is affected.
+6. If cooling is correct but one module overheats, consider contact, TIM, internal losses or module damage. Open the inverter only by OEM procedure with HV controls.
+7. Function-test and confirm temperatures in limits and no abnormal derating.
+
+## Workshop case
+= Power loss in sustained acceleration (simulated, illustrative data)
+| Parameter | Reading
+| Inverter temperature | 105 °C
+| Coolant inlet / outlet | 32 °C / 36 °C
+| Pump requested / actual speed | 4200 / 4150 rpm
+| Cooling fan | Operating
+| Motor torque demand | High
+| Thermal derating | Active
+
+No leak, correct level and normal airflow, yet the inverter gets hot. Possible causes: low actual flow despite pump speed, restricted cold-plate channels, poor module contact, excessive losses or wrong measurement. Verify flow, compare coolant temperatures with OEM data, review individual module temperatures, check the sensor and examine module contact only if the procedure permits. Normal pump speed and coolant temperatures do not rule out a local semiconductor cooling problem.
+
+## Safety
+- DC-link capacitors can stay dangerously charged after the vehicle is off.
+- Follow OEM de-energisation and lockout/tagout, wear the specified PPE, wait the specified discharge time and verify absence of voltage.
+- Do not open sealed electronics without authorisation and training, or bypass thermal protection or HV interlocks.
+
+# 5.33 | DC-DC Converter Cooling Systems
+A DC-DC converter changes one DC voltage to another. In a typical EV it supplies the low-voltage system, commonly 12 V or 48 V, from the HV battery: control units, lighting, electric power steering, pumps and fans, networks and low-voltage battery charging. Its losses become heat that must be removed from semiconductors, magnetic parts and capacitors. A converter may give correct voltage at light load yet overheat when low-voltage demand rises.
+
+## Heat sources
+| Source | Mechanism
+| Semiconductor switching | P_sw = f_sw (E_on + E_off), as in Lesson 5.32
+| Semiconductor conduction | Resistive loss in the on-state
+| Transformer (isolated designs) | Copper winding, hysteresis and eddy-current losses
+| Inductors | Winding resistance and core losses
+| Capacitors | Loss in equivalent series resistance (ESR)
+
+@eq P_{\mathrm{cond}} = I_{\mathrm{RMS}}^2 R_{\mathrm{DS(on)}} \qquad P_{\mathrm{ESR}} = I_{\mathrm{RMS}}^2 \times \mathrm{ESR}
+@where I_RMS = RMS current in the component (A); R_DS(on) = MOSFET on-state resistance (Ω); ESR = equivalent series resistance (Ω)
+
+## Thermal architecture and cooling methods
+@fig dcdc | DC-DC converter power and heat flow. Functional view only.
+Heat passes from a junction or magnetic part through its package, the interface material and an aluminium baseplate or cold plate to coolant, radiator and air. Not every part shares one path: a MOSFET may sit on the cold plate while a transformer uses its mounting structure. Cooling may be liquid (common in high-power automotive units), air over a heatsink, conduction through the housing, or a combination. Identify which before diagnosing.
+
+In a liquid-cooled unit the result depends on flow, inlet temperature, channel design, interface quality, heat exchanger and coolant condition. A blocked internal channel can cause local overheating while the hoses look normal. Transformer and inductor heating can degrade insulation, raise winding resistance, shorten life and limit power even when semiconductor temperature is acceptable.
+
+## Junction temperature and coolant heat
+@ex Junction temperature (illustrative)
+G: Case 65 °C; loss 80 W; Rθjc = 0.15 °C/W.
+R: Junction temperature.
+F: T_{\mathrm{j}} = T_{\mathrm{c}} + P_{\mathrm{loss}} R_{\theta \mathrm{jc}}
+S: T_{\mathrm{j}} = 65 + (80 \times 0.15) = 65 + 12
+A: T_{\mathrm{j}} = 77\,^{\circ}\mathrm{C}
+I: A simplified estimate, not a substitute for the maker's limits or thermal model.
+@end
+@ex Coolant heat (illustrative)
+G: ṁ = 0.08 kg/s; c_p = 3800 J/kg·K; inlet 30 °C, outlet 37 °C.
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \Delta T = 37 - 30 = 7\,\mathrm{K}
+S: \dot{Q} = 0.08 \times 3800 \times 7
+A: \dot{Q} = 2128\,\mathrm{W} = 2.128\,\mathrm{kW}
+I: The coolant carries about 2.1 kW from the converter under these conditions.
+@end
+
+## Monitoring and protection
+Depending on design, the converter monitors power module, junction estimate, transformer, inductor, coolant inlet and outlet, internal air and ambient temperatures; some values are calculated. As temperature rises it increases cooling demand, limits output current or power and may shut down. Symptoms include a low-voltage charging warning, abnormal 12 V or 48 V supply, reduced low-voltage functions and an overtemperature DTC. A shutdown can lead to widespread electrical faults because many control units depend on this supply.
+
+## Common faults
+| Fault | Possible cause | Result
+| Converter overheating | Insufficient coolant flow | Derating
+| Local hot spot | Poor thermal interface | Component overheating
+| High transformer temperature | Excessive core or copper losses | Reduced reliability
+| High coolant outlet temperature | Excessive heat load | Reduced margin
+| Low coolant flow | Pump failure or restriction | Poor heat removal
+| Coolant leakage | Damaged hose or seal | Cooling loss
+| Incorrect temperature reading | Sensor or wiring fault | Incorrect protection
+| Repeated shutdown | Thermal or electrical fault | Loss of DC-DC output
+
+## Diagnosis
+1. Confirm: low-voltage warning, overtemperature warning, abnormal supply, intermittent faults or problems at high load.
+2. Read DTCs from converter, VCU, BMS, low-voltage battery and thermal controllers.
+3. Review HV input, LV output voltage and current, converter and junction temperature, coolant temperatures, pump speeds and derating status.
+4. Check level, hoses, leaks, pump, airflow, fan, restrictions and air.
+5. Compare output demand with OEM rated conditions.
+6. Compare component and coolant temperatures and flow; if cooling is normal but one part overheats, investigate contact or losses.
+7. Function-test: stable output voltage, acceptable temperature, normal cooling.
+
+## Workshop case
+= Charging warning after 30 minutes with many loads (simulated, illustrative data)
+| Parameter | Reading
+| HV input voltage | 380 V
+| LV output voltage / current | 13.2 V / 105 A
+| Converter temperature | 103 °C
+| Coolant inlet / outlet | 32 °C / 35 °C
+| Pump requested / actual speed | 3500 / 3450 rpm
+| Thermal derating | Active
+
+The output power at these readings is:
+@eq P = 13.2 \times 105 = 1386\,\mathrm{W} \approx 1.39\,\mathrm{kW}
+Level is correct, no leak is visible, pump speed is near demand and low-voltage load is high. Pump speed does not prove flow. Possible causes: restricted passages, trapped air, poor heat transfer to the cold plate, excessive losses or wrong measurement. Verify flow, check passages and bleeding, compare temperatures under controlled load, check current against OEM data and examine internal contact only by approved procedure.
+
+## Safety
+- The converter links the HV and low-voltage systems. Follow OEM de-energisation and lockout/tagout and wear HV PPE.
+- Verify absence of voltage, observe capacitor discharge requirements and never assume switching off removes all HV hazards.
+- Do not open sealed electronics without authorisation, work on hot or pressurised circuits or bypass thermal protection.
+
+# 5.34 | Onboard Charger Cooling Systems
+The onboard charger (OBC) converts AC from the supply into DC for the HV battery (Lesson 5.5). During AC charging its semiconductors, magnetic parts and capacitors heat up. Cooling protects them and avoids loss of charging power. A session that starts normally but gradually loses AC power may have a thermal problem.
+
+## Stages that produce heat
+| Stage | Typical parts
+| AC input and filtering | EMI filters, input protection, rectification, current sensing
+| Power factor correction (PFC) | MOSFETs or SiC MOSFETs, diodes, boost inductors, capacitors
+| DC-DC conversion | High-frequency transformer, switches, rectifiers, output inductors, capacitors
+| Output control | Regulates voltage and current to charging and battery demands
+
+@fig obcflow | OBC power and loss figures from the illustrative calculation below.
+Losses are the conduction, switching and ESR losses of Lessons 5.32 and 5.33, plus copper, hysteresis and eddy-current losses in inductors and transformers. The PFC stage processes input power throughout charging; high current, frequency and losses raise its load, and it can overheat while the DC-DC stage is normal. Some designs put both stages on one thermal structure.
+
+## Cooling and interfaces
+Cooling may be liquid (common in higher-power integrated systems), air, housing conduction or a combination. In a liquid system, heat passes through the interface into the cold plate and coolant and is rejected by a radiator or exchanger. Flow must be sustained for the whole session; an intermittent or weak pump can cause overheating. When servicing, follow OEM TIM type, surface preparation, thickness, fastener sequence, torque and replacement rules.
+
+## Temperature monitoring
+Monitored points may include PFC and DC-DC semiconductors, transformer, inductor, DC-link capacitor, coolant inlet and outlet and internal air. Some semiconductor temperatures are model estimates.
+
+## Losses, efficiency and coolant heat
+@eq P_{\mathrm{loss}} = P_{\mathrm{in}} - P_{\mathrm{out}} \qquad \eta = \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} \times 100\,\%
+@where P_loss = conversion losses; P_in = AC input power; P_out = DC output power (same units); η = efficiency (%)
+@ex OBC losses and efficiency (illustrative)
+G: AC input 11 kW; DC output 10.45 kW.
+R: Losses and efficiency.
+F: P_{\mathrm{loss}} = P_{\mathrm{in}} - P_{\mathrm{out}}
+S: P_{\mathrm{loss}} = 11 - 10.45 = 0.55\,\mathrm{kW}
+S: \eta = \frac{10.45}{11} \times 100\,\%
+A: P_{\mathrm{loss}} = 550\,\mathrm{W} \qquad \eta = 95\,\%
+I: About 95 % of input power is delivered; the remaining 5 % is mainly heat to be managed.
+@end
+@ex OBC coolant heat (illustrative)
+G: ṁ = 0.06 kg/s; c_p = 3800 J/kg·K; inlet 30 °C, outlet 32 °C.
+R: Heat into the coolant.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \Delta T = 32 - 30 = 2\,\mathrm{K}
+S: \dot{Q} = 0.06 \times 3800 \times 2
+A: \dot{Q} = 456\,\mathrm{W}
+I: Heat leaving through the housing or other paths is not included.
+@end
+
+## Charging power and derating
+Losses generally rise with charging power but not necessarily in proportion; they depend on input voltage and current, switching frequency, power factor, devices, magnetics, efficiency and temperature. Near a temperature limit the controller increases cooling, reduces charging current or power and may stop charging. Customers may report slowing or stopped AC charging, varying power, a warning or an overtemperature DTC. Battery temperature, EVSE limits and supply conditions can also reduce power.
+
+## Common faults
+| Fault | Possible cause | Result
+| OBC overheating | Insufficient coolant flow | Power reduction
+| Local semiconductor hot spot | Poor TIM contact | Component overheating
+| Transformer overheating | Excessive magnetic losses | Reduced reliability
+| High coolant outlet temperature | Excessive heat load | Reduced margin
+| Low coolant flow | Pump failure or restriction | Insufficient heat removal
+| Coolant leakage | Hose or seal damage | Cooling failure
+| Incorrect temperature reading | Sensor or wiring fault | Incorrect protection
+| Repeated charging shutdown | Thermal or internal electrical fault | Interrupted charging
+
+## Diagnosis
+1. Confirm when power falls, at what power and ambient temperature; record EVSE rating and conditions.
+2. Read DTCs from OBC, charging control, thermal, BMS and VCU.
+3. Review AC input voltage and current, DC output, requested and actual power, PFC and DC-DC temperatures, coolant temperatures, pump speeds and derating.
+4. Check the cooling circuit, including fan, airflow, restrictions and air.
+5. Compare actual power with OBC rating, EVSE output, vehicle limits and battery acceptance. Low power alone does not prove an OBC thermal fault.
+6. If only one stage is hot, investigate that stage.
+7. Perform the approved AC charging test.
+
+## Workshop case
+= AC power falls after about 25 minutes (simulated, illustrative data)
+| Parameter | Reading
+| AC input voltage / current | 230 V / 40 A
+| Charging power, initial / later | 9.2 kW / 5.5 kW
+| PFC / DC-DC temperature | 96 °C / 82 °C
+| Coolant inlet / outlet | 31 °C / 33 °C
+| Pump requested / actual speed | 3800 / 3750 rpm
+| Thermal derating | Active
+
+! Inconsistency in the source: The complaint says charging starts at 11 kW, but the data show 9.2 kW, which equals 230 V × 40 A (an input-side figure at unity power factor). Confirm the supply arrangement, measuring point and actual power before comparing with an 11 kW rating.
+
+No leak, correct level and stable supply; the PFC runs hotter than other monitored stages. Possible causes: restricted cooling near the PFC module, poor interface, abnormal PFC losses, wrong measurement or inadequate circulation. Verify flow, compare PFC and DC-DC temperatures under the same conditions, inspect the circuit, check sensor plausibility and investigate the PFC stage only by approved procedure.
+
+## Safety
+- Follow HV de-energisation, AC supply isolation and lockout/tagout; wear PPE and verify absence of voltage.
+- Observe capacitor discharge times; unplugging the cable does not make the OBC internally safe.
+- Do not open sealed assemblies without authorisation, open hot circuits or bypass temperature protection or charging interlocks.
+
+# 5.35 | Thermal Sensors and Control Systems
+Thermal sensors report temperatures of cells, motors, inverters, converters, the OBC, refrigerant and coolant circuits and the cabin. A sensor does not normally drive a pump itself: it sends a signal to a control module, which decides. Diagnosis asks whether the sensor measures correctly, the signal arrives, the controller interprets it, the actuator responds and the system reaches the required temperature.
+
+## Temperature sensor types
+| Type | Behaviour and use
+| NTC thermistor (Negative Temperature Coefficient) | Resistance falls as temperature rises; common in batteries, coolant, motors, electronics
+| PTC thermistor (Positive Temperature Coefficient) | Resistance rises over its specified region; sensing, protection and heating, so not every PTC part is a sensor
+| Semiconductor sensor | Uses junction characteristics; often built into electronics and power modules
+| RTD (resistance temperature detector) | Metal element, often platinum (Pt100, Pt1000); resistance rises with temperature
+
+## NTC characteristic
+| Temperature | Example sensor A | Example sensor B
+| 0 °C | 32 kΩ | 10 kΩ
+| 20 °C | 12.5 kΩ | 3.5 kΩ
+| 40 °C | 5.3 kΩ | 1.4 kΩ
+| 60 °C | 2.5 kΩ | 0.65 kΩ
+| 80 °C | 1.25 kΩ | 0.33 kΩ
+
+@fig ntccurves | The two illustrative NTC data sets above. Both fall with temperature, but at different values.
+! Important: These are two different example sensors, and the table in Lesson 5.16 is another. None is a test specification. Compare a real sensor only with its OEM resistance-temperature data.
+
+The simplified beta equation is:
+@eq R_{T} = R_0 \exp\left[ B \left( \frac{1}{T} - \frac{1}{T_0} \right) \right]
+@where R_T = resistance at temperature T; R₀ = resistance at reference temperature T₀; B = beta constant (K); T and T₀ are in kelvin
+The controller normally uses a calibrated table or conversion; technicians do not usually calculate it.
+
+## Reading the sensor
+A voltage divider uses a reference voltage (commonly 5 V), a pull-up resistor in the controller, the thermistor, an analogue-to-digital input and a sensor ground (circuit diagram in Lesson 5.16). With the NTC between signal and ground:
+@eq V_{\mathrm{out}} = V_{\mathrm{ref}} \times \frac{R_{\mathrm{NTC}}}{R_{\mathrm{pullup}} + R_{\mathrm{NTC}}}
+@where V_out = voltage at the input (V); V_ref = reference voltage (V); R_NTC and R_pullup = resistances (Ω)
+In this arrangement, rising temperature lowers resistance and signal voltage. Other circuits can respond the opposite way.
+
+## Where sensors measure
+| System | Location | Purpose
+| HV battery | Between or near cells and modules | Cell temperature
+| Battery coolant | Inlet and outlet | Cooling performance
+| Motor | Stator winding or housing | Motor protection
+| Inverter and DC-DC | Power module, cold plate or housing | Semiconductor protection
+| OBC | PFC and DC-DC stages | Charging thermal control
+| Refrigerant | High- and low-pressure circuits | Refrigerant temperature
+| Cabin HVAC | Evaporator, air ducts, ambient | Climate control
+
+A sensor reports its own location, not necessarily the hottest point; a junction may be much hotter than the cold plate. The controller may estimate it with T_j = T_c + P_loss Rθ, so a scan value need not be a real internal measurement. A thermal fuse is a protective device, not a measuring sensor.
+
+## Pressure sensors
+Pressure sensors are especially important on the refrigerant side. Many use a piezoresistive element that deforms under pressure, with three wires: reference (often nominally 5 V), ground and signal. Scaling is sensor-specific.
+Failure modes are sensing-element failure, reference fault, ground resistance, open or shorted signal, corrosion and wrong measurement. Check DTCs, freeze-frame data, scanner pressure, reference, ground voltage drop and signal, and compare with pressure measured by approved refrigerant equipment. If they disagree, investigate the sensor and circuit before condemning the compressor.
+
+## Thermal control modules
+Control may sit in the HVAC controller, BMS, VCU or a dedicated thermal controller. Inputs include temperatures, refrigerant pressure, charging status, operating conditions and cabin requests; outputs include pumps, fans, compressor, PTC heater, expansion and coolant valves, reversing valves and battery heating and cooling.
+@fig ctrlloop | Closed-loop thermal control. Sensors return the result to the controller.
+@eq \mathrm{Error} = T_{\mathrm{target}} - T_{\mathrm{actual}}
+@ex Control error (illustrative)
+G: Target battery coolant 25 °C; actual 35 °C.
+R: Error.
+F: \mathrm{Error} = T_{\mathrm{target}} - T_{\mathrm{actual}}
+S: \mathrm{Error} = 25 - 35
+A: \mathrm{Error} = -10\,\mathrm{K}
+I: Negative means warmer than target; cooling demand may increase, according to strategy and capacity.
+@end
+Controllers may use on/off or PWM control, variable pump and compressor speed, proportional-integral-derivative (PID) control or maker algorithms. A controller DTC may report a sensor, pump, valve, communication or temperature problem; it does not mean the controller is faulty.
+
+## Preconditioning inputs
+Preconditioning (Lesson 5.23) uses minimum and maximum battery temperature and distribution, ambient temperature, charging destination, estimated arrival, SoC, predicted charging power and available heating or cooling capacity. Heat may come from coolant or PTC heaters, a heat pump or recovered waste heat; cooling from circulation, radiator, chiller or air-conditioning.
+
+## Thermal data analysis
+Never judge one value alone. Read temperatures, pressure, compressor speed, pump and valve commands with feedback and ambient temperature together.
+@ex Battery temperature spread
+G: Maximum cell temperature 34 °C; minimum 29 °C.
+R: Spread.
+F: \Delta T = T_{\mathrm{max}} - T_{\mathrm{min}}
+S: \Delta T = 34 - 29
+A: \Delta T = 5\,\mathrm{K}
+I: A 5 °C difference. Acceptability depends on design, conditions and OEM limits.
+@end
+| Simulated reading | Value
+| Battery temperature | 39 °C
+| Coolant inlet / outlet | 30 °C / 34 °C
+| Pump command / feedback | 85 % / 85 %
+| Ambient temperature | 32 °C
+
+The battery is warmer than the coolant and the coolant warms, so heat is transferring, but this does not show performance is adequate. Check flow, chiller, valve routing, exchanger, load and sensor accuracy.
+
+Suspicious data: a battery sensor jumping 20 °C without cause; one sensor fixed while neighbours change; pressure inconsistent with conditions; coolant leaving colder than it entered where the component is adding heat, without a mode explanation; pump feedback that contradicts the command. These call for electrical and system checks, not immediate replacement.
+
+## Sensor faults
+| Fault | Possible cause | Possible effect
+| Open circuit | Broken wire or disconnected connector | Implausible extreme temperature
+| Short to ground | Damaged wiring or sensor | Signal voltage too low
+| Short to supply | Signal touching reference voltage | Signal voltage too high
+| High resistance | Corroded terminal or damaged sensor | Incorrect reading
+| Intermittent signal | Loose terminal or damaged wiring | Unstable reading
+| Sensor drift | Ageing or degradation | Wrong value without obvious circuit fault
+| Poor thermal contact | Incorrect mounting or interface | Does not represent component temperature
+
+Whether a fault reads as too hot or too cold depends on the circuit design.
+
+## Sensor diagnosis
+1. Read DTCs and identify the sensor on the wiring diagram.
+2. Compare it with its neighbours and, after a long enough rest, with ambient temperature.
+3. Watch for jumps, fixed values and unrealistic inlet-outlet differences.
+4. Inspect connector locking, corrosion, terminal tension, wiring and mounting.
+5. Verify reference, ground and signal. Measure resistance only disconnected and de-energised, where the procedure permits, against OEM data. Never apply external voltage or an insulation tester to a connected sensor circuit unless authorised.
+6. Where appropriate, compare with a calibrated contact probe, allowing for position and thermal lag.
+7. Clear DTCs, repeat the conditions and confirm a plausible response across the range; a value right at room temperature may be wrong hot or cold.
+
+## Workshop cases
+= Case A: battery sensor fault (illustrative)
+| Parameter | Reading
+| Sensors 1, 2 and 4 | 27, 28 and 29 °C
+| Sensor 3 | −40 °C
+| Ambient | 26 °C
+
+Sensor 3 disagrees with its neighbours; −40 °C may indicate an open circuit or other electrical fault, depending on calibration. Check connector, harness, reference and signal, test to the OEM specification, repair and recheck all readings. First establish whether sensor, connector, wiring or controller input is at fault.
+
+= Case B: slow DC charging in cold weather (simulated, illustrative data)
+| Parameter | Reading
+| Ambient temperature | 4 °C
+| Battery minimum / maximum | 6 °C / 8 °C
+| Heating and coolant pump command | Active
+| Charging power | Limited
+
+The spread is 8 − 6 = 2 °C. Check sensor accuracy, heating request, heater operation, pump and actual circulation, valve routing and BMS limits, and compare power with OEM temperature-dependent limits. Low power may be normal battery protection rather than a fault.
+
+## Safety
+- Follow HV isolation before work on HV heaters, compressors or wiring.
+- Use approved instruments; never measure resistance on a live circuit.
+- Do not disconnect sensors on an energised system unless the procedure permits.
+- Do not open hot circuits, probe sealed battery circuits without authorisation or bypass thermal protection.

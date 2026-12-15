@@ -1,0 +1,613 @@
+# 5.21 | EV Thermal Management Architecture
+Thermal management is the engineering discipline that controls temperatures within an electric or hybrid vehicle. It is not simply cooling: it is the controlled transfer, removal, storage and redistribution of heat so that each component stays within its operating conditions. If a temperature becomes too high or too low, the vehicle may show reduced performance, charging limitations, accelerated component ageing or shutdown.
+
+## Why heat must be managed
+Not all electrical energy becomes useful output; part of it becomes heat.
+| Component | Main heat-generation mechanism
+| Battery cells | Internal resistance and electrochemical losses
+| Inverter | Semiconductor switching and conduction losses
+| Electric motor | Winding resistance, magnetic and mechanical losses
+| DC-DC converter | Semiconductor and magnetic losses
+| Onboard charger (OBC) | Power-conversion losses
+| Charging connections | Electrical contact resistance
+| HV cables | Conductor resistance
+
+Excessive temperature can affect electrical insulation, semiconductor junction reliability, battery cell chemistry, permanent magnet strength, bearing lubrication, coolant and seal durability and electronic control accuracy.
+
+## Temperature, heat and stored energy
+Temperature indicates the thermal condition of a material. It is measured in degrees Celsius (°C), kelvin (K) or degrees Fahrenheit (°F).
+@eq T(\mathrm{K}) = T(^{\circ}\mathrm{C}) + 273.15
+For example, 25 °C is 298.15 K. Temperature alone does not say how much heat energy a component holds.
+
+Heat is energy transferred because of a temperature difference. It flows naturally from the hotter region to the cooler one: a hot inverter heats its cooling plate, the coolant absorbs that heat and carries it to a heat exchanger, and the heat exchanger passes it to the air or to another circuit.
+
+The energy needed to change the temperature of a material is:
+@eq Q = m c \Delta T
+@where Q = heat energy (J); m = mass (kg); c = specific heat capacity (J/kg·K); ΔT = temperature change (K, the same size as a °C difference)
+@ex Heating an aluminium component
+G: Mass 10 kg; temperature rises from 25 °C to 65 °C; assume c = 900 J/kg·K for aluminium.
+R: Heat energy absorbed.
+F: Q = m c \Delta T
+S: \Delta T = 65 - 25 = 40\,\mathrm{K}
+S: Q = 10 \times 900 \times 40
+A: Q = 360000\,\mathrm{J} = 360\,\mathrm{kJ}
+I: The component stores about 360 kJ. This type of calculation helps with thermal storage and heating requirements.
+@end
+
+## Methods of heat transfer
+= Conduction
+Conduction is heat transfer through direct contact. Heat from an inverter semiconductor passes through the semiconductor package, thermal interface material, metal baseplate and cooling plate into the coolant. Poor contact, damaged interface material or incorrect mounting pressure can cause local overheating.
+
+= Convection
+Convection transfers heat between a surface and a moving fluid: coolant in battery channels, air through a radiator, refrigerant through an evaporator or cooling air over a motor housing. It can be approximated by:
+@eq \dot{Q} = h A (T_{\mathrm{s}} - T_{\mathrm{f}})
+@where Q with a dot = heat-transfer rate (W); h = convective heat-transfer coefficient (W/m²·K); A = surface area (m²); T_s = surface temperature; T_f = fluid temperature
+More fluid movement or surface area can improve cooling, within the limits of the design.
+
+= Radiation
+Radiation transfers heat by electromagnetic waves and needs no contact or fluid. In EV active cooling paths it is generally less important than conduction and convection, but it contributes between surfaces and enclosures. Infrared thermal cameras can show abnormal surface temperatures; their readings depend on surface emissivity, reflections and measurement conditions.
+
+## Thermal circuits
+Modern EVs may use several independent or interconnected circuits. Not every vehicle uses all of them.
+| Circuit | What it controls or does
+| Battery thermal circuit | Battery temperature during driving, AC and DC charging, regenerative braking, parking and storage; may heat and cool
+| Electric drivetrain circuit | Traction motor, inverter, DC-DC converter and OBC; shared or separate from other circuits
+| Cabin climate circuit | Cabin cooling and heating, windshield demisting, humidity
+| Refrigerant circuit | Moves heat between cabin, battery coolant and ambient air through chillers and heat exchangers
+| Heat pump | Extracts heat from one region and transfers it to another
+
+@fig thermalarch | Simplified integrated thermal architecture. The chiller is where the battery coolant circuit hands heat to the refrigerant circuit. Actual layouts, valves and component order are OEM-specific.
+
+## Main components
+| Component | Function
+| Electric coolant pump | Circulates coolant; speed may follow temperature and demand (Lesson 5.24)
+| Coolant control valves | Direct coolant for heating, cooling or bypass (Lesson 5.25)
+| Radiator | Transfers heat from coolant to ambient air
+| Chiller | Transfers heat from battery coolant to refrigerant
+| Cooling fan | Forces air through the radiator and other air-cooled exchangers
+| Temperature sensors | Feed temperatures back to the control modules
+
+## Behaviour in different operating conditions
+| Condition | Thermal effect and typical response
+| Cold start | Battery may be below its preferred range and accept less charge; cabin demand rises; heaters or heat pump may run; BMS may restrict power
+| Normal driving | Battery resistance, inverter and motor losses produce heat; pumps run as required
+| High-power acceleration | Phase current, stator and inverter losses rise; coolant temperature can rise
+| DC fast charging | High current heats the battery; cooling may be activated; BMS watches cell temperatures and limits
+| Regenerative braking | Motor works as a generator; losses still heat the motor, inverter and battery
+
+@chain coolpath | Heat path for battery cooling. In a system with a chiller, the refrigerant circuit then carries the heat to where it is rejected.
+Battery cells :: generate internal heat
+Cooling plates :: absorb heat from the modules
+Coolant circulation :: transports the heat
+Chiller or radiator :: removes heat from the coolant
+Environment :: final heat rejection
+@end
+
+## Control architecture
+| Typical inputs | Typical outputs
+| Battery minimum and maximum temperatures | Coolant pump speed
+| Motor and inverter temperatures | Cooling fan speed
+| Coolant inlet and outlet temperatures | Coolant valve position
+| Refrigerant pressure and temperature | Refrigerant compressor speed
+| Ambient and cabin temperatures | Coolant heater activation
+| Coolant flow or pressure, where fitted | Heat-pump operating mode
+
+The controller reads and validates the sensors, compares temperatures with calibrated targets and limits, calculates the heating or cooling needed, commands the actuators and then monitors feedback. A fault may exist when cooling is requested but the measured temperature does not respond as expected.
+
+## Motor and inverter cooling
+Motor heat comes mainly from stator winding (copper) losses, magnetic core losses, rotor losses depending on design, bearing friction and mechanical and windage losses. Copper loss in one resistance path is approximately:
+@eq P_{\mathrm{cu}} = I^2 R
+@where P_cu = copper loss (W); I = winding current (A); R = winding resistance (Ω)
+@ex Copper loss in a winding
+G: Winding current 100 A; resistance 0.02 Ω.
+R: Copper loss in this path.
+F: P_{\mathrm{cu}} = I^2 R
+S: P_{\mathrm{cu}} = 100^2 \times 0.02 = 10000 \times 0.02
+A: P_{\mathrm{cu}} = 200\,\mathrm{W}
+I: This is a simplified figure for one resistance path under the stated conditions, not the total motor loss.
+@end
+Motor cooling may use a water-glycol jacket around the stator, oil spray or direct winding oil cooling, air cooling or a combination. The inverter, with IGBT or silicon-carbide MOSFET switches, produces conduction, switching, resistive and gate-drive losses; heat normally passes from the power modules into a coolant circuit or dedicated cooling structure. Motor and inverter may share one loop, use separate loops or be connected through valves and heat exchangers.
+
+For motor or inverter cooling faults, check coolant level, condition and leaks; pump operation and commanded speed against feedback; coolant inlet and outlet temperatures; radiator and heat-exchanger airflow; temperature sensor data and DTCs.
+! Diagnostic caution: A motor-overtemperature DTC does not prove a defective motor. Also check coolant flow, the pump, the sensors and whether the operating load was excessive.
+
+## Cabin heating and cooling
+An EV has no continuously available engine waste heat, so it needs dedicated equipment.
+| Component | Function
+| Electric compressor | Compresses and circulates refrigerant
+| Condenser | Rejects heat from the refrigerant
+| Evaporator | Absorbs heat from cabin air
+| Expansion valve | Controls refrigerant flow
+| Cabin blower | Moves air through the HVAC system
+| PTC heater | Produces electrical resistance heat
+| Heat-pump circuit | Transfers heat between thermal zones
+| Temperature sensors | Monitor cabin and system conditions
+
+In cooling mode the compressor raises refrigerant pressure, the condenser rejects heat, the expansion device lowers the pressure, the refrigerant absorbs heat in the evaporator and the blower sends cooled air into the cabin. Heating may use a Positive Temperature Coefficient (PTC) heater or a heat pump. A resistance heater gives about one unit of heat per unit of electrical energy, ignoring auxiliary losses. A heat pump can move more heat than the electricity it uses; its coefficient of performance (COP) is:
+@eq \mathrm{COP} = \frac{Q_{\mathrm{heating}}}{P_{\mathrm{electrical}}}
+@where Q_heating = heating power delivered (kW); P_electrical = electrical power used (kW)
+@ex Heat-pump performance
+G: Heating delivered 3 kW; electrical input 1 kW.
+R: COP.
+F: \mathrm{COP} = \frac{Q_{\mathrm{heating}}}{P_{\mathrm{electrical}}}
+S: \mathrm{COP} = \frac{3}{1}
+A: \mathrm{COP} = 3
+I: 3 kW of heat per 1 kW of electricity under these conditions. Actual COP varies with ambient temperature, refrigerant conditions, compressor speed and design.
+@end
+HVAC diagnostic parameters include refrigerant pressure and temperature, compressor command and speed, evaporator, condenser, cabin and ambient temperatures, PTC heater current and blower speed.
+! Important: EV compressors and PTC heaters may operate at hazardous high voltage. Refrigerant work needs approved equipment and the correct refrigerant-handling procedure.
+
+## Integrated thermal systems
+Integrated systems coordinate heat between battery, motor, inverter and cabin to improve efficiency, avoid unnecessary heating and cooling, recover waste heat, control battery temperature, support fast charging and reduce cabin heating energy and packaging. For example, heat from the motor and inverter may be transferred to the cabin or another circuit when conditions permit. Components include multi-way coolant valves, pumps, chiller, radiator, heat exchangers, heat-pump compressor and thermal controller.
+| Operating condition | Possible thermal strategy
+| Cold battery | Activate battery heating
+| Hot battery | Activate battery cooling
+| High motor load | Increase motor cooling
+| High inverter temperature | Increase inverter cooling
+| Cold cabin | Use heat pump or PTC heater
+| High ambient temperature | Increase heat rejection
+| DC fast charging | Precondition the battery if required
+
+## Coolant heat transport
+@eq \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+@where Q with a dot = heat-transfer rate (W); ṁ = coolant mass flow rate (kg/s); c_p = coolant specific heat capacity (J/kg·K); ΔT = coolant temperature difference (K)
+@ex Heat carried by the coolant
+G: ṁ = 0.20 kg/s; c_p = 3800 J/kg·K; temperature rise 5 K (assumed values).
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \dot{Q} = 0.20 \times 3800 \times 5
+A: \dot{Q} = 3800\,\mathrm{W} = 3.8\,\mathrm{kW}
+I: The coolant carries about 3.8 kW of heat.
+@end
+If coolant enters a component at 25 °C and leaves at 33 °C, the difference is 8 °C. A large difference does not by itself mean a fault: judge it together with flow, heat generation and OEM specifications.
+
+## Thermal-system diagnosis
+1. Confirm the complaint and whether it concerns battery, powertrain or cabin.
+2. Scan the BMS, thermal controller, VCU, motor, inverter and HVAC controllers.
+3. Compare temperature sensors with each other and with ambient conditions; compare pump, valve, fan and compressor commands with their feedback.
+4. Inspect for leaks, damaged hoses, restricted passages, contaminated coolant, blocked heat exchangers and damaged wiring or connectors.
+5. Verify coolant circulation by the OEM procedure; use approved active tests. A commanded pump may not be moving coolant.
+6. Evaluate heat rejection: radiator airflow, fan, chiller and refrigerant system.
+7. Confirm the root cause by measurement, repair it and verify temperatures under the specified test conditions.
+
+## Workshop cases
+= Case A: battery-temperature warning in sustained driving (simulated, illustrative data)
+The BMS reports battery cooling performance, the thermal controller reports high coolant temperature, and fan and pump are commanded on.
+| Parameter | Reading
+| Battery temperature | 46 °C
+| Coolant inlet / outlet | 35 °C / 37 °C
+| Pump command / feedback | 85 % / 84 %
+| Cooling fan command | 90 %
+| Ambient temperature | 29 °C
+
+Pump and fan appear to respond, yet the battery stays warm. The coolant difference is only 37 − 35 = 2 °C. This does not establish a fault, but it justifies checking circulation and heat transfer. Possible causes: restricted flow, trapped air, poor cooling-plate heat transfer, chiller or radiator performance, or a wrong temperature reading. Check coolant level and condition, bleed by the OEM procedure, verify pump performance, inspect valves and passages, check the chiller and validate the sensors. Do not replace the battery before the thermal system has been properly evaluated.
+
+= Case B: slower DC charging after high-speed driving (simulated, not OEM data)
+| Parameter | Reading
+| Battery maximum / minimum temperature | 42 °C / 35 °C
+| Coolant pump command / feedback | 90 % / 90 %
+| Battery charging power | Reduced
+| Battery temperature DTC | Not stored
+
+The spread is 42 − 35 = 7 °C. The BMS may be limiting power for the present thermal conditions, but the readings do not prove a cooling failure. Compare with OEM temperature limits, check sensor plausibility, inlet and outlet temperatures, actual flow, valve positions, chiller operation and the BMS power limit.
+
+## Safety
+- Follow OEM HV isolation procedures before access to HV thermal components.
+- Never open a hot, pressurised coolant circuit.
+- Use the correct coolant; never mix incompatible types.
+- Use approved refrigerant recovery and charging equipment.
+- Do not run pumps or valves outside approved test conditions.
+
+# 5.22 | Battery Cooling Systems
+A high-voltage battery produces heat while charging and discharging. The amount depends on current, internal resistance, cell chemistry, temperature, State of Charge (SoC), pack design and driving and charging conditions. Cooling removes excess heat and keeps temperatures sufficiently uniform. Excessive temperature speeds degradation, reduces available power and increases the risk of thermal runaway. Cooling must control the differences between cells and modules, not only the average temperature.
+
+## Where the heat comes from
+= Internal resistance
+@eq P_{\mathrm{heat}} = I^2 R
+@where P_heat = heat-generation rate (W); I = cell current (A); R = effective internal resistance (Ω)
+@ex Cell heating at two currents
+G: R = 0.0015 Ω; current 100 A, then 200 A.
+R: Resistive heat in the cell.
+F: P_{\mathrm{heat}} = I^2 R
+S: P_1 = 100^2 \times 0.0015 = 10000 \times 0.0015
+S: P_2 = 200^2 \times 0.0015 = 40000 \times 0.0015
+A: P_1 = 15\,\mathrm{W} \qquad P_2 = 60\,\mathrm{W}
+I: Doubling the current gives four times the resistive heat if resistance stays constant.
+@end
+@fig heat15 | Resistive heat in one cell at R = 0.0015 Ω. Heat rises with the square of current (calculated, not measured).
+
+= Electrochemical heat
+Reactions and polarisation inside the cell also produce heat, so total heat is not given by I²R alone. It depends on reaction kinetics, lithium-ion diffusion, electrode characteristics, charge and discharge rate and entropic effects.
+
+## Cooling architectures
+| Architecture | How it works
+| Air cooling | Fans, cabin HVAC air or ducts move air past modules
+| Direct liquid cooling | Listed in the source as a type; it gives no separate description
+| Indirect liquid cooling | Coolant in plates or channels; no contact with cell materials
+| Refrigerant-assisted | A chiller or refrigerant heat exchanger removes the battery heat
+| Immersion cooling | Cells or modules sit in a dielectric fluid
+
+= Air cooling
+Air enters the enclosure, passes the modules, picks up heat and leaves through outlets. It is relatively simple, has fewer components, needs no battery coolant and has no coolant leak risk in that path. Its heat transfer is lower than many liquid systems, temperatures can be uneven, performance depends on airflow and ambient temperature and high-power use is harder to manage. It may suit modest thermal loads.
+
+= Indirect liquid cooling
+This is widely used. Heat passes from the cell through its casing and the thermal interface material into the cooling plate, where the coolant takes it to a heat exchanger or chiller. Electrical and fluid separation is kept.
+@chain cellpath | Heat path in indirect liquid cooling.
+Battery cell :: heat develops inside
+Cell casing
+Thermal interface material :: fills air gaps
+Cooling plate :: internal coolant channels
+Coolant :: carries heat to heat exchanger or chiller
+@end
+
+= Refrigerant-assisted cooling
+Warm coolant enters the chiller, the refrigerant absorbs its heat, cooled coolant returns to the battery and the refrigerant system rejects the heat. This can give stronger cooling in hot weather or with high charging loads. Some architectures cool the battery more directly with refrigerant heat exchangers.
+
+= Immersion cooling
+Immersion gives a large contact area, potentially more uniform cooling and high capability. The challenges are fluid compatibility with cell and pack materials, long-term stability, sealing and containment, pumping and serviceability. It is a specialised design, not used in every EV.
+
+## Cooling plates and thermal interface materials
+A cooling plate is made of aluminium or another conductive material, with internal channels, inlet and outlet connections, mounting surfaces and seals. Construction may use extruded channels, brazing, stamped passages or friction-stir welding. It must combine low thermal resistance with strength and coolant containment.
+
+Thermal interface materials (TIM) fill microscopic air gaps, which conduct heat poorly. They include gap pads, conductive silicones, gap fillers, adhesives and special compounds. Thermal conductivity, thickness, compression and electrical properties must meet the battery maker's requirements.
+! Technician consideration: A battery can overheat with a working pump if the interface between cells and plate is damaged or ineffective. Never substitute ordinary thermal paste or generic material in an HV battery.
+
+## Coolant circuit
+| Component | Function
+| Electric coolant pump | Circulates coolant
+| Cooling plate | Absorbs module heat
+| Hoses | Transport coolant
+| Control valves | Direct coolant flow
+| Radiator | Rejects heat to ambient air
+| Chiller | Transfers heat to refrigerant
+| Expansion tank | Takes up coolant volume changes and supports filling
+| Temperature sensors | Monitor coolant and battery temperatures
+| Controller | Regulates the system
+
+In a simple loop the pump drives coolant through the battery cooling plates and a heat exchanger or chiller and back to the pump. Some vehicles use a dedicated battery loop; others join it to drivetrain or cabin circuits through valves and heat exchangers. Routing and component order are OEM-specific.
+
+Too little flow reduces heat removal, raises temperatures, can widen the spread across the pack and may cause the BMS to restrict power. Too much flow costs pump energy and may take the system outside its hydraulic design. The manufacturer calibrates pump speed to balance both.
+
+## Temperature distribution
+@fig modtemps | Illustrative module temperatures. Module 5 stands out; acceptable spread is vehicle-specific.
+@eq \Delta T = T_{\mathrm{max}} - T_{\mathrm{min}} = 42 - 27 = 15\,^{\circ}\mathrm{C}
+A 15 °C spread may indicate uneven thermal conditions. Possible causes are restricted flow, trapped air, local high electrical resistance, poor thermal contact, wrong sensor readings or uneven heat generation. Compare with OEM specifications; there is no universal threshold.
+
+## Heat removed by the coolant
+@ex Cooling-circuit heat transport
+G: ṁ = 0.15 kg/s; c_p = 3800 J/kg·K; coolant temperature rise 6 K (assumed values).
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+S: \dot{Q} = 0.15 \times 3800 \times 6
+A: \dot{Q} = 3420\,\mathrm{W} = 3.42\,\mathrm{kW}
+I: This is the rate of heat carried under these conditions. It is not necessarily all the heat the battery makes, because some is stored in the pack or leaves by other paths.
+@end
+
+## Operating conditions and control
+| Condition | Cooling behaviour
+| Normal driving | BMS monitors cells and may request circulation
+| High-power acceleration | Current and resistive heat rise; coolant flow may be increased
+| Regenerative braking | Charging current adds heat; BMS may reduce regeneration if the battery cannot accept it safely
+| DC fast charging | Chiller may be activated or pump speed raised
+| Hot-weather parking | Some vehicles cool the battery while parked, depending on strategy and available energy
+
+The sensors measure cell or module temperatures; the BMS evaluates the distribution and thermal need and sends a request; the controller drives pumps, valves, fans or refrigeration; feedback is monitored; power is reduced if the battery cannot stay within its permitted conditions.
+! Important: The BMS may limit power while the cooling system works normally, because the battery is near its calibrated limit or cooling capacity is not enough for the load.
+
+## Battery cooling diagnosis
+Scan the BMS, thermal controller, VCU and, where relevant, HVAC controller, and record fault status and freeze-frame data. Then compare:
+| Parameter | Purpose
+| Battery minimum and maximum temperature | Coolest and hottest monitored locations
+| Temperature difference | Thermal uniformity
+| Coolant inlet and outlet temperature | Heat picked up across the battery
+| Pump command and feedback | Requested against reported operation
+| Valve position | Coolant routing
+| Chiller request | Refrigeration demand
+| Coolant flow | Only on systems that measure it
+
+Inspect for leaks, damaged hoses, restricted passages, wrong level, contamination, damaged connectors and plate damage. Verify pump operation, flow, air in the circuit, valve operation and restrictions by the maker's procedure; pump noise does not prove circulation. Check the radiator or chiller. After repair, fill, bleed and function-test by the OEM procedure and confirm plausible temperatures, correct circulation and no returning DTCs.
+
+## Workshop case
+= DC charging power falls after about 20 minutes (simulated, illustrative data)
+The BMS reports limited cooling performance, the thermal controller a coolant-flow performance fault and the VCU restricted charging power.
+| Parameter | Reading
+| Battery minimum / maximum temperature | 34 °C / 45 °C
+| Temperature spread | 11 °C
+| Coolant inlet / outlet | 33 °C / 35 °C
+| Pump command / feedback | 95 % / 94 %
+| Charging current | Reduced
+
+The pump is commanded high but the distribution stays uneven. Possible causes: restricted passages, trapped air, wrong valve position, pump hydraulic fault, plate restriction or faulty sensing. Check level, leaks and restrictions, bleed by the OEM procedure, verify actual flow and valve operation, compare the sensors and evaluate chiller or radiator. Do not replace the battery or pump on these readings alone.
+
+## Safety
+- Cooling circuits may run close to HV parts, and some packs have coolant passages in the enclosure.
+- Follow OEM HV isolation where required and verify absence of voltage before HV work.
+- Use the specified coolant, avoid contamination and follow filling and bleeding procedures.
+- Use approved leak-test equipment and never exceed the specified test pressure.
+- Never open a sealed HV battery without authorisation and training.
+
+# 5.23 | Battery Heating Systems
+Battery heating keeps the pack within its permitted temperature range in cold conditions. Cooling removes heat from the cells; heating puts heat into them. A Battery Thermal Management System (BTMS) therefore needs both.
+
+## Effects of low temperature
+Electrolyte conductivity and lithium-ion transport fall and charge-transfer kinetics slow.
+| Condition | Consequence
+| Low cell temperature | Higher internal resistance
+| Reduced ion transport | Reduced charge acceptance
+| Cold battery during acceleration | Less available power
+| Cold battery during regeneration | Regenerative current limited
+| Cold battery during DC charging | Lower charging power
+| Charging in unsuitable cold | Higher risk of lithium plating and permanent damage
+
+The BMS monitors cell temperatures and sends permitted charge and discharge limits to the vehicle controls.
+
+## Heating technologies
+= PTC high-voltage coolant heater
+Positive Temperature Coefficient (PTC) means the element's resistance rises as it gets hotter. This limits temperature and gives some self-regulation, but electronic control, temperature monitoring and protection are still required. In operation: the BMS detects low temperature; the thermal controller requests heat; the HV battery powers the heater through a controlled circuit; coolant warms in the heater and flows through the battery plates into the cells; the controller reduces or stops heating at the target.
+
+= High-voltage resistance heater
+@eq P = V \times I
+@where P = electrical power (W); V = applied voltage (V); I = current (A)
+The heat reaches the battery through coolant or another interface. The heater may have its own power-electronics control.
+
+= Heat pump
+A heat pump uses a compressor, condenser, expansion device, evaporator, refrigerant lines, sensors and control valves to collect available heat and pass it to the battery circuit through a heat exchanger. It can deliver more than one unit of heat per unit of electricity.
+@eq \mathrm{COP} = \frac{Q_{\mathrm{heating}}}{P_{\mathrm{electrical}}}
+For 4 kW of heating from 1 kW of electrical input:
+@eq \mathrm{COP} = \frac{4}{1} = 4
+Actual COP depends on ambient temperature, refrigerant conditions, component efficiency and design.
+
+= Direct battery heating
+Heating pads, films or elements built into the modules heat the pack directly. They can warm locally and quickly and depend less on coolant, but temperature uniformity and local overheating must be controlled.
+
+## System architecture
+@chain heatloop | Liquid-based battery heating, functional view. Routing, pump position and heater arrangement vary by OEM.
+HV battery pack :: supplies electrical energy
+HV PTC coolant heater :: converts it into heat
+Heated coolant :: circulated by the pump
+Battery plates :: transfer heat into the modules
+Battery cells :: temperature rises
+@end
+| Component | Function
+| PTC heater | Generates heat
+| Coolant pump | Circulates heated coolant
+| Three-way valve | Directs coolant through the selected circuit
+| Battery plate | Transfers heat to the modules
+| Temperature sensors | Monitor battery and coolant
+| Thermal controller | Regulates heating
+| BMS | Sets temperature and power limits
+| HV contactors | Connect and disconnect the HV supply under system control
+| Expansion tank | Takes up coolant expansion, where fitted
+
+The controls also use coolant inlet and outlet temperatures, pump feedback, heater temperature, HV system status, ambient temperature and charging requests.
+
+## Control strategy
+1. Sensors report battery temperatures and the BMS evaluates the distribution.
+2. The BMS decides whether heating is needed.
+3. The thermal controller checks system conditions and commands the heat source.
+4. Pump and valves are operated as required.
+5. Heater output follows temperature feedback and is reduced or stopped at the target or when conditions require.
+
+! Important: The target temperature is OEM-dependent. No single heating temperature suits every EV.
+
+## Preconditioning
+Preconditioning adjusts battery temperature before an event: before DC fast charging to improve charge acceptance; before high-power driving to improve discharge power; before a scheduled departure, while plugged in, to save traction-battery energy on the journey; and, on some vehicles, automatically when navigation is heading to a fast charger.
+
+## Heating energy and time
+@eq Q = m c \Delta T
+@ex Energy to warm a battery (illustrative)
+G: Heated battery mass 400 kg; average c = 900 J/kg·K; from 0 °C to 15 °C.
+R: Heat energy, in joules and kWh.
+F: Q = m c \Delta T
+S: \Delta T = 15 - 0 = 15\,\mathrm{K}
+S: Q = 400 \times 900 \times 15 = 5400000\,\mathrm{J}
+S: Q = \frac{5400000}{3600000}
+A: Q = 1.5\,\mathrm{kWh}
+I: This is the theoretical minimum for the assumed mass. Real use is higher because of losses to the surroundings, heating of coolant and other parts, thermal resistance, uneven temperatures and enclosure mass.
+@end
+@ex Time with a 5 kW heater
+G: Required heat 1.5 kWh; heat delivered at 5 kW with no losses.
+R: Heating time.
+F: t = \frac{E}{P}
+S: t = \frac{1.5}{5} = 0.3\,\mathrm{h}
+A: t = 18\,\mathrm{min}
+I: Real heating takes longer if there are losses or the heater output is limited.
+@end
+
+## Common faults
+| Fault | Possible causes | Diagnostic direction
+| Battery does not warm | Heater failure, no supply, control inhibition | DTCs, heater command, power availability
+| Slow heating | Low coolant flow, limited heater output | Pump operation, coolant temperatures
+| Uneven cell temperatures | Restricted passage, poor thermal contact | Compare module temperatures
+| Heater circuit fault | Open or short circuit, wiring damage | OEM electrical diagnosis
+| Coolant circulation fault | Pump failure, airlock, blockage | Circulation and pump feedback
+| Heating stops unexpectedly | Overtemperature protection, sensor fault | Sensor readings, shutdown reason
+| Excessive energy use | Heat loss, poor control, faulty sensing | Energy use and thermal performance
+
+## Diagnostic procedure
+1. Confirm the complaint, warnings, model, battery configuration and recent coolant work.
+2. Retrieve BMS, thermal, heater, sensor, pump and valve DTCs and freeze-frame data.
+3. Compare minimum, maximum and average temperature, coolant inlet and outlet, heater requested and actual power or status, and pump command and feedback.
+4. Check coolant level, leaks, air and damage; verify pump and flow where the OEM procedure supports it.
+5. Check heater command against actual response. HV heater testing is only for trained, authorised personnel with approved equipment and OEM isolation.
+6. After repair, clear DTCs by the OEM method, run the functional test and confirm circulation, rising temperature and no new faults.
+
+## Workshop case
+= Low charging power in cold weather (simulated, illustrative data)
+| Parameter | Reading
+| Battery minimum / maximum temperature | −4 °C / −2 °C
+| Heater requested | ON
+| Heater actual status | OFF
+| Coolant pump command | 70 %
+| Battery heating DTC | Present
+
+The battery is cold and heating is requested, but the heater is not operating. A pump command does not prove circulation. Retrieve the exact DTC and freeze-frame data, check whether another fault inhibits the heater, review HV readiness and enable conditions, then follow the OEM procedure for the power and control circuits to decide between heater, wiring, supply, control module or enabling condition. ON requested with OFF actual does not prove the element is defective.
+
+## Safety
+- Follow the maker's HV de-energisation procedure, verify absence of voltage and wear the specified PPE.
+- Never disconnect HV heater connectors under load or bypass heater protection.
+- Observe coolant temperature and pressure precautions and use only the specified coolant.
+- Do not energise a coolant heater without the required coolant conditions.
+- Follow OEM instructions for insulation testing; electronic modules must not see unsuitable test voltages.
+
+# 5.24 | Electric Coolant Pumps
+Electric coolant pumps circulate coolant through the thermal circuits. Unlike an engine-driven water pump, they run independently of engine speed, so cooling can continue when the motor is stationary, when conditioning runs with the vehicle switched off, during DC charging, during preconditioning and at high load.
+
+## Why they are needed
+| Component | Reason for coolant flow
+| HV battery | Electrochemical and resistive heat
+| Traction inverter | Switching and conduction losses
+| Electric motor | Copper and magnetic losses
+| DC-DC converter | Conversion losses
+| Onboard charger | AC-to-DC conversion losses
+| Charging components | Resistance and current flow
+
+The same pump may also circulate heated coolant to the battery. Many EVs have several pumps and independently controlled circuits.
+
+## Construction
+| Part | Function
+| Electric motor | Provides rotation
+| Impeller | Moves the coolant
+| Pump housing | Contains and directs coolant
+| Shaft or rotor assembly | Transfers rotation to the impeller, depending on design
+| Bearings | Support rotating parts
+| Electronic control unit | Controls operation; integrated in some pumps
+| Electrical connector | Power and control signals
+| Inlet and outlet | Coolant in, pressurised coolant out
+
+Many pumps use a brushless DC (BLDC) motor: a permanent-magnet rotor, stator windings, electronic commutation, position detection or sensorless control. The electronics energise the windings in sequence to make a rotating field. There are no brushes or mechanical commutator, giving compact, efficient, speed-controllable operation with less maintenance.
+
+## Operating principle
+The controller identifies a heating or cooling need, calculates the flow required and commands the pump. Its electronics drive the motor, the impeller turns, coolant moves and temperature and pump feedback are monitored to adjust speed. In a centrifugal pump, coolant enters near the impeller centre, is accelerated outwards, and the housing converts part of its velocity into pressure.
+! Technician's point: Actual flow depends on the resistance of the whole circuit. A pump can turn normally while flow is inadequate because of restriction or trapped air.
+
+## Control methods
+= PWM
+Pulse-width modulation (PWM) switches a signal on and off rapidly.
+@eq D = \frac{t_{\mathrm{on}}}{t_{\mathrm{on}} + t_{\mathrm{off}}} \times 100\,\%
+@where D = duty cycle (%); t_on = time on; t_off = time off
+@ex PWM duty cycle
+G: On 6 ms, off 4 ms.
+R: Duty cycle.
+F: D = \frac{t_{\mathrm{on}}}{t_{\mathrm{on}} + t_{\mathrm{off}}} \times 100\,\%
+S: D = \frac{6}{6 + 4} \times 100\,\%
+A: D = 60\,\%
+I: A 60 % command does not necessarily mean 60 % speed; the relationship is set by the manufacturer.
+@end
+
+= LIN and direct control
+Some pumps use the Local Interconnect Network (LIN): the controller requests operation and the pump may report status, actual speed, faults and internal temperature or protection status. Simpler pumps have power and ground with speed controlled internally or by another arrangement. Identify the wiring and control strategy before measuring.
+
+## Speed, flow, head and power
+For a centrifugal pump under similar conditions, the affinity laws give useful approximations:
+@eq \frac{Q_2}{Q_1} = \frac{N_2}{N_1} \qquad \frac{H_2}{H_1} = \left(\frac{N_2}{N_1}\right)^2 \qquad \frac{P_2}{P_1} = \left(\frac{N_2}{N_1}\right)^3
+@where Q = volumetric flow rate; H = pump head; P = pump shaft power; N = rotational speed; 1 and 2 = the two operating speeds
+@fig affinity | Affinity laws: theoretical change of flow, head and power with speed (calculated).
+@ex Flow at a higher speed
+G: 10 L/min at 3000 rpm; speed raised to 4500 rpm; similar hydraulic conditions.
+R: New flow rate.
+F: Q_2 = Q_1 \times \frac{N_2}{N_1}
+S: Q_2 = 10 \times \frac{4500}{3000}
+A: Q_2 = 15\,\mathrm{L/min}
+I: A theoretical value. Actual flow may differ because system resistance moves the operating point.
+@end
+
+## Flow and heat transfer
+The heat carried is given by the coolant heat-transport equation of Lesson 5.21:
+@eq \dot{Q} = \dot{m} c_{\mathrm{p}} \Delta T
+With ṁ = 0.20 kg/s, c_p = 3800 J/kg·K and a 5 K rise across a component:
+@eq \dot{Q} = 0.20 \times 3800 \times 5 = 3800\,\mathrm{W} = 3.8\,\mathrm{kW}
+ High flow alone does not guarantee cooling: exchanger condition, thermal contact, coolant properties and air also matter.
+
+## Multiple pumps
+| Pump | Possible function
+| Battery coolant pump | Flow through battery plates
+| Drive-unit pump | Flow through motor and inverter
+| Power-electronics pump | Dedicated electronics circuit
+| Heater circuit pump | Heated coolant for battery or cabin
+
+One pump can work correctly while another circuit has lost circulation.
+
+## Common failures
+| Fault | Possible cause | Expected effect
+| Does not operate | Power or ground failure | No circulation
+| Runs continuously | Control fault or incorrect sensor input | Excess circulation, energy use
+| Low flow | Impeller damage or restriction | Poor heat transfer
+| Intermittent operation | Internal electronics or wiring | Unstable thermal performance
+| Excessive noise | Bearing wear, air or cavitation | Reduced reliability
+| Incorrect speed feedback | Speed sensing or controller fault | Wrong pump monitoring
+| Pump overheating | Mechanical overload or electrical fault | Protective shutdown
+
+## Cavitation and trapped air
+Cavitation is the formation of vapour bubbles where local pressure falls low enough; they collapse in higher-pressure areas, causing noise, vibration, lost performance, impeller damage and unstable flow. Contributing factors include a restricted inlet, wrong level, excessive temperature, air, wrong coolant and hydraulic design problems. Trapped air can also interrupt circulation. The two can look alike but are different phenomena.
+
+Fill and bleed by the OEM procedure. Some EVs need a scan-tool bleeding routine that runs pumps and valves in a set sequence.
+
+## Pump diagnosis
+1. Retrieve DTCs and freeze-frame data from BMS, thermal controller, motor/inverter, VCU and any separately addressable pump controller.
+2. Compare live data:
+| Parameter | What to evaluate
+| Requested and actual speed | Demand against feedback
+| Duty cycle, if supported | Electrical command
+| Coolant inlet and outlet temperature | Thermal response and difference
+| Pump status | Operating or fault
+| Battery temperature spread | Possible uneven cooling
+
+3. Inspect connector, harness, hoses, housing, reservoir, leaks, corrosion and damage.
+4. Using the OEM wiring diagram, verify supply, ground, control signal, communication and terminals. Not every pump has a plain 12 V supply or a PWM wire.
+5. Where supported, command the pump with the scan tool, compare speed with feedback and verify circulation.
+6. After repair, fill and bleed, confirm operation and temperature response, check leaks and DTCs and verify under OEM test conditions.
+
+## Workshop case
+= Pump running but cooling insufficient (simulated, illustrative data)
+Battery temperature rises during DC charging and power is reduced.
+| Parameter | Reading
+| Battery temperature | 39 °C
+| Pump requested / actual speed | 4000 / 3900 rpm
+| Coolant inlet / outlet | 30 °C / 34 °C
+| Pump status | Operating
+| Coolant-flow DTC | Present
+
+The pump is close to the requested speed but a flow fault remains, so replacing it would be premature. Possible causes: restricted passage, trapped air, damaged or blocked impeller, faulty flow sensor if fitted, wrong level or a valve not routing correctly. Verify actual circulation, check level and bleeding, examine valve commands and positions, look for restrictions and check the flow sensor.
+! Engineering conclusion: Normal speed feedback does not prove adequate flow. Evaluate pump, hydraulic circuit and heat transfer together.
+
+## Safety
+- Follow OEM procedures near HV equipment and never disconnect HV parts under load.
+- Observe coolant temperature and pressure precautions; use specified coolant and filling equipment.
+- Protect connectors from coolant and avoid contamination.
+- Do not run pumps dry unless the maker specifically permits it.
+- Use approved activation procedures.
+
+# 5.25 | Coolant Control Valves
+! Scope of this lesson: Neither source book has a dedicated lesson on coolant control valves. This short lesson collects what the sources say about them in other thermal lessons. It gives no valve types beyond those named, no electrical values and no fault codes. Use OEM information for a specific vehicle.
+
+## Function
+Coolant control valves direct coolant through selected paths to provide heating, cooling or bypass operation. A three-way valve directs coolant through selected circuits; integrated systems use multi-way valves to coordinate battery, motor, inverter and cabin circuits. By changing the path, a valve decides whether a given heat source or heat exchanger is part of a loop.
+@fig valve3 | Principle of a three-way valve selecting between two paths. Illustrative only; the paths chosen depend on the vehicle design.
+
+## Command and feedback
+The thermal controller commands valve position as one of its outputs. The diagnostic value is the comparison between the requested position and the reported position, read together with temperatures.
+| Live-data item | What it helps to show
+| Requested valve position | What the controller wants
+| Actual valve position, where reported | What the valve reports
+| Coolant inlet and outlet temperatures | Whether the thermal response matches the route
+| Battery temperature spread | Possible uneven cooling or heating
+| Pump command and feedback | Whether flow is being requested and produced
+
+## Effect of a valve fault
+A valve that does not reach the commanded position can route coolant wrongly, so heating or cooling may be requested but not delivered even though the pump runs. The same symptoms can come from trapped air, restriction, pump faults or sensor errors, so they do not identify the valve by themselves. Valve routing appears among the possible causes in the battery cooling case of Lesson 5.22 and the pump case of Lesson 5.24.
+
+## Diagnostic approach
+1. Retrieve DTCs and freeze-frame data from the thermal controller and related modules.
+2. Compare requested and actual position and the temperature response.
+3. Inspect the valve, connector, wiring and hoses for damage and leaks.
+4. Identify the valve's circuit from the OEM wiring diagram, then check supply, ground, signal or communication as that design requires.
+5. Use the approved scan-tool active test to move the valve and observe feedback and temperatures.
+6. After repair, fill and bleed by the OEM procedure; some bleeding routines operate pumps and valves in a set sequence. Confirm routing and recheck DTCs.
+
+! Diagnostic rule: A command-to-position disagreement shows that the requested routing is not confirmed. Establish whether the cause is the valve, its wiring, its supply, the controller or the feedback before replacing parts.
+
+## Safety
+- Never open a hot, pressurised coolant circuit.
+- Follow OEM HV isolation procedures where the valve is near HV components.
+- Do not operate pumps or valves outside approved test conditions.

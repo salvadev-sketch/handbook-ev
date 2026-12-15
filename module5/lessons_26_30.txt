@@ -1,0 +1,585 @@
+# 5.26 | Radiators and Heat Exchangers
+Radiators and heat exchangers transfer heat from one medium to another. An engine vehicle's radiator mainly removes engine heat; an EV may have several exchangers working at different temperatures and pressures: cooling battery coolant, motor and inverter coolant, passing heat between coolant and refrigerant, and supporting cabin heating and cooling.
+! Important distinction: A radiator rejects heat from coolant to ambient air. "Heat exchanger" is the wider category of equipment passing heat between two fluids or between a fluid and air, so a radiator is one type of heat exchanger.
+
+## How a radiator transfers heat
+Conduction carries heat through solid walls, convection between a moving fluid and a surface, and radiation by electromagnetic waves; radiation is generally small in normal radiator operation (Lesson 5.21). A radiator relies on conduction and convection together.
+@chain radpath | Heat path through a radiator.
+Hot coolant enters
+Tube walls :: heat passes through
+Fins :: heat spreads over a large surface
+Air over the fins :: carries the heat away
+Cooler coolant leaves
+@end
+
+## Construction
+| Component | Function
+| Inlet tank | Receives hot coolant
+| Outlet tank | Collects cooled coolant
+| Tubes | Carry coolant through the core
+| Cooling fins | Increase heat-transfer area
+| End plates | Support the core
+| Mounting brackets | Secure the radiator
+| Drain point | Allows drainage, where provided
+
+Most modern EV radiators are aluminium: low mass, good thermal conductivity, corrosion resistance when properly designed and protected, and ease of manufacture. Performance depends on more than size: coolant flow, airflow, temperature difference, tube geometry, fin density, surface condition and pressure losses on both sides all matter. Blocked or damaged fins can reduce cooling even with normal coolant flow.
+
+In a simple battery circuit the pump drives coolant from the battery plates to the radiator and back. The radiator is not always used: when ambient temperature is too high for enough cooling, the controller may use a refrigerant chiller instead (Lesson 5.27).
+
+## Types of heat exchanger
+| Type | Function and examples
+| Liquid to air | Coolant in tubes, air over fins: battery, motor and inverter radiators
+| Liquid to liquid | Two separate liquid circuits exchange heat through a wall without mixing: coupling or separating coolant loops
+| Coolant to refrigerant | Refrigerant absorbs heat from battery coolant: the chiller
+| Air to refrigerant | Cabin evaporator, condenser, heat-pump outside exchanger; function depends on position and mode
+
+## Heat-exchanger performance
+For continuous coolant flow:
+@eq \dot{Q} = \dot{m} c_{\mathrm{p}} (T_{\mathrm{in}} - T_{\mathrm{out}})
+@where Q with a dot = heat-transfer rate (W); ṁ = coolant mass flow rate (kg/s); c_p = coolant specific heat capacity (J/kg·K); T_in = coolant inlet temperature; T_out = coolant outlet temperature
+@ex Radiator heat rejection (illustrative)
+G: ṁ = 0.25 kg/s; c_p = 3800 J/kg·K; inlet 45 °C, outlet 35 °C.
+R: Heat-transfer rate.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} (T_{\mathrm{in}} - T_{\mathrm{out}})
+S: \Delta T = 45 - 35 = 10\,\mathrm{K}
+S: \dot{Q} = 0.25 \times 3800 \times 10
+A: \dot{Q} = 9500\,\mathrm{W} = 9.5\,\mathrm{kW}
+I: Under these assumed conditions the radiator removes about 9.5 kW from the coolant.
+@end
+! Technician's interpretation: Judge a temperature drop together with coolant flow, ambient temperature, fan operation and heat demand. A large drop does not prove the radiator is performing well; it can also mean flow is too low.
+
+= Log mean temperature difference
+Engineering design often rates an exchanger with the log mean temperature difference (LMTD):
+@eq \Delta T_{\mathrm{lm}} = \frac{\Delta T_1 - \Delta T_2}{\ln(\Delta T_1 / \Delta T_2)}
+@eq \dot{Q} = U A \Delta T_{\mathrm{lm}}
+@where ΔT₁ and ΔT₂ = temperature difference between the two fluids at each end; U = overall heat-transfer coefficient (W/m²·K); A = effective area (m²)
+If ΔT₁ equals ΔT₂, the mean is simply that value. Workshop diagnosis relies on OEM live data, temperature measurements, flow tests and functional checks rather than on calculating LMTD.
+
+## Cooling fans and airflow
+Electric fans add airflow when natural airflow is not enough: at low speed, during stationary battery cooling, high motor load, DC charging, hot weather and thermal conditioning. A sound radiator performs poorly if airflow is inadequate because of fan or fan-controller failure, damaged blades, blocked passages, wrong airflow direction or damaged fins (Lesson 5.28).
+
+## Common faults
+| Fault | Possible cause | Effect
+| External blockage | Dust, leaves, insects, debris | Reduced airflow
+| Damaged fins | Impact or corrosion | Reduced heat transfer
+| Internal restriction | Deposits or contamination | Reduced coolant flow
+| Coolant leakage | Damaged tubes or joints | Coolant loss
+| Air trapped in circuit | Incorrect filling or bleeding | Poor circulation
+| Cross-circuit leakage | Internal exchanger damage | Possible fluid contamination
+| Poor heat rejection | Fan or airflow problem | Excessive component temperature
+| Corrosion | Incorrect coolant or incompatible material | Leakage and restriction
+
+## Workshop diagnosis
+1. Retrieve DTCs and freeze-frame data from BMS, thermal, motor/inverter, HVAC and fan controllers.
+2. Compare coolant inlet and outlet, battery, motor, inverter and ambient temperatures, and fan and pump commands against actual speeds.
+3. Inspect for contamination, bent fins, damage, leaks, corrosion and restricted airflow.
+4. Check pump, coolant level, hoses and valve positions; bleed and verify flow by the OEM procedure.
+5. Command the fan with the scan tool where supported and compare requested with actual operation.
+6. Measure inlet and outlet temperatures at suitable points and interpret them with flow, airflow and demand.
+7. After repair, run the thermal function test: circulation, airflow, stable temperatures, no leaks, no returning DTCs.
+
+## Workshop case
+= Battery temperature rises during DC fast charging (simulated, illustrative data)
+| Parameter | Reading
+| Ambient / battery temperature | 32 °C / 43 °C
+| Radiator coolant inlet / outlet | 44 °C / 42 °C
+| Pump requested / actual speed | 4000 / 3950 rpm
+| Cooling fan command | 90 %
+| Fan status | Operating
+
+Pump and fan operate, but the coolant falls by only 2 °C across the radiator. Possible causes: external blockage, poor airflow, internal restriction, incorrect circulation or too little capacity for the conditions. Inspect fins and air passages, verify fan speed and airflow, check circulation, valve positions and coolant condition, and measure under controlled conditions. Pump and fan operation do not prove adequate heat rejection.
+! Note on the data: The source gives coolant entering the radiator at 44 °C while the battery reads 43 °C. Coolant heated only by the battery would not exceed it, so in a real vehicle check for another heat source in that loop, the sensor locations and sensor accuracy.
+
+## Safety
+- Follow OEM procedures near HV equipment.
+- Let hot coolant cool before opening a circuit and follow pressure-relief procedures.
+- Use only approved coolant and do not mix incompatible formulations.
+- Protect delicate fins when cleaning.
+- Use approved pressure-test equipment and specified limits.
+- For refrigerant-to-coolant exchangers follow refrigerant recovery procedures; never open a refrigerant circuit without training and equipment.
+
+# 5.27 | Chillers: Coolant-to-Refrigerant Heat Exchangers
+A battery chiller transfers heat from the battery coolant into the refrigerant circuit of the air-conditioning or heat-pump system. It provides extra cooling when a radiator cannot lower coolant temperature enough: during DC fast charging, in high ambient temperature, sustained high power, repeated acceleration, high battery heat load and cooling before charging in hot conditions. A radiator passes coolant heat to air; a chiller passes it to refrigerant. The chiller normally contains no compressor and relies on the refrigerant system.
+
+## Construction
+| Component | Function
+| Coolant inlet and outlet | Warm coolant in, cooled coolant out
+| Refrigerant inlet and outlet | Refrigerant in, refrigerant with absorbed heat out
+| Heat-transfer plates or passages | Pass heat between the circuits
+| Seals and joints | Prevent coolant and refrigerant leaks
+| Housing | Contains and supports the structure
+
+Coolant and refrigerant are separated by heat-transfer surfaces and must not mix. A brazed plate exchanger is common; construction varies by manufacturer.
+
+## Operation
+Warm coolant from the battery plates enters the chiller. Refrigerant enters at a lower temperature and pressure, absorbs heat through the separating walls and carries it into the refrigeration system, while the cooled coolant returns to the battery.
+@fig chiller | The chiller joins two separate circuits. Functional view; routing and valves are OEM-specific.
+On the refrigerant side the chiller works as an evaporator. The expansion device lowers pressure and saturation temperature; cold, low-pressure refrigerant absorbs coolant heat and evaporates; it returns to the compressor, which raises its pressure and temperature; the condenser rejects the heat.
+! Important engineering point: The chiller does not create cold. It is the interface through which the refrigeration system removes heat from the coolant.
+
+## Telling the two circuits apart
+| Coolant side | Refrigerant side
+| Liquid coolant | Refrigerant
+| Coolant pump | Compressor
+| Coolant valves | Refrigerant expansion valve
+| Battery cooling plates | Chiller refrigerant passages
+| Coolant temperature sensors | Refrigerant pressure and temperature sensors
+
+The circuits have different pressures, fluids and service procedures. A coolant pressure test is not a refrigerant pressure test.
+
+## Control and operating conditions
+The thermal controller may control compressor speed, the electronic expansion valve (EEV), coolant pump speed, coolant valves and battery cooling demand while monitoring refrigerant pressure and temperature. The EEV regulates refrigerant flow into the chiller; if it works incorrectly, cooling may be insufficient.
+| Operating condition | Possible chiller response
+| Normal low-load driving | May stay inactive
+| High battery temperature | Activated if cooling demand requires it
+| DC fast charging | May run to hold battery temperature
+| High ambient temperature | May run more often
+| Cold weather | Usually not used for cooling; a heating strategy may be chosen
+| Battery preconditioning | May run when cooling is needed before charging
+
+Activation thresholds are OEM-specific.
+
+## Heat transfer and performance
+@ex Heat removed by a chiller (illustrative)
+G: ṁ = 0.18 kg/s; c_p = 3800 J/kg·K; coolant inlet 38 °C, outlet 30 °C.
+R: Heat removed from the coolant.
+F: \dot{Q} = \dot{m} c_{\mathrm{p}} (T_{\mathrm{in}} - T_{\mathrm{out}})
+S: \Delta T = 38 - 30 = 8\,\mathrm{K}
+S: \dot{Q} = 0.18 \times 3800 \times 8
+A: \dot{Q} = 5472\,\mathrm{W} \approx 5.47\,\mathrm{kW}
+I: This is the heat removed from the coolant under the stated conditions. Actual performance depends on the refrigerant side and exchanger effectiveness.
+@end
+The cooling coefficient of performance (COP) of the system is:
+@eq \mathrm{COP} = \frac{Q_{\mathrm{cooling}}}{P_{\mathrm{electrical}}}
+@where Q_cooling = cooling capacity (kW); P_electrical = electrical power consumed (kW)
+@ex System COP (illustrative)
+G: Cooling capacity 5.47 kW; electrical input attributed to cooling 1.80 kW.
+R: COP.
+F: \mathrm{COP} = \frac{Q_{\mathrm{cooling}}}{P_{\mathrm{electrical}}}
+S: \mathrm{COP} = \frac{5.47}{1.80}
+A: \mathrm{COP} \approx 3.04
+I: About 3.04 kW of cooling per 1 kW of electricity. This is a system-level illustration, not a universal chiller rating.
+@end
+
+## Common faults
+| Fault | Possible cause | Consequence
+| Insufficient battery cooling | Poor refrigerant-side performance | Coolant stays too warm
+| Restricted coolant passage | Internal contamination | Reduced coolant flow
+| Refrigerant leakage | Damaged seal or connection | Reduced cooling capacity
+| Expansion valve malfunction | Incorrect refrigerant flow | Poor evaporator performance
+| Compressor malfunction | Mechanical or electrical fault | Insufficient refrigeration
+| Temperature sensor fault | Incorrect feedback | Incorrect cooling control
+| Internal exchanger leak | Damaged separating wall | Possible cross-contamination
+| Incorrect coolant circulation | Pump or valve fault | Reduced heat transfer
+
+## Diagnostic procedure
+Diagnose both sides of the exchanger.
+1. Retrieve DTCs and freeze-frame data from BMS, thermal, HVAC, compressor and related control modules.
+2. Coolant side: inlet and outlet temperatures, pump requested and actual speed, valve position, battery temperature and cooling request.
+3. Refrigerant side, where supported: high- and low-side pressure, refrigerant temperature, compressor requested and actual speed, expansion valve command and temperature sensors.
+4. In an OEM-approved function test, check that the compressor follows demand, coolant flows, the expansion valve behaves correctly, coolant temperature falls across the chiller and battery temperature responds.
+5. Inspect connections; use approved leak-detection and pressure-test methods.
+6. After repair, repeat the test and confirm specified performance with no returning DTCs.
+
+## Workshop case
+= Chiller not removing enough heat (simulated, illustrative data)
+| Parameter | Reading
+| Battery temperature | 42 °C
+| Chiller coolant inlet / outlet | 40 °C / 38 °C
+| Coolant pump actual speed | 3800 rpm
+| Compressor requested / actual speed | 4500 / 4450 rpm
+| Battery cooling request | Active
+
+The compressor follows demand, but coolant falls only 2 °C. Possible causes: weak refrigerant-side cooling, expansion-valve fault, charge or leakage problem, restricted coolant flow, contamination or damage in the chiller, or wrong sensor readings. Verify coolant flow, compare refrigerant pressures and temperatures with OEM data, check the expansion valve and sensors and leak-check by approved methods. A running compressor does not prove sufficient cooling.
+
+## Safety
+- Coolant side: observe temperature and pressure, use the correct coolant, follow filling and bleeding procedures.
+- Refrigerant side: high pressure; use approved recovery and charging equipment, never release refrigerant intentionally or open a pressurised connection, use the specified refrigerant.
+- High voltage: some compressors are HV components; isolate by the OEM procedure, verify absence of voltage, use specified PPE and insulated tools.
+
+# 5.28 | Cooling Fans
+Electric cooling fans move air through radiators, condensers and other exchangers. They are driven independently of any engine and controlled by thermal demand. They matter most when the vehicle is stationary or slow, during DC fast charging, under high inverter or motor load, in high ambient temperature and when the condenser needs more heat rejection.
+
+## Construction and motor
+| Component | Function
+| Fan blades | Move air through the exchanger
+| Electric motor | Turns the blades
+| Shroud | Directs air through the radiator, not around it
+| Electronic controller | Regulates the fan, where integrated
+| Electrical connector | Power and control
+| Mounting brackets | Secure the assembly
+| Temperature control system | Decides the fan demand
+
+Some vehicles have one large fan, others several. Modern EV fans commonly use BLDC motors (stator windings, permanent-magnet rotor, electronic commutation, controller and bearings), which give high efficiency, good speed control, little brush wear and compact size. Some use other motors, so identify the design before diagnosis.
+
+Rotation creates a pressure difference across the fan. A puller fan sits behind the radiator and draws air through it; a pusher fan sits in front and pushes air through. The correct direction depends on the design; reversed airflow can greatly reduce cooling.
+
+## Control
+@chain fanchain | Fan control chain.
+Temperature information :: battery, coolant, inverter, refrigerant, ambient
+Thermal management controller :: evaluates demand
+Fan command :: PWM, communication or another OEM signal
+Electric cooling fan :: changes airflow
+Thermal feedback :: controller monitors the temperature response
+@end
+The controller may combine battery data from the BMS, inverter temperature, refrigerant demand from the HVAC controller and ambient temperature.
+
+= PWM control
+@eq D = \frac{t_{\mathrm{on}}}{t_{\mathrm{on}} + t_{\mathrm{off}}} \times 100\,\%
+@ex Fan PWM signal
+G: On 4 ms, off 6 ms.
+R: Duty cycle.
+F: D = \frac{t_{\mathrm{on}}}{t_{\mathrm{on}} + t_{\mathrm{off}}} \times 100\,\%
+S: D = \frac{4}{4 + 6} \times 100\,\%
+A: D = 40\,\%
+I: 40 % duty does not necessarily mean 40 % speed. Some systems invert the relationship, and frequency and voltage are manufacturer-specific.
+@end
+
+= Speed feedback
+Some fans report actual speed, status, internal faults and protection status. Compare:
+@eq \mathrm{Speed\ error} = N_{\mathrm{requested}} - N_{\mathrm{actual}}
+@ex Fan running below demand (illustrative)
+G: Requested 3500 rpm; actual 2100 rpm.
+R: Speed error.
+F: \mathrm{Error} = N_{\mathrm{requested}} - N_{\mathrm{actual}}
+S: \mathrm{Error} = 3500 - 2100
+A: \mathrm{Error} = 1400\,\mathrm{rpm}
+I: The fan is slow. Causes may be motor wear, limited supply voltage, poor ground, controller fault, obstruction or a wrong feedback signal. It is a clue, not proof that the assembly must be replaced.
+@end
+
+## Airflow and heat rejection
+@eq \dot{Q} = \dot{m}_{\mathrm{air}} c_{\mathrm{air}} \Delta T_{\mathrm{air}}
+@where ṁ (air) = air mass flow rate (kg/s); c (air) = specific heat capacity of air (J/kg·K); ΔT (air) = air temperature rise across the exchanger (K)
+@ex Heat carried away by air (illustrative)
+G: 0.50 kg/s of air; specific heat capacity of air 1005 J/kg·K; air warms from 30 °C to 40 °C.
+R: Heat transferred to the air.
+F: \dot{Q} = \dot{m}_{\mathrm{air}} c_{\mathrm{air}} \Delta T_{\mathrm{air}}
+S: \Delta T_{\mathrm{air}} = 40 - 30 = 10\,\mathrm{K}
+S: \dot{Q} = 0.50 \times 1005 \times 10
+A: \dot{Q} = 5025\,\mathrm{W} = 5.025\,\mathrm{kW}
+I: A simplified estimate. Real performance depends on air distribution, coolant flow, fin condition and ambient conditions.
+@end
+
+## Multiple fans and shared airflow
+Several fans may run together, at independent speeds or in sequence, as the maker decides; one faulty fan can reduce cooling although the other works. The condenser and radiator are often packaged together and share the fans, so one fan fault can affect battery, inverter and motor cooling as well as cabin air-conditioning and condenser pressure and temperature. A fan fault may therefore produce both thermal and HVAC complaints.
+
+## Common faults
+| Fault | Possible cause | Expected effect
+| Does not operate | Supply, ground or control fault | Reduced heat rejection
+| Runs continuously | Faulty control input or controller | Excessive fan operation
+| Speed too low | Motor or electrical fault | Insufficient airflow
+| Intermittent operation | Loose connector or internal electronics | Unstable cooling
+| Excessive vibration | Damaged blades or bearing | Noise and reduced performance
+| Wrong airflow direction | Incorrect installation or wiring | Poor cooling
+| Communication fault | LIN or other communication failure | Loss of commanded operation
+| Fan controller overheating | Internal electronics fault | Reduced or interrupted operation
+
+## Diagnostic procedure
+1. Retrieve DTCs and freeze-frame data from thermal, BMS, HVAC, motor/inverter and fan controllers.
+2. Compare live data:
+| Parameter | Purpose
+| Requested and actual fan speed | Demand against response
+| PWM duty cycle | Control command
+| Fan status | Operating or fault state
+| Coolant temperature | Thermal demand
+| Refrigerant pressure | Condenser heat-rejection demand
+| Ambient temperature | Conditions
+
+3. Inspect blades, shroud, connectors, harness, mountings and radiator and condenser air passages.
+4. Using the OEM diagram, identify supply, ground, PWM, communication and feedback circuits as fitted; verify supply and ground; use an oscilloscope for signals.
+5. Command different speeds with the scan tool and check for smooth, consistent response.
+6. Confirm air moves in the correct direction through the intended surfaces.
+7. After repair, clear DTCs, repeat the active test, check speed feedback, thermal performance and returning faults.
+
+## Workshop case
+= Fan underperformance during long DC charging (simulated, illustrative data)
+| Parameter | Reading
+| Ambient / battery temperature | 34 °C / 41 °C
+| Fan requested / actual speed | 3800 / 2000 rpm
+| Fan control command | 85 %
+| Coolant pump actual speed | 3900 rpm
+| Cooling fan DTC | Present
+
+Actual speed is 3800 − 2000 = 1800 rpm below the request while the pump is close to demand, which points to the fan circuit, controller or mechanism. Check for obstruction, connector and terminals, supply and ground, then PWM or communication signals against the correct specification, and compare speeds in an active test. An 85 % command does not prove the fan receives the correct signal or delivers the expected airflow.
+
+## Safety
+- Fans can start automatically without warning, even with the vehicle switched off.
+- Keep hands, clothing and tools clear and never stop a fan with an object.
+- Follow OEM procedures and do not disconnect connectors while the fan runs.
+- Take care around hot radiators and coolant.
+- Follow HV isolation requirements near high-voltage parts.
+
+# 5.29 | Refrigerant Systems
+A refrigerant system is a closed loop that moves heat by circulating a refrigerant through parts at different pressures and temperatures. In an EV it may cool the cabin, heat it as a heat pump, cool the battery through a chiller, support power-electronics cooling in some designs and move heat between systems. The compressor is usually electric, so the circuit works independently of any engine.
+
+## Refrigerants
+A refrigerant absorbs heat as a liquid evaporates into vapour and releases it as vapour condenses into liquid.
+| Refrigerant | Description
+| R-134a | Older automotive refrigerant
+| R-1234yf | Lower global-warming-potential refrigerant in many modern vehicles
+| R-744 (CO₂) | Natural refrigerant used in some automotive thermal systems
+
+! Important: Refrigerants are not interchangeable. Each has its own pressures, compatibility, service equipment and safety needs. Use the one specified for the vehicle; never judge by appearance or assumption.
+
+## The refrigeration cycle
+@fig fridge | Vapour-compression cycle with its high- and low-pressure sides.
+| Stage | What happens
+| Compression | Low-pressure vapour enters; the compressor does work on it, raising pressure, temperature and enthalpy
+| Condensation | Heat is rejected to air or another circuit; vapour becomes high-pressure liquid
+| Expansion | Flow is restricted and pressure and temperature fall; some liquid flashes to vapour
+| Evaporation | Cold mixture absorbs heat and boils; vapour returns to the compressor
+
+| Location | Pressure | Refrigerant state
+| Compressor inlet | Low | Vapour
+| Compressor outlet | High | Hot vapour
+| Condenser outlet | High | Liquid
+| Expansion outlet | Low | Liquid and vapour mixture
+| Evaporator outlet | Low | Vapour
+
+For battery cooling a chiller takes the evaporator's role (Lesson 5.27).
+
+## Main components
+= Electric compressor
+The compressor draws in low-pressure vapour and provides the pressure difference that drives circulation. It usually runs from the high-voltage supply through an integrated or associated inverter. It includes a motor, compression mechanism, drive electronics, HV connection, suction and discharge ports, housing, temperature protection and control and communication (CAN or LIN) interface. Many are scroll compressors: one spiral orbits against a stationary one, trapping pockets that shrink toward the centre and raise the pressure. The thermal controller requests operation and the electronics set motor speed to demand.
+| Diagnostic item | What to check
+| Request | Whether operation is requested
+| Actual speed | Whether it responds
+| HV supply | Correct supply
+| Discharge and suction pressure | High- and low-side conditions
+| Compressor temperature | Overtemperature protection
+| Communication | Controller to compressor
+| Insulation | Electrical safety, where specified
+
+Failure modes include mechanical seizure, motor winding or inverter failure, insulation degradation, communication failure, excessive pressure, poor lubrication and wrong charge.
+! Important: Do not condemn a compressor only because it does not start. First check that the controller permits operation and that pressure, temperature, HV supply and communication conditions are acceptable.
+
+= Condenser
+The condenser removes heat from high-pressure vapour, which condenses. Performance depends on airflow, refrigerant pressure and mass flow, ambient temperature and surface condition.
+
+= Expansion device
+It controls refrigerant flow, maintains evaporator operation, controls superheat where applicable and helps keep liquid from returning to the compressor. It does not create cooling by itself.
+| Type | Operation
+| Fixed orifice | Fixed opening; does not adjust to demand
+| Thermostatic expansion valve (TXV) | Mechanical control responding to evaporator outlet conditions
+| Electronic expansion valve (EEV) | Actuator, often a stepper motor, positions a needle under controller command
+
+An EEV is controlled from refrigerant pressure and temperature, superheat calculation, cooling demand and compressor conditions; algorithms differ by maker.
+| Observation | Possible issue
+| Valve does not respond | Electrical or actuator fault
+| Flow appears restricted | Blockage or incorrect valve operation
+| Excessive superheat | Underfeeding, low charge or another fault
+| Very low superheat | Overfeeding or sensor or control problem
+| Unstable evaporator temperature | Flow regulation or sensor issue
+
+One superheat reading does not prove an expansion valve faulty.
+
+= Evaporator
+The evaporator absorbs heat from what is being cooled, such as cabin air, and the refrigerant evaporates.
+
+## Pressure, temperature, superheat and subcooling
+The high side runs from compressor discharge through the condenser to the expansion inlet; the low side from the expansion outlet through evaporator or chiller to compressor suction. For a given refrigerant, saturation pressure and temperature rise and fall together. Actual pipe temperature can differ from saturation temperature because of superheat and subcooling.
+@eq \mathrm{SH} = T_{\mathrm{actual}} - T_{\mathrm{sat}} \qquad \mathrm{SC} = T_{\mathrm{sat}} - T_{\mathrm{actual}}
+@where SH = superheat (K); SC = subcooling (K); T_actual = measured refrigerant temperature; T_sat = saturation temperature at the same pressure
+@ex Superheat
+G: Saturation temperature 5 °C; suction-line temperature 12 °C.
+R: Superheat.
+F: \mathrm{SH} = T_{\mathrm{actual}} - T_{\mathrm{sat}}
+S: \mathrm{SH} = 12 - 5
+A: \mathrm{SH} = 7\,\mathrm{K}
+I: Superheat helps confirm complete evaporation before the compressor. Very low superheat may risk liquid entering the compressor, depending on design.
+@end
+@ex Subcooling
+G: Condensing saturation temperature 45 °C; liquid-line temperature 38 °C.
+R: Subcooling.
+F: \mathrm{SC} = T_{\mathrm{sat}} - T_{\mathrm{actual}}
+S: \mathrm{SC} = 45 - 38
+A: \mathrm{SC} = 7\,\mathrm{K}
+I: The liquid is below saturation temperature at that pressure. Target values for superheat and subcooling are OEM-specific.
+@end
+
+= Cooling capacity
+The approximate steady-state capacity of an evaporator is:
+@eq \dot{Q}_{\mathrm{e}} = \dot{m} (h_1 - h_4)
+@where Q_e with a dot = cooling capacity (W); ṁ = refrigerant mass flow rate (kg/s); h₁ = specific enthalpy leaving the evaporator (J/kg); h₄ = specific enthalpy entering it (J/kg)
+Enthalpy (h) is the energy content per unit mass of refrigerant. Diagnosis must also allow for losses and the maker's operating conditions.
+
+## Sensors, oil and control
+Pressure sensors inform the controller so it can regulate compressor speed and flow, protect against high pressure, detect abnormal conditions and coordinate modes. Many use reference, ground and signal wires, but confirm the circuit and signal values from OEM data. Temperature sensors sit at places such as compressor discharge and suction, condenser and evaporator outlets and chiller connections; wrong readings can limit the compressor, misdirect the expansion valve, reduce cooling or cause shutdown.
+
+Compressor oil lubricates the moving parts and, in an electric compressor, must also suit the electrical insulation as well as the design, refrigerant and OEM specification.
+! Workshop warning: Do not use a PAG or other oil simply because it is common in automotive air-conditioning. Follow the exact OEM refrigerant and oil specification.
+
+| Component | Control function
+| Electric compressor | Circulation and pressure
+| Electronic expansion valve | Refrigerant mass flow
+| Condenser fan | Heat rejection
+| Refrigerant valves | Routing
+| Chiller and evaporator | Battery coolant and cabin air cooling
+| Temperature and pressure sensors | Feedback
+
+Several controllers may share these functions over the vehicle network.
+
+## Common faults
+| Fault | Possible cause | Result
+| Insufficient cooling | Low charge or poor heat exchange | Reduced capacity
+| Excessive high-side pressure | Poor condenser airflow, overcharge or restriction | Protection or shutdown
+| Low suction pressure | Undercharge or restriction | Reduced cooling
+| Compressor does not run | HV supply, inverter, control or protection | No refrigeration
+| Expansion valve fault | Stuck or incorrect electronic control | Abnormal flow
+| Refrigerant leakage | Damaged pipe, seal or exchanger | Loss of refrigerant
+| Incorrect temperature data | Faulty thermistor or wiring | Incorrect control
+| Compressor overheating | Excessive load or lubrication problem | Reduced reliability or shutdown
+| Contamination | Wrong service procedure or mixed refrigerants | Poor performance, possible damage
+
+## Diagnosis
+1. Identify the refrigerant from the vehicle label and OEM information: type, charge mass, compressor oil, service ports and recovery and charging procedure.
+2. Scan the HVAC, thermal, compressor and, where relevant, BMS controllers. Record DTCs before clearing anything.
+3. Review compressor requested and actual speed, high- and low-side pressure where available, ambient, evaporator and refrigerant temperatures, expansion valve command, condenser fan, mode and demand.
+4. Inspect compressor, exchangers, lines, service connections, sensors and connectors. Oil traces may indicate a leak but need confirmation by approved leak detection.
+5. Measure with equipment suited to the refrigerant and compare with OEM data for the actual conditions. Do not judge the charge from pressure alone.
+6. Where supported, run the approved compressor test. After confirming the cause: recover, repair, evacuate, recharge the specified mass, leak-test, check cooling and heating and confirm no DTCs return.
+
+## Workshop cases
+= Case A: poor cabin cooling (simulated, illustrative data)
+| Parameter | Reading
+| Ambient / cabin temperature | 32 °C / 29 °C
+| Compressor requested / actual speed | 5000 / 4900 rpm
+| High-side pressure | 1.55 MPa
+| Low-side pressure | 0.42 MPa
+| Condenser fan | Operating
+| Cooling request | Active
+
+The pressures are illustrations, not specifications, and the source does not state whether they are gauge or absolute. Compressor and fan run but cooling is poor. Possible causes: wrong charge, expansion valve, restricted evaporator airflow, sensor error, poor condenser heat rejection or internal restriction. Compare with the refrigerant's pressure-temperature data and OEM values, check evaporator temperatures, valve, cabin filter and blower, and check the charge by recovery and weighing.
+
+= Case B: weak cooling in hot weather (simulated, not OEM data)
+Compressor requested and running, condenser fan running, high-side pressure higher than expected, cabin warm, high-pressure protection DTC. Consider condenser airflow or heat transfer, wrong charge, circuit restriction and sensor inaccuracy. The high-pressure DTC does not mean the compressor has failed.
+
+## Safety
+- Never open a pressurised circuit or release refrigerant intentionally; use approved recovery and charging equipment.
+- Confirm the refrigerant type before connecting equipment; never mix refrigerants.
+- Never pressure-test with oxygen or compressed air.
+- Wear eye and hand protection; follow ventilation, fire and handling regulations for the refrigerant.
+- Treat the compressor as an HV component: isolate by the OEM procedure and verify absence of voltage.
+- Use only the specified oil and do not energise a disconnected or improperly serviced compressor.
+
+# 5.30 | Heat Pumps
+A heat pump provides heating as well as cooling by changing the routing and function of the refrigeration circuit. Instead of turning electricity directly into heat, it moves heat from one place to another: from outside air, from motor and inverter cooling, from battery circuits where the design allows, and from refrigerant parts. It warms the cabin and in some designs the battery, reducing heating energy and helping preserve range.
+
+## Heat pump and PTC heater
+| Characteristic | PTC heater | Heat pump
+| Principle | Electrical resistance | Refrigeration cycle
+| Heat source | Electrical energy | Ambient or recovered heat, plus compressor work
+| Electricity for the same heat | Generally higher | Often lower
+| Complexity | Relatively simple | More complex
+| Refrigerant circuit | Not needed by the heater | Required
+| Severe cold | Direct heating remains available | Performance can fall
+
+Some EVs use both, with the PTC heater helping when the heat pump cannot meet demand efficiently.
+
+## Operating modes
+The cycle and four main parts of Lesson 5.29 remain: heat is absorbed from a source, compressed, delivered to a destination and the refrigerant expanded again. Additional valves and exchangers change the direction of heat transfer.
+@fig hpmodes | Which exchanger absorbs and which releases heat in the two basic modes. Real systems use additional valves and exchangers.
+| Cooling mode | Heating mode
+| Low-pressure vapour enters the compressor | Refrigerant absorbs heat at the external exchanger
+| Compressed refrigerant rejects heat in the condenser | Compressor raises pressure and temperature
+| Expansion lowers pressure and temperature | Hot refrigerant heats cabin air or a cabin coolant circuit
+| Evaporator absorbs heat from cabin air or coolant | Expansion lowers pressure and refrigerant returns to the external exchanger
+
+Cold outside air still holds heat a working heat pump can extract, but available heat and efficiency generally fall as ambient temperature drops.
+
+## Reversing valve and components
+A four-way reversing valve redirects refrigerant between exchangers for heating or cooling. It may be electrically actuated, solenoid controlled or part of a refrigerant manifold, and is commanded by the thermal controller. If it does not reach the required position, heating or cooling may fail. Not every EV uses one; some use several electronically controlled refrigerant valves.
+| Component | Function
+| Electric compressor | Circulates and compresses refrigerant
+| Condenser and evaporator | Release and absorb heat according to mode
+| Expansion valve | Controls expansion and flow
+| Reversing valve | Changes routing, where fitted
+| Pressure and temperature sensors | Monitor refrigerant conditions
+| Coolant heat exchangers | Pass heat between refrigerant and coolant
+| Coolant pumps | Move heat through liquid circuits
+| Thermal controller | Coordinates operation
+
+One exchanger may do different jobs in different modes, so use the refrigerant flow diagram for the vehicle.
+
+## Integration and waste-heat recovery
+Cabin, battery, drive-unit, refrigerant and ambient-air circuits can be connected or isolated by pumps and valves, with chiller, electric coolant heater, multi-way valves and controller. To recover waste heat, coolant absorbs motor heat, the controller routes it through an exchanger and the heat passes to the refrigerant or another circuit for cabin or battery heating. This reduces heat that must come from the traction battery; the amount available varies with load, driving and design.
+
+## Coefficient of performance
+@eq \mathrm{COP}_{\mathrm{heating}} = \frac{Q_{\mathrm{H}}}{W}
+@where Q_H = useful heat delivered; W = electrical energy or power supplied, in the same unit
+@ex Heat pump delivering 5 kW (illustrative)
+G: Cabin heat 5 kW; electrical input 1.5 kW.
+R: COP.
+F: \mathrm{COP} = \frac{Q_{\mathrm{H}}}{W}
+S: \mathrm{COP} = \frac{5}{1.5}
+A: \mathrm{COP} \approx 3.33
+I: About 3.33 kW of heat per 1 kW of electricity. Ignoring losses, about 3.5 kW comes from the environment or another source. A resistance heater would need about 5 kW for the same heat.
+@end
+@ex Heat pump delivering 4.5 kW (illustrative)
+G: Cabin heat 4500 W; electrical input 1500 W.
+R: COP.
+F: \mathrm{COP} = \frac{Q_{\mathrm{H}}}{W}
+S: \mathrm{COP} = \frac{4500}{1500}
+A: \mathrm{COP} = 3.0
+I: 3 kW of heat per 1 kW of electricity under these conditions.
+@end
+COP is not constant. It depends on ambient temperature, refrigerant pressure, compressor speed, exchanger performance, cabin demand and configuration, and can fall markedly in very cold weather.
+
+## Defrost and cold weather
+When the outside exchanger works as an evaporator in cold, humid air, frost can form and reduce airflow and heat transfer.
+@chain defrost | Typical defrost sequence. The method depends on the design.
+Detect conditions indicating frost
+Change refrigerant routing or operating conditions
+Supply heat to the frosted exchanger
+Melt the ice
+Return to normal heating
+@end
+Cabin heating may drop during defrost, and some vehicles add electric heat. In severe cold, less ambient heat is available, compressor pressure ratio may rise, capacity can fall, defrost may be more frequent and consumption may increase. Vehicles may use PTC heat, battery preconditioning, defrost, waste-heat recovery or reduced heating demand. Higher consumption in very cold weather is not by itself a fault.
+
+## Common faults
+| Fault | Possible cause | Effect
+| No cabin heating | Refrigerant routing fault | No effective heat transfer
+| Weak heating | Low charge or poor heat exchange | Reduced heat output
+| No cooling | Compressor or expansion valve fault | Insufficient cooling
+| Reversing valve fault | Mechanical or electrical failure | Incorrect mode
+| Frequent defrost | Frost accumulation or sensor issue | Interrupted heating
+| Compressor shutdown | Pressure or temperature protection | Loss of heating or cooling
+| Incorrect coolant routing | Pump or valve malfunction | Poor heat transfer
+| Incorrect sensor readings | Thermistor or pressure sensor fault | Incorrect control
+| Excessive electrical consumption | Poor efficiency or incorrect control | Reduced range
+
+## Diagnostic procedure
+1. Identify the complaint: cabin heating or cooling, battery heating or cooling or several, and whether it depends on ambient conditions.
+2. Retrieve DTCs and freeze-frame data from HVAC, thermal, compressor, BMS, valve and pump controllers.
+3. Review live data:
+| Parameter | Purpose
+| Compressor requested and actual speed | Demand and response
+| High- and low-side pressure | Condensing and evaporating conditions
+| Refrigerant temperatures | Operating conditions
+| Reversing valve command and feedback | Requested and actual mode, if available
+| Coolant temperatures and pump speeds | Thermal circuits and circulation
+| Ambient temperature | Heat-source conditions
+
+4. Confirm the commanded mode and investigate any command-to-position disagreement.
+5. Compare inlet and outlet temperatures, coolant circulation and refrigerant conditions.
+6. Inspect wiring, connectors, hoses and refrigerant joints; follow approved leak detection.
+7. Run the OEM heating and cooling function tests.
+
+## Workshop case
+= Weak cabin heating in cold weather (simulated, illustrative data)
+| Parameter | Reading
+| Ambient / cabin temperature | 4 °C / 12 °C
+| Cabin heating request | Active
+| Compressor requested / actual speed | 4000 / 3950 rpm
+| Coolant pump | Operating
+| Reversing valve command | Heating
+| Cabin heat exchanger inlet / outlet | 18 °C / 20 °C
+
+The compressor follows demand and heating is commanded, but the temperature rises only 2 °C across the cabin exchanger. The source does not say whether these two temperatures are air or coolant, so confirm the measuring points. Possible causes: wrong refrigerant routing, low charge, expansion valve fault, poor coolant circulation, sensor error or poor heat recovery from the source. Verify valve position where possible, compare pressures and temperatures with OEM data, check pump and flow, measure the exchanger under controlled conditions and check any supplementary PTC heater. A normally running compressor does not prove heat is reaching the cabin.
+
+## Safety
+- Follow OEM HV isolation and verify absence of voltage before electrical work.
+- Use the specified refrigerant, recovery equipment and compressor oil; never open a pressurised circuit.
+- Observe hot coolant and pressure hazards.
+- Never bypass pressure or temperature protection.
+- Follow OEM procedures when testing reversing valves and compressor operation.

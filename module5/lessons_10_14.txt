@@ -1,0 +1,751 @@
+# 5.10 | Control Pilot (CP): Operation, Signal Analysis and Diagnosis
+The Control Pilot (CP) is a low-voltage control and signalling circuit used in conductive AC charging to IEC 61851, including Type 1 and Type 2 systems. It lets the EV and the Electric Vehicle Supply Equipment (EVSE) coordinate charging before and during power transfer. It does not carry the charging power.
+
+The CP signal is used to determine:
+- Whether an EV is connected.
+- Whether the EV is ready to charge.
+- Whether the EVSE is ready and able to supply power.
+- The maximum current the EVSE makes available.
+- Whether charging is permitted or must stop.
+
+## CP circuit architecture
+The EVSE generates the pilot signal. The vehicle changes the electrical condition of the circuit through its CP network of resistors, a diode and switching logic. The EVSE detects the change and determines the connection and charging state.
+@fig cpcircuit | Simplified Control Pilot circuit. Component values are deliberately omitted; use the applicable standard.
+
+## CP signal fundamentals
+The CP signal is nominally a ±12 V, 1 kHz square wave with Pulse Width Modulation (PWM): information is carried by the proportion of each period for which the signal is high.
+| Parameter | Typical value
+| Signal frequency | 1 kHz
+| Period | 1 ms
+| Positive level, unloaded | Approximately +12 V
+| Negative level | Approximately −12 V
+| Signal type | PWM
+| Conductor | Control Pilot, referenced to protective earth
+
+## Duty cycle
+@eq D = \frac{T_{\mathrm{on}}}{T} \times 100\%
+@where D = duty cycle (%); T_on = time for which the signal is high; T = total signal period
+At 1 kHz the period is fixed:
+@eq T = \frac{1}{1000\,\mathrm{Hz}} = 0.001\,\mathrm{s} = 1\,\mathrm{ms}
+@ex Duty cycle and advertised current
+G: CP frequency 1 kHz (T = 1 ms); high time 0.25 ms.
+R: Duty cycle and the current advertised by the EVSE.
+F: D = \frac{T_{\mathrm{on}}}{T} \times 100\% \qquad I_{\mathrm{max}} = 0.6 \times D
+S: D = \frac{0.25\,\mathrm{ms}}{1\,\mathrm{ms}} \times 100\% = 25\%
+S: I_{\mathrm{max}} = 0.6 \times 25 = 15\,\mathrm{A}
+A: I_{\mathrm{max}} = 15\,\mathrm{A}
+I: The EVSE is offering up to about 15 A. A high time of 0.30 ms would give D = 30 % and 18 A.
+@end
+@fig pwm | Ideal CP waveforms at 25 % and 50 % duty cycle, 1 kHz.
+
+## Current coding ranges
+| Duty cycle D | Interpretation
+| About 5 % | Higher-level digital communication required, in applicable implementations
+| Other values below 10 % | Special signalling; do not apply the current formula
+| 10 % to 85 % | Current in amperes = 0.6 × D
+| Above 85 % to 96 % | Current in amperes = 2.5 × (D − 64)
+| 100 % | No PWM current coding
+In both formulae D is entered as a percentage number, so 50 % is entered as 50.
+@eq I_{\mathrm{max}} = 0.6 \times 50 = 30\,\mathrm{A}
+@eq I_{\mathrm{max}} = 0.6 \times 80 = 48\,\mathrm{A}
+@eq I_{\mathrm{max}} = 2.5 \times (90 - 64) = 65\,\mathrm{A}
+@fig duty | Advertised current against duty cycle for the two common coding ranges.
+! Important: The EVSE advertises an available limit. It does not force the vehicle to draw that current. The onboard charger (OBC), battery condition, thermal limits and other restrictions decide the actual current, which must never exceed the advertised limit.
+
+## Control Pilot voltage states
+The vehicle changes the positive CP level by connecting resistance through the diode.
+| State | Positive CP level (nominal) | Meaning
+| A | +12 V | EV not connected
+| B | +9 V | EV connected, not yet ready
+| C | +6 V | EV connected and ready to charge
+| D | +3 V | Ready, ventilation required (applicable arrangements)
+| E | 0 V | Error condition, for example CP shorted or no supply
+| F | −12 V | EVSE unavailable or in fault
+These are reference values. Tolerances and interpretation depend on the applicable standard revision, the EVSE design and the measurement method.
+- State A: the EVSE sees its unloaded signal and does not energize the charging contacts.
+- State B: the inserted connector places the vehicle network on the circuit. The vehicle may not yet be requesting charge.
+- State C: the vehicle signals readiness. The EVSE may energize only if every other condition is also satisfied: protective earth integrity, internal protection status, connector lock where required, authorization, and vehicle battery and OBC readiness.
+- State D: linked to batteries that release gas while charging, mainly legacy applications. It is not a normal state for modern EVs.
+@fig states | Nominal positive CP level as a session progresses from disconnected to ready.
+
+## How the EVSE uses the CP signal
+The EVSE controller continuously monitors positive level, negative level, frequency, duty cycle, state transitions and circuit integrity.
+@chain cpseq | Simplified AC session sequence controlled through the Control Pilot.
+No vehicle connected :: EVSE outputs the pilot signal (State A)
+Connector inserted :: EVSE detects State B
+Vehicle completes readiness checks :: CP changes to State C
+EVSE verifies its safety conditions :: protection, interlocks, authorization
+EVSE contactor closes :: AC supply reaches the vehicle
+OBC controls battery charging
+@end
+! Important: State C alone does not oblige the EVSE to close its contactor. Its own protection, interlock and safety conditions must also be satisfied.
+
+## Diode check
+The diode in the vehicle CP circuit affects only one half of the waveform, so a valid vehicle shows a reduced positive level while the negative level stays near −12 V. This lets the EVSE recognise a missing or faulty diode, an incorrect vehicle network, wiring faults and an abnormal response. The diode check verifies charging-control integrity; it is not a complete safety assessment of the EV.
+! Diagnostic caution: Do not apply external voltage to CP. Use approved breakout adapters, manufacturer-approved test procedures and suitable test equipment.
+
+## Oscilloscope analysis
+| Check | Question for the technician
+| Frequency | Is it approximately 1 kHz?
+| Amplitude | Are positive and negative levels within the expected limits?
+| Duty cycle | Does it match the advertised current limit?
+| Voltage state | Does the level change when the connector is inserted?
+| Waveform quality | Are the edges clean and stable?
+| Distortion | Is there loading, noise or evidence of a wiring fault?
+| State transitions | Does the signal move correctly between states?
+Use a suitable high-impedance probe on the correct CP and reference points from the wiring diagram. A normal-looking PWM waveform does not prove that the whole charging communication system works.
+
+## CP circuit faults
+| Fault | Possible CP behaviour | Possible symptom
+| Open circuit | Stays at the unloaded level | EV not detected
+| Short to ground | Voltage collapses | Charging unavailable
+| Short to supply | Abnormally high voltage | Charging inhibited
+| High resistance | Unstable state voltage | Intermittent connection
+| Damaged diode network | Integrity check fails | Charging rejected
+| Signal distortion | State detected incorrectly | Charging starts and stops
+| Incorrect PWM | Wrong current limit | Charging restricted
+| Terminal corrosion | Unstable voltage | Intermittent charging
+
+## Diagnostic procedure
+1. Confirm the complaint: AC charging unavailable, starting and stopping, limited to low current, working on one EVSE only, or intermittent.
+2. Scan the charging control module, OBC, Battery Management System (BMS), vehicle control module and inlet or lock module. Record DTC status and freeze-frame data.
+3. Inspect connector and inlet for bent or corroded CP terminals, water ingress, contamination, terminal displacement, damaged insulation and lock problems.
+4. Read live data where supported: EVSE connected, CP state and voltage, charging request, EVSE available current, requested and actual AC current, lock status and OBC enable.
+5. Where the procedure permits, try a known-compatible EVSE to separate inlet, EVSE and vehicle control faults.
+6. Through an approved breakout, check frequency, voltage levels, duty cycle, state changes on connection and signal stability.
+7. If directed by the OEM procedure, check continuity, shorts to ground and to power, terminal fit, and the vehicle CP network and diode. Do not measure resistance or continuity on an energized circuit unless the procedure specifically permits it.
+8. After repair, clear faults if appropriate, reconnect, confirm state transitions, authorization and charging current, and check that no DTC returns and charging stays stable.
+
+## Workshop case: vehicle connects but never charges
+Simulated data, not a real vehicle recording. The customer reports that the vehicle connects to an AC charger but charging never begins.
+| Parameter | Reading
+| EVSE connected | Yes
+| CP voltage | 9 V
+| EV connection state | Connected
+| Vehicle charging request | No
+| EVSE available current | 32 A
+| AC charging current | 0 A
+The vehicle is recognised as connected but has not reached the ready state. Possible causes include a CP circuit that does not transition, vehicle charging control not enabling, missing lock confirmation, an OBC readiness fault, denied battery charging permission or an EVSE protection condition.
+
+The waveform changes inconsistently when the connector is moved, and inspection finds a poor terminal connection. Simulated root cause: high resistance at the CP terminal. The terminal is repaired by the OEM wiring procedure. Verification: stable CP voltage, correct state transitions, authorization established, AC current flowing and no fault returning.
+
+## CP compared with the power conductors
+| CP | AC power conductors
+| Control signal | Main charging power
+| Low-energy circuit | Carry the charging current
+| Detects connection and readiness | Supply AC to the OBC
+| Communicates current availability | Carry the actual current
+| Part of charging authorization logic | Used for energy transfer
+A CP fault can therefore give zero charging current even though the AC supply and station are fully functional.
+= Key technician points
+- CP is a control signal, not a power conductor.
+- IEC 61851 AC charging uses a 1 kHz PWM pilot with voltage states.
+- Duty cycle communicates the current the EVSE makes available.
+- CP faults can stop charging even when the OBC and HV battery are healthy.
+- An oscilloscope shows waveform faults that a multimeter may miss.
+- State C never overrides EVSE safety and protection conditions.
+
+# 5.11 | Proximity Pilot (PP): Connector Detection, Cable Rating and Diagnosis
+The Proximity Pilot (PP) is a detection circuit in the charging connector system. Depending on connector type and architecture it detects connector presence, identifies cable current rating, recognises plug and cable configuration, detects operation of the release mechanism and supports current-limit verification. It is especially important on Type 1 and Type 2 AC systems.
+
+## CP and PP compared
+| Feature | Control Pilot | Proximity Pilot
+| Primary function | Charging communication and state control | Connector and cable detection
+| EVSE current availability | Yes, by PWM | Not normally
+| Charging readiness | Yes, by voltage state | Not its primary function
+| Cable current capability | Not its primary function | Yes, in applicable systems
+| Signal method | PWM and voltage states | Resistor or switch circuit
+| Typical tools | Oscilloscope, scan tool, EVSE tester | Multimeter, scan tool, approved breakout
+| Typical fault result | Handshake or authorization failure | Cable recognition or current limit fault
+! Technician reminder: Do not confuse CP and PP when reading wiring diagrams.
+
+## PP circuit in a Type 2 cable
+A common Type 2 cable assembly has a resistor between the PP contact and protective earth. The EVSE or vehicle, depending on the arrangement, measures it to determine the permitted cable current. In resistor-coded systems PP is not a data signal: the resistor simply sets an electrical value that a controller interprets.
+@fig ppcircuit | Simplified resistor-coded Proximity Pilot in a Type 2 cable connector.
+| PP resistance (approximate) | Cable current rating
+| 1500 Ω | 13 A
+| 680 Ω | 20 A
+| 220 Ω | 32 A
+| 100 Ω | 63 A three-phase, or 70 A single-phase where applicable
+! Important: These are common coding values, not universal values for every connector or vehicle. Confirm the table in the applicable standard and OEM data.
+
+## Operating sequence
+@chain ppseq | How a resistor-coded PP circuit sets the current limit.
+Cable connected
+PP circuit becomes electrically detectable
+Controller measures the resistance
+Cable rating identified
+Current limit established
+Charging proceeds within all applicable limits
+@end
+
+## Insertion and release detection
+- Type 1: proximity switching is associated with the latch or release button. Operating the button changes the circuit state, so the vehicle can stop charging in a coordinated way before release.
+- Type 2: PP resistor coding identifies the cable; the lock mechanism and charging control coordinate safe disconnection.
+The exact implementation differs between connector families and designs.
+
+## Current limitation
+The system must respect the lowest applicable limit.
+@eq I_{\mathrm{allowed}} = \min\,(I_{\mathrm{EVSE}},\ I_{\mathrm{cable}},\ I_{\mathrm{vehicle}},\ I_{\mathrm{installation}})
+@where I_allowed = permitted charging current (A); I_EVSE = EVSE limit; I_cable = cable rating; I_vehicle = vehicle or OBC limit; I_installation = supply or installation limit
+@ex The cable is the limit
+G: EVSE 32 A; cable 20 A; OBC 30 A; installation 25 A.
+R: Permitted charging current.
+F: I_{\mathrm{allowed}} = \min\,(I_{\mathrm{EVSE}}, I_{\mathrm{cable}}, I_{\mathrm{vehicle}}, I_{\mathrm{installation}})
+S: I_{\mathrm{allowed}} = \min\,(32, 20, 30, 25)
+A: I_{\mathrm{allowed}} = 20\,\mathrm{A}
+I: The 20 A cable limits the session although every other element allows more.
+@end
+@ex The onboard charger is the limit
+G: EVSE 32 A; cable 32 A; OBC 16 A; installation 32 A.
+R: Permitted charging current.
+F: I_{\mathrm{allowed}} = \min\,(I_{\mathrm{EVSE}}, I_{\mathrm{cable}}, I_{\mathrm{vehicle}}, I_{\mathrm{installation}})
+S: I_{\mathrm{allowed}} = \min\,(32, 32, 16, 32)
+A: I_{\mathrm{allowed}} = 16\,\mathrm{A}
+I: A higher-rated cable does not by itself give faster charging.
+@end
+
+## PP faults
+| Fault | Electrical condition | Possible result
+| Open circuit | No expected resistance, very high reading | Cable identification fails
+| Short circuit | Resistance near zero | Invalid coding
+| Incorrect resistor | Wrong value | Wrong cable rating recognised
+| Resistor degradation | Value changes | Intermittent current limitation
+| Connector corrosion | Unstable contact | Unstable PP reading
+| Broken conductor | Circuit interrupted | Cable not detected
+| Terminal damage | High or intermittent resistance | Charging interruptions
+
+## Diagnostic procedure
+1. Confirm the complaint: no charging, low current, one cable works but another does not, stops when the connector is moved, or release and locking problems.
+2. Retrieve DTCs from the charging control module, OBC, EVSE interface, inlet or lock module and vehicle control module. Record status before clearing.
+3. Inspect PP, CP, protective earth and power contacts, connector body, strain relief, release button, lock, and signs of overheating or water ingress.
+4. Identify the cable rating from markings, manufacturer data, specification and PP coding. Do not judge rating from conductor appearance or thickness.
+5. Where the OEM procedure permits, measure PP resistance with an approved adapter and multimeter, with the circuit isolated as specified. Never measure resistance on an energized circuit.
+6. Compare with a known-good cable of the correct specification.
+7. Read live data: connector detected, cable rating, PP status, current limit, EVSE available current, requested current and lock status.
+8. Verify the repair: correct cable identification, no PP DTCs, correct current limit, stable charging, and correct release and locking.
+
+## Workshop case: slow charging with one cable
+Simulated data. AC charging works, but the vehicle charges much more slowly with one cable.
+| Parameter | Reading
+| EVSE maximum current | 32 A
+| Cable marking | 32 A
+| Vehicle OBC capability | 32 A
+| Actual charging current | 20 A
+| PP coding detected | 20 A
+| CP status | Charging permitted
+EVSE and OBC can both use 32 A, but the system recognises a 20 A cable:
+@eq I_{\mathrm{allowed}} = \min\,(32,\ 20,\ 32) = 20\,\mathrm{A}
+The measured PP resistance corresponds to a lower rating than the cable marking. Simulated root cause: incorrect PP coding in the cable assembly. The cable is replaced with a correctly rated, compatible one. Verification: rating detected correctly, EVSE current confirmed, vehicle limit recalculated and charging within expected limits.
+
+## CP and PP working together
+Suppose CP offers 32 A, PP identifies a 20 A cable and the OBC supports 32 A. In an implementation that uses PP for cable identification, charging current must not exceed 20 A.
+@eq I_{\mathrm{charging}} \leq 20\,\mathrm{A}
+= Key technician points
+- PP is a detection and identification circuit, not a power circuit.
+- Resistor coding identifies cable capability on common Type 2 assemblies.
+- Incorrect coding can restrict current or stop charging.
+- Cable rating is only one factor in the charging current.
+- A connector fault can exist while CP communication is normal.
+- Use the correct pinout and standard- or OEM-specific resistance values.
+
+# 5.12 | Charging Communication
+An EV does not simply connect to a charger and draw power. Vehicle and charging equipment establish communication, exchange operating information, check safety conditions, agree limits and monitor the whole session. The information includes battery voltage, maximum current and power, voltage limits, battery temperature restrictions, charging status, safety conditions and termination.
+
+Communication is separate from the power circuit: a vehicle with a healthy HV battery and cable may still refuse to charge because communication cannot be established.
+
+## Communication architecture
+The vehicle communicates its requirements and limits; the charger controls its output within them.
+@fig commarch | Functional architecture for DC charging communication. Actual equipment may combine these functions.
+
+## Communication methods
+| System | Typical application | Method
+| IEC 61851 CP PWM | AC charging, basic control | Analogue PWM signalling
+| PLC | Higher-level communication | Power Line Communication
+| ISO 15118 | Advanced EV to EVSE communication | Digital protocol, over PLC in CCS
+| DIN SPEC 70121 | CCS DC charging | Digital protocol over PLC
+| CAN | In-vehicle networks and some charging systems | CAN bus
+| CHAdeMO | CHAdeMO DC charging | CAN-based communication
+The method depends on connector, standard, EVSE design and vehicle architecture.
+
+## Basic AC communication by CP PWM
+Conventional AC charging communicates mainly through the CP signal of Lesson 5.10: current availability, connection state, readiness and permission. If the EVSE advertises 32 A on a single-phase 230 V supply, the OBC must respect it even if it is rated at 11 kW.
+@ex Power available at the advertised current
+G: Single phase; V = 230 V; I = 32 A; power factor taken as 1.
+R: Maximum input power.
+F: P = V \times I
+S: P = 230 \times 32 = 7360\,\mathrm{W}
+A: P = 7.36\,\mathrm{kW}
+I: An 11 kW OBC cannot reach its rating on this supply. Actual power may be lower; at a power factor of 0.99 it is about 7.29 kW (Lesson 5.9).
+@end
+! Important: CP PWM gives basic availability and states. It does not carry the battery data exchange used in advanced DC charging.
+
+## Power Line Communication (PLC)
+PLC sends digital data over a conductor that also serves another purpose, using a modulated high-frequency signal. In CCS the data is coupled onto the Control Pilot path, so no separate data cable is needed. Coupling and filtering circuits separate the high-frequency data from the basic CP signal. CCS commonly uses HomePlug Green PHY (HPGP).
+
+The link process covers connection detection, signal establishment, network discovery and configuration, session establishment, parameter negotiation, charging control and monitoring, and termination.
+
+DC charging needs far more information than a PWM limit can carry: battery voltage, requested voltage and current, maximum voltage and current, battery restrictions, charger capability, progress, safety, shutdown and termination information.
+! Important: A normal CP PWM signal does not prove that PLC works. A vehicle can have correct CP voltages and still fail DC charging because the PLC link cannot be established.
+
+## ISO 15118
+ISO 15118 is a family of standards for communication between electric vehicles and charging infrastructure. Depending on edition and implementation it supports digital negotiation, parameter exchange, identification and authorization, Plug & Charge, charging schedules and energy needs, smart charging and bidirectional power transfer.
+| Term | Meaning
+| EVCC | Electric Vehicle Communication Controller, on the vehicle side
+| SECC | Supply Equipment Communication Controller, on the station side
+
+| Vehicle information | EVSE information
+| Requested voltage and current | Available voltage and current
+| Battery charging limits | Power capability
+| Required energy | Available charging power
+| Charging status | Station status
+| Termination request | Safety and operational status
+
+| Edition | Main technical focus
+| ISO 15118-2 | Earlier high-level communication for CCS, including Plug & Charge
+| ISO 15118-20 | Newer functions, including bidirectional power transfer
+Do not treat all implementations as identical. Compatibility depends on the edition, supported features and certification of both vehicle and station.
+
+## DIN SPEC 70121
+DIN SPEC 70121 is associated with digital communication for CCS DC charging. Typical parameters are target voltage and current, maximum voltage and current, readiness, charger capability and status. If the initial handshake fails, DC charging may never begin: the station can stay in initialization although the connector is inserted, the HV battery is healthy, the cable is sound and the station is powered. DC diagnosis must therefore include communication analysis, not only electrical measurement.
+
+## CHAdeMO communication
+CHAdeMO uses a CAN-based link rather than PLC. Vehicle and charger exchange battery voltage and current limits, charger voltage and current, charging requests, status and faults, and the charger controls its DC output accordingly. Possible causes of a failed session include CAN interruption, incorrect termination, a CAN-H or CAN-L fault, damaged communication contacts, a vehicle or station communication fault and permission not granted. The charger may then refuse to energize its DC output.
+
+## Charging handshake
+The handshake is the sequence of communication and safety checks performed before power is delivered. The AC sequence is shown in Lesson 5.10.
+@chain handshake | Generalized DC charging handshake. Exact order and terms depend on the protocol and manufacturer.
+Connector insertion
+Connection and safety checks :: detection, interlock, lock
+Communication initialization :: supported protocol identified
+Parameter exchange :: voltage, current, power and battery limits
+Authorization :: communication and safety conditions satisfied
+Power delivery :: output follows vehicle requirements
+Continuous monitoring
+Termination :: completion, user request or fault
+@end
+
+## Parameter negotiation
+The battery is not a fixed load. Its permitted charging conditions change with State of Charge (SoC), cell voltage, temperature, cell imbalance, State of Health (SoH), current limits, thermal-management capability and protection thresholds. The BMS determines the limits and communicates them to the charging control system.
+@ex Most restrictive current limit (simulated values)
+G: Charger 200 A; vehicle request 150 A; BMS permitted 120 A; temperature limit 100 A; battery 380 V.
+R: Charging current and power.
+F: I_{\mathrm{charge}} = \min\,(I_{\mathrm{charger}}, I_{\mathrm{request}}, I_{\mathrm{BMS}}, I_{\mathrm{temp}}) \qquad P = V \times I
+S: I_{\mathrm{charge}} = \min\,(200, 150, 120, 100) = 100\,\mathrm{A}
+S: P = 380 \times 100 = 38000\,\mathrm{W}
+A: P = 38\,\mathrm{kW}
+I: The temperature limit sets the power. The station's rated power is not necessarily the power the vehicle can accept.
+@end
+During charging the control system may monitor battery voltage and current, cell or module temperature, SoC, permitted charging power, insulation status, connector temperature where fitted, and station voltage and current. The charging equipment must operate within the negotiated limits.
+
+## Communication and thermal management
+The BMS monitors pack temperature sensors. A battery that is too cold or too hot has its charging current restricted.
+| Parameter (simulated) | Reading
+| Battery temperature | 8 °C
+| Charger available power | 150 kW
+| Vehicle maximum requested power | 90 kW
+| Temperature-limited battery power | 35 kW
+| Actual charging power | 35 kW
+The station may be fully functional: the limit comes from the battery. The vehicle may use battery heating, coolant circulation, refrigerant cooling, heat-pump operation or preconditioning. These are covered in the thermal-management lessons of this module.
+
+## Plug & Charge and authorization
+A session may need authorization even when the connector and supply work. Methods include an RFID card, a mobile application, a payment terminal, vehicle-side or fleet permission, and Plug & Charge, which authenticates the vehicle automatically by digital certificates under ISO 15118.
+@chain plugcharge | Simplified Plug & Charge sequence.
+Vehicle connects
+Communication established :: PLC and ISO 15118 session
+Vehicle presents certificate credentials
+Station and backend verify certificate and contract
+Authorization confirmed
+Safety conditions verified, charging begins
+@end
+| Element | Role
+| Contract certificate | Identifies and authenticates the charging contract
+| Provisioning certificate | Supports installing or updating contract credentials
+| Certificate Authority | Part of the certificate trust chain
+| Mobility operator | Manages the charging service and contract
+| EVCC and SECC | Vehicle-side and station-side communication
+| Charging backend | Authorization, billing and service management
+The certificate architecture depends on the implementation.
+= Common Plug & Charge faults
+- Expired certificate or invalid certificate chain.
+- Incorrect certificate provisioning.
+- Incorrect vehicle date or time affecting validation.
+- Vehicle and EVSE compatibility or configuration problems.
+- Backend or network failure, or contract authorization refused.
+A Plug & Charge failure does not by itself indicate a battery or HV power fault, or a defective vehicle controller. If another method such as RFID works, the basic power path is probably operational, although this does not prove every subsystem healthy.
+! Security: Protect certificate credentials and security-related information, and never bypass authentication.
+
+## Station communication: ISO 15118 and OCPP
+| Station component | Responsibility
+| EVSE controller | Coordinates station operation
+| Communication controller and PLC modem | Vehicle communication
+| Power modules | Convert and regulate power
+| Contactors | Connect or disconnect charging power
+| Current and voltage sensors | Monitor output
+| Insulation monitoring | Monitors insulation, where fitted
+| Cooling system | Cools power modules and cables
+| Backend interface | Links the station to management systems
+The Open Charge Point Protocol (OCPP) is widely used between station and operator for session management, remote start and stop, status and fault reporting, authorization and configuration.
+| Feature | ISO 15118 | OCPP
+| Link | Vehicle to EVSE | EVSE to backend
+| Purpose | Charging session communication | Charging station management
+| Endpoints | EVCC and SECC | Station and backend system
+These are separate diagnostic layers. Either can work while the other fails.
+
+## Communication faults
+| Fault or symptom | Possible effect | Diagnostic direction
+| CP signal failure | EVSE does not recognise vehicle | CP circuit and waveform
+| PLC link failure | CCS handshake fails | PLC modem, CP path, coupling, initialization
+| CAN fault | CHAdeMO charging fails | Wiring, termination, controllers
+| Communication timeout | Stops during initialization | Signal integrity, protocol response
+| Incorrect charging parameter | Charging restricted | BMS limits, EVCC and SECC data
+| Authentication failure | Authorization rejected | Certificates, backend, station configuration
+| Network interruption | Session cannot start | EVSE network and infrastructure
+| Software incompatibility | Some chargers fail | Compatibility, software revisions
+| Thermal limit | Reduced power | Battery temperature and thermal system
+
+## Diagnostic strategy
+Diagnose systematically before replacing an OBC or battery.
+1. Identify the charging type: AC, CCS DC, CHAdeMO or other.
+2. Identify the failure stage: detection, CP transition, communication initialization, authentication, parameter exchange, authorization, power delivery or continuous charging.
+3. Scan all relevant modules. Record DTC number and description, status, occurrence count and freeze-frame data before clearing.
+4. Examine live data: EVSE connection, CP state, PLC and session status, authorization, requested and actual voltage and current, battery charge-power limit and temperature, and termination reason. Retrieve EVSE logs where available.
+5. Inspect connector, inlet, communication terminals and wiring for corrosion, water, terminal damage or poor retention, contamination and heat damage.
+6. Compare equipment using the table below.
+7. Test the relevant circuit by the OEM procedure: CP voltage and PWM, PLC status, CAN-H and CAN-L, pins, continuity and shorts, controller power and grounds, and termination.
+8. Verify: initialization completes, authorization is given, requests are valid, power is reasonable, the session stays stable and terminates normally, and no DTC returns.
+| Comparison result | What it suggests
+| Vehicle charges on another station | Suspect the first EVSE or station compatibility
+| Vehicle fails on several compatible stations | Vehicle-side fault more likely
+| Several vehicles fail on one station | Station-side fault more likely
+| AC works but DC fails | Investigate DC-specific communication and power path
+These results direct the next step; they do not prove the root cause.
+
+## When an AC session will not start
+1. Confirm connector condition and compatibility.
+2. Scan charging-related ECUs for DTCs.
+3. Check the CP voltage state and PWM.
+4. Check PP resistance and cable coding where applicable.
+5. Verify connector locking status.
+6. Check authorization and charging permissions.
+7. Review BMS charging limits and battery temperature.
+8. Verify EVSE status and protective conditions.
+9. Compare live data with OEM specifications.
+| Symptom | Initial investigation
+| Vehicle not detected | Connector, PP and CP circuits
+| Detected but charging does not start | CP state, readiness and authorization
+| Charging current restricted | PWM advertisement, cable rating, OBC limit
+| Charging starts and stops | CP stability, protection events, communication
+| DC handshake fails | PLC or CAN communication, charger and vehicle records
+| Intermittent failure | Connector movement, terminals, signal integrity, event records
+Authorization and electrical readiness are separate requirements: an authorized session can still fail through a communication, connector, battery or protection problem.
+! Safety: CP and PP are low-voltage circuits inside equipment that also carries mains and HV. Never bridge CP or PP to force charging.
+
+## Workshop case: DC charging communication failure
+Simulated data and findings. The vehicle connects to a DC fast charger, charging never starts and the charger shows "Vehicle communication error".
+| Parameter | Result
+| Connector inserted and locked | Yes
+| CP connection state | Connected
+| PLC initialization | Failed
+| DC output voltage | Not enabled
+| DC charging current | 0 A
+| Battery DTCs | None detected initially
+The physical connection exists but initialization has not completed, so the station withholds DC power. Do not assume a battery, inverter or contactor fault. The technician checks charging DTCs and PLC status, tries another compatible station, inspects the inlet and CP path, checks communication wiring and the EVCC power supply and ground, and reviews software-related faults.
+
+The vehicle charges normally elsewhere, while initialization repeatedly fails at the original station, where station-side testing finds an intermittent fault. Simulated root cause: charging station communication failure. After repair, PLC initializes, parameters are exchanged, authorization is given and charging is stable. A link failure alone does not prove that the vehicle's PLC modem has failed.
+! Safety: DC charging equipment contains hazardous voltage and stored energy. Do not open or probe power modules, contactors or DC output circuits unless trained, authorized and equipped. Never put an ordinary oscilloscope probe on an HV conductor.
+= Key technician points
+- CP PWM gives basic AC control and current availability.
+- PLC carries higher-level digital communication in CCS.
+- ISO 15118 covers vehicle-to-EVSE communication, including supported Plug & Charge.
+- CHAdeMO communicates by CAN.
+- A communication failure can stop charging while battery and power hardware are healthy.
+
+# 5.13 | Charging Interlocks
+A charging interlock is a safety control that prevents charging, connector release or HV energization unless specified conditions are met. It guards against disconnection while hazardous conditions exist, unsafe energization, charging with an unsecured connector or failed lock, continuing after a safety fault, and exposure to hazardous voltage. It is not necessarily one switch: mechanical locking, electrical switches, control logic, communication and HV switching act together.
+
+## Why interlocks are necessary
+DC fast charging can involve several hundred volts and hundreds of amperes. Separating a high-current DC connection under load can cause arcing, contact damage, burns, electric shock, fire and damage to charger and vehicle.
+! Safety principle: Control the power before physical disconnection. Current must be stopped or reduced and the required safety conditions confirmed before release.
+
+## Interlock components
+| Component | Function
+| Connector lock actuator | Mechanically secures the connector
+| Lock position sensor | Confirms locked or unlocked position
+| Connector detection switch | Detects insertion
+| CP circuit | Communicates connection and readiness
+| Charging ECU | Supervises charging
+| BMS | Determines battery permission and limits
+| HV contactors | Connect or isolate the battery HV circuit
+| EVSE contactors | Control supply to the charging conductors
+| HVIL | Monitors continuity of designated HV interlock circuits, where fitted
+| Emergency stop | Interrupts charging, where fitted
+
+## Connector locking
+The lock prevents accidental removal during a session. It typically comprises a locking pin, actuator motor or solenoid, position sensor, latch, detection circuit and control module.
+@chain locking | Connector locking sequence.
+Connector inserted and detected
+Vehicle and EVSE checks performed
+Lock actuator commanded
+Lock position confirmed
+Charging authorization permitted
+Charging session begins
+@end
+
+## Interlock logic
+@fig logic | Simplified interlock logic. Real state machines and checks vary.
+Conditions may include connector insertion, confirmed lock, valid CP state, valid communication, acceptable protective earth, passed isolation monitoring, acceptable HV circuit conditions, no critical fault, battery permission and healthy EVSE protection.
+
+## Interlocks in AC and DC charging
+In AC charging the connector is detected, CP communication begins, the lock is commanded where applicable, confirmation and conditions are checked, permission is established, AC is enabled and the OBC begins charging. If the lock is not confirmed, the vehicle may refuse to start, warn the driver, store a lock DTC, retry or disable charging until corrected. A connector that looks fully inserted can still fail the detection or locking condition.
+
+DC charging adds tighter coordination because the station delivers high-voltage DC directly.
+@chain dclock | Simplified DC charging interlock sequence.
+Connector detected and lock engaged
+Lock confirmed
+Communication established, limits exchanged
+Safety and insulation checks
+Charging permission granted
+Power circuit enabled, DC charging begins
+@end
+For applicable DC systems the connector must stay locked while hazardous voltage is present. IEC 61851-23 addresses connector retention, voltage-related unlocking conditions and safety controls for DC charging.
+
+## Mechanical and electrical interlocks
+| Mechanical interlock | Electrical interlock
+| Physically restricts movement or access | Uses switches, sensors or signals to permit or inhibit operation
+| Locking pin, latch, release restraint | Lock-position microswitch, detection switch, interlock signal, safety relay input
+Many systems use both: the mechanism retains the connector and the circuit proves it to the controller.
+
+## Connector lock and HVIL are different systems
+| Charging connector interlock | High-Voltage Interlock Loop (HVIL)
+| Controls connector retention or charging permission | Monitors continuity of designated HV safety circuits
+| Prevents unsafe connector release | Detects opening of monitored HV components or connectors
+| Associated with inlet, plug and lock | Associated with HV components, connectors and covers
+| May use actuator and position sensor | Often a low-voltage monitoring circuit
+| Can inhibit charging | May shut down HV or inhibit contactor closing
+A vehicle may have a normal CP signal, valid communication and a healthy battery and still refuse to charge because a separate interlock condition is not met.
+
+## Command and feedback
+The charging ECU commands the actuator, the actuator moves the pin, and the position sensor reports the actual position. A command does not prove movement.
+@fig feedback | Lock command and position feedback loop.
+| Command | Feedback | Interpretation
+| Lock | Locked | Expected result
+| Lock | Unlocked | Locking failure
+| Lock | Unknown | Sensor or feedback circuit problem
+| Unlock | Locked | Unlocking failure or mechanical jam
+Possible causes include actuator motor failure, broken pin, obstruction, ice or debris, damaged housing, failed sensor, open circuit, low supply voltage and ECU driver failure. Separate mechanical faults from feedback faults.
+
+## Interlock faults
+| Fault | Possible cause | Vehicle symptom
+| Actuator does not operate | Motor failure, open circuit, supply fault | Charging prevented
+| Lock position not confirmed | Sensor or wiring fault | Charging inhibited
+| Connector does not lock | Obstruction, damaged pin | Charging cannot start
+| Connector stays locked | Actuator jam, control fault | Cannot release normally
+| Connector not detected | PP or CP fault, inlet damage | EV not recognised
+| Interlock circuit open | Broken wire, open connector | HV or charging disabled
+| Interlock circuit short | Wiring damage, contamination | Safety fault detected
+| Lock feedback intermittent | Loose terminal, unstable sensor | Charging interruptions
+| No ECU command | Software condition, ECU fault | Lock never actuates
+| Actuator overload | Mechanical binding | Lock timeout or DTC
+
+## Diagnostic procedure
+1. Confirm the complaint: cannot insert, does not lock, locks but does not charge, stops unexpectedly, stays locked, or cannot be released.
+2. Scan the charging control, inlet or lock, EVSE communication, BMS, vehicle control and HV control modules. Record DTCs and freeze-frame data.
+3. Inspect for foreign material, dirt, damage, bent locking surfaces, water, corrosion, damaged pin, cable strain and obstruction. Do not force the connector or lock.
+4. Compare live data: connector detected, lock command, lock feedback matching the command, authorization, interlock status, CP state and session status.
+5. By OEM procedure, confirm that the ECU commands the lock, the actuator receives supply and operates, the pin moves and the sensor reports the true position.
+6. Test actuator supply and ground, command and feedback signals, continuity, shorts and terminals. De-energize as required before resistance or continuity tests.
+7. Repair the cause: terminal, wiring, actuator, sensor, inlet, obstruction, or software and calibration where applicable.
+8. Verify detection, locking, feedback, authorization, charging start and stop, release by the OEM procedure and no returning DTCs.
+
+## Workshop case: connector lock failure
+Simulated data. The cable connects but charging will not begin.
+| Parameter | Result
+| Connector detected | Yes
+| CP state | Connected
+| Charging communication | Normal
+| Lock command | Lock
+| Lock feedback | Unlocked
+| Charging authorization | Denied
+| AC charging current | 0 A
+Presence and communication are normal, but the lock is not confirmed. The technician checks lock DTCs, inspects the mechanism, checks actuator power and ground, observes command and feedback, looks for obstruction and tests the feedback circuit. The actuator receives the command but the pin does not reach position. Simulated root cause: mechanically jammed locking mechanism. The inlet lock assembly is repaired or replaced to OEM requirements. Verification: correct lock operation and confirmation, normal CP, authorization, charging, normal release and no returning DTCs.
+
+## Fail-safe logic
+When a required safety condition cannot be confirmed, charging is prevented or stopped according to the design.
+| Connector | Lock | Safety conditions | Charging permission
+| Disconnected | Unlocked | Not satisfied | No
+| Connected | Unlocked | Satisfied | Normally no
+| Connected | Locked | Not satisfied | No
+| Connected | Locked | Satisfied | Yes, if all other conditions are met
+| Connected | Feedback fault | Unknown | Inhibited or terminated by design
+= Key technician points
+- An interlock is a safety mechanism, not a convenience feature.
+- A command does not prove that the lock moved; feedback matters.
+- CP communication can be normal while the interlock is faulty.
+- HVIL and the connector lock are different systems.
+- Never bypass, defeat or force a charging safety interlock.
+- Follow OEM procedures for diagnosis, release and repair.
+
+# 5.14 | Charging Contactors
+A charging contactor is an electrically controlled switch that connects or disconnects a power circuit during charging. It may be in the EVSE, the vehicle charging system, the HV battery system or DC charger power equipment. It is engineered for its rated voltage, current, switching duty, endurance and ability to interrupt the specified load.
+
+## Contactor and relay
+| Feature | General-purpose relay | HV contactor
+| Application | Control and low-power switching | High-voltage, high-current switching
+| Contacts | General switching | Designed for specified HV duty
+| Arc management | Limited | Often has arc-control features
+| Voltage | Low or moderate | May switch hundreds of volts DC
+| Current | Depends on design | Substantial power circuits
+| Isolation | Application dependent | Specified HV isolation
+| DC interruption | Limited by rating | Designed for specified DC conditions
+! Important: Never substitute a low-voltage relay for an HV contactor unless explicitly approved for that application.
+
+## Charging architectures
+In AC charging the EVSE supplies AC and the OBC converts it. Switching and protection may be at the EVSE, inlet, OBC or battery, depending on design. In DC fast charging the external charger converts AC to DC and the vehicle routes it to the battery through HV charging switching: the main battery contactors on some vehicles, additional contactors on others. Both power paths are shown in Lessons 5.7 and 5.8.
+
+## Construction and operation
+| Component | Function
+| Electromagnetic coil | Produces magnetic force
+| Armature | Moves when the coil is energized
+| Main contacts | Carry the power current
+| Contact springs | Maintain contact pressure
+| Return spring | Restores the default position
+| Arc chamber | Controls and extinguishes the arc
+| Magnetic blowout | Drives the arc away from the contacts, where fitted
+| Sealed housing | Environmental and electrical protection
+| Auxiliary contacts | Status feedback, where fitted
+@fig contactor | Functional diagram of a contactor: a low-voltage coil circuit operating HV main contacts.
+Energizing the coil produces a magnetic field that pulls the armature against the spring and closes the main contacts. De-energizing lets the spring separate them. A contactor cannot necessarily interrupt every fault current, so fuse and protection coordination is essential.
+
+## Coil circuit
+The coil is usually driven from the low-voltage (12 V or 24 V) system.
+@eq I = \frac{V}{R} \qquad P = V \times I
+@where I = coil current (A); V = coil voltage (V); R = coil resistance (Ω); P = coil power (W)
+@ex Coil current and power (illustrative, not a specification)
+G: V = 12 V; R = 60 Ω.
+R: Steady coil current and power.
+F: I = \frac{V}{R} \qquad P = V \times I
+S: I = \frac{12}{60} = 0.2\,\mathrm{A}
+S: P = 12 \times 0.2 = 2.4\,\mathrm{W}
+A: I = 200\,\mathrm{mA} \qquad P = 2.4\,\mathrm{W}
+I: Real coil current depends on coil design, temperature, internal electronics and operating conditions.
+@end
+
+## Why DC switching is difficult
+AC current passes through zero periodically, which helps extinguish an arc. DC has no natural zero, so an arc can persist after the contacts part. As the contacts separate the contact area falls, current continues, an arc forms and produces intense heat, and arc-control features must extinguish it before the circuit is interrupted. Switching beyond rating can cause erosion, welding, material transfer, carbonization, overheating, housing damage or failure to interrupt.
+
+## Ratings and selection
+| Rating | Meaning
+| Rated voltage | Maximum voltage under specified conditions
+| Rated current | Current carried under specified conditions
+| Making capacity | Ability to close onto a specified load
+| Breaking capacity | Ability to interrupt a specified current and voltage
+| Coil voltage and power | Control supply required and power consumed
+| Electrical life | Switching operations under defined conditions
+| Mechanical life | Mechanical operations under defined conditions
+| Temperature range | Permitted operating temperature
+| Polarity | Direction-dependent requirements, where applicable
+! Important: A 300 A contactor is not automatically suitable for every 300 A circuit. Voltage, AC or DC, circuit inductance, current at opening, fault current, switching frequency, ambient temperature, cooling, terminal and busbar temperature and polarity all matter.
+
+## AC charging contactors
+@chain acsw | Typical AC charging switching sequence. Architecture dependent.
+Connector detected, CP state recognised
+EVSE protection checks
+Vehicle charging permission
+EVSE power contactor closes
+AC supplied to the vehicle
+OBC converts and battery charging begins
+@end
+| Fault | Possible symptom
+| Fails to close | No AC supply to OBC
+| Coil open circuit | No operation when commanded
+| Low coil voltage | Unreliable operation
+| Worn main contacts | Voltage drop or overheating
+| Welded contacts | Power present when it should be off
+| Auxiliary feedback fault | Incorrect status reported
+
+## DC fast-charging contactors
+Control depends on communication, battery voltage, current, insulation monitoring, HV safety conditions, battery permission, feedback and session state.
+@chain dcsw | Typical DC charging contactor sequence.
+Connector inserted and locked
+Communication initialized, parameters exchanged
+Isolation and safety checks
+Required vehicle switching sequence
+Charger output coordinated
+Charging current established and monitored
+@end
+Inserting the connector is never by itself sufficient reason to close a DC charging contactor.
+
+## Precharge coordination
+Precharge reduces the voltage difference across capacitive loads before the main contactor closes, limiting inrush current.
+@fig precharge | Basic precharge principle. Not the circuit of any particular vehicle.
+@eq I = \frac{\Delta V}{R}
+@where I = precharge current (A); ΔV = voltage difference across the resistor (V); R = precharge resistance (Ω)
+@ex Initial precharge current (illustrative)
+G: Source 400 V; capacitor initially discharged; R = 100 Ω.
+R: Initial current.
+F: I = \frac{\Delta V}{R}
+S: I = \frac{400}{100}
+A: I = 4\,\mathrm{A}
+I: This is the idealised initial value. As the capacitor charges, the voltage difference and current fall.
+@end
+The basic sequence is: main contactors open, precharge path enabled, capacitor voltage rises, difference falls, completion confirmed, main contactor closes, precharge path disabled. Precharge differs between architectures: do not assume the traction inverter sequence is the charging inlet sequence.
+
+## Feedback and welded contacts
+Controllers check the actual state using auxiliary contacts, voltage, current or other methods.
+| Command | Actual state | Interpretation
+| Off | Open | Expected
+| On | Closed | Expected
+| On | Open | Failed to close, or feedback fault
+| Off | Closed | Possible welded contacts or feedback fault
+Without monitoring a controller could assume isolation while the contacts remain closed, which is hazardous during shutdown, charge termination, service isolation, crash response and fault shutdown.
+
+A welded contactor has main contacts fused together. Causes include excessive switching or inrush current, operation outside rating, high contact temperature, erosion, arc damage, faulty precharge and mechanical failure. Symptoms include HV present when the contactor should be open, feedback not matching command, refusal to reach a safe state, abnormal charge termination, stuck or welded DTCs, refusal to restart after charging and failure to achieve isolation.
+! Diagnostic principle: A contactor commanded OFF does not automatically mean that HV is isolated. Verify by the OEM isolation procedure with approved equipment.
+
+## Failure modes
+| Failure | Electrical effect | Vehicle symptom
+| Coil open circuit | No magnetic force | Does not close
+| Coil short circuit | Excessive coil current | Driver protection or ECU shutdown
+| Low coil voltage | Weak operation | Intermittent operation
+| Worn contacts | Higher resistance | Voltage drop and heating
+| Welded contacts | Circuit stays connected | HV isolation failure
+| Fails to close | Open power path | No charging
+| Feedback failure | Wrong state information | Inhibited charging or DTC
+| Mechanical jam | Armature restricted | Switching failure
+| Terminal overheating | Higher resistance and heat | Thermal damage or interruption
+| Arc damage | Contact degradation | Switching failure
+
+## Diagnostic procedure
+1. Identify the system: AC or DC charging, EVSE switching, battery or dedicated charging contactors, or feedback circuits.
+2. Retrieve DTCs from the BMS, charging control, OBC, EV control, HV distribution and contactor control systems, with freeze-frame data.
+3. Read live data: command, feedback, coil voltage and current where monitored, HV bus and battery voltage, precharge status and voltage difference, charging permission and current.
+4. Evaluate the command. Is closure requested, withheld or interrupted, and is an inhibit reason reported? If not commanded, the fault may be upstream of the contactor.
+5. Compare command and feedback. On with feedback off: check failure to close, control circuit, coil or mechanism. Off with feedback on: check welding, mechanics or feedback circuit. Intermittent: check sensor, auxiliary contacts, terminals and wiring.
+6. By the OEM procedure, check control supply, ground, wiring, connectors, coil specification, feedback circuit, HV terminals and busbars, and precharge. Never energize or force HV contactors outside the manufacturer's procedure.
+7. Verify correct operation and feedback, precharge where applicable, authorization, current and voltage, no returning DTCs and correct shutdown.
+
+## Workshop case: DC charging contactor does not close
+Simulated data. Communication completes but charging does not start.
+| Parameter | Reading
+| Connector detected | Yes
+| Charging communication | Completed
+| Battery charging permission | Yes
+| Contactor close command | On
+| Contactor feedback | Off
+| Battery voltage | 356 V
+| DC charging current | 0 A
+| Relevant DTC | Contactor closing failure
+Closure is requested but the expected feedback is absent. Candidates include the coil, control supply, wiring, mechanism, feedback circuit and driver. The technician checks control supply, ground or return, command signal, coil, feedback circuit and terminals. Simulated root cause: open circuit in the coil control circuit; the contactor is sound but the coil receives no current. After the OEM wiring repair the contactor operates, feedback agrees, DC current flows, charging is stable and the DTC does not return.
+
+## Contactor safety rules
+- Follow the OEM HV de-energization procedure.
+- Use the required PPE and approved test equipment.
+- Observe the isolation and waiting time.
+- Verify absence of voltage by the approved method.
+- Never assume contactors are open because the vehicle is off.
+- Never bypass a contactor or interlock to force charging.
+- Never manually force HV contactors outside an OEM-approved procedure.
+- Treat welded-contact faults as potentially hazardous.
+- Use OEM procedures for precharge, contactor testing and HV re-energization.
+! Key point: A charging failure does not automatically mean a defective contactor. Check command, supply, control circuit, feedback and power path in turn.

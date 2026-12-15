@@ -1,0 +1,398 @@
+"""Module 5 builder: lesson text files -> flowables -> PDF. Usage: python3 build.py TASK FIRSTFILE..."""
+import sys,os,re
+from common import *
+from common import _canvas,_save
+import numpy as np
+from reportlab.platypus import CondPageBreak
+def fig_wave():
+    fig=plt.figure(figsize=(W_IN,1.9)); ax=fig.add_axes([0.1,0.18,0.87,0.70])
+    t=np.linspace(0,40,800); v=325*np.sin(2*np.pi*50*t/1000)
+    ax.plot(t,v,color=G,lw=1.3)
+    for y,l,c,ls in [(325,'±325 V peak',O,'--'),(230,'230 V RMS','#444444',':'),(-325,None,O,'--')]:
+        ax.axhline(y,color=c,lw=0.8,ls=ls,label=l)
+    ax.legend(fontsize=6,loc='lower center',bbox_to_anchor=(0.5,1.0),ncol=2,frameon=False)
+    ax.axhline(0,color='#888888',lw=0.6); ax.set_ylim(-430,430); ax.set_xlim(0,40)
+    ax.set_xlabel('Time (ms)',fontsize=6.5); ax.set_ylabel('Voltage (V)',fontsize=6.5); ax.tick_params(labelsize=6)
+    return _save(fig,'wave')
+import xml.sax.saxutils as X
+def subs(t): return re.sub(r'\b([A-Za-z])_(\{?)([A-Za-z]+)',r'\1<sub>\3</sub>',X.escape(t))
+esc=subs; gen.esc=subs
+import common; common.esc=subs
+def fig_curve():
+    fig=plt.figure(figsize=(W_IN,1.9)); ax=fig.add_axes([0.1,0.19,0.87,0.77])
+    x=[10,20,30,40,50,60,70,80,90,100]; y=[130,150,150,145,135,120,100,75,45,18]
+    ax.plot(x,y,color=G,lw=1.4,marker='o',ms=3,mfc=O,mec=O)
+    for a,b in zip(x,y): ax.text(a,b+8,str(b),ha='center',fontsize=5.8)
+    ax.set_ylim(0,180); ax.set_xlim(5,105); ax.set_xticks(x); ax.grid(alpha=.3)
+    ax.set_xlabel('State of charge (%)',fontsize=6.5); ax.set_ylabel('Charging power (kW)',fontsize=6.5); ax.tick_params(labelsize=6)
+    return _save(fig,'curve')
+def lbl(ax,x,y,t,fs=6.4,**k): ax.text(x,y,t,fontsize=fs,ha=k.pop('ha','center'),va=k.pop('va','center'),**k)
+def ln(ax,pts,c='#222222',lw=1,**k): ax.plot([p[0] for p in pts],[p[1] for p in pts],color=c,lw=lw,**k)
+def res(ax,x,y,h,w=5):
+    ax.add_patch(plt.Rectangle((x-w/2,y),w,h,fc='white',ec='#222222',lw=1))
+def earth(ax,x,y):
+    ln(ax,[(x,y),(x,y-4)])
+    for i,d in enumerate((5,3.2,1.5)): ln(ax,[(x-d,y-4-i*3),(x+d,y-4-i*3)])
+def switch(ax,a,b,y):
+    ln(ax,[(a,y),(b-1,y+9)]); ax.plot([a,b],[y,y],'o',ms=3,mfc='white',mec='#222222')
+def cpcircuit():
+    fig,ax=_canvas(2.3)
+    box(ax,1,30,31,66,'',fill='white'); lbl(ax,16.5,90,'EVSE',7.5,fontweight='bold',color=G)
+    box(ax,4,54,13,22,'±12 V\n1 kHz\nPWM',fs=6.4); ln(ax,[(17,65),(20,65)]); ax.add_patch(plt.Rectangle((20,61.5),8,7,fc='white',ec='#222222',lw=1)); lbl(ax,24,55,'series\nresistor',5.8)
+    ln(ax,[(28,65),(72,65)],G,1.6); lbl(ax,50,71,'CP conductor',6.6,color=G,fontweight='bold'); lbl(ax,50,59,'connector and inlet',6)
+    box(ax,60,30,39,66,'',fill='white'); lbl(ax,79.5,90,'Vehicle',7.5,fontweight='bold',color=G)
+    ax.add_patch(plt.Polygon([(72,69),(72,61),(78,65)],fc='#222222')); ln(ax,[(78,60.5),(78,69.5)]); lbl(ax,75,75,'diode',6)
+    ln(ax,[(78,65),(93,65)]); ln(ax,[(83,65),(83,55)]); res(ax,83,40,15); lbl(ax,77,47,'R1',6.2)
+    ln(ax,[(93,65),(93,56)]); res(ax,93,41,15); lbl(ax,87.8,48,'R2',6.2); ln(ax,[(93,41),(93,38)]); ax.plot([93,93],[38,34],'o',ms=3,mfc='white',mec='#222222'); ln(ax,[(93,34),(97,37.5)])
+    ln(ax,[(83,40),(83,20)]); ln(ax,[(93,34),(93,20),(16,20),(16,54)]); lbl(ax,50,24,'Protective earth (PE) return',6.2)
+    earth(ax,50,20); lbl(ax,79,10,'Switch closed by the vehicle\nadds R2: State B to State C',5.8)
+    return _save(fig,'cpcircuit')
+def pwm():
+    fig,axs=plt.subplots(2,1,figsize=(W_IN,2.3),sharex=True)
+    for ax,d in zip(axs,(0.25,0.5)):
+        t=np.linspace(0,3,3000,endpoint=False); v=np.where((t%1)<d,12,-12)
+        ax.plot(t,v,color=G,lw=1.2); ax.set_ylim(-16,16); ax.set_yticks([-12,0,12]); ax.tick_params(labelsize=6); ax.grid(alpha=.3); ax.set_ylabel('V',fontsize=6.5)
+        ax.set_title('D = %d %%  (high %.2f ms of 1 ms)'%(d*100,d),fontsize=6.5)
+    axs[1].set_xlabel('Time (ms)',fontsize=6.5); fig.tight_layout(pad=0.4)
+    return _save(fig,'pwm')
+def duty():
+    fig=plt.figure(figsize=(W_IN,1.9)); ax=fig.add_axes([0.11,0.19,0.86,0.76])
+    a=np.linspace(10,85,50); b=np.linspace(85.01,96,30)
+    ax.plot(a,0.6*a,color=G,lw=1.5,label='0.6 × D'); ax.plot(b,2.5*(b-64),color=O,lw=1.5,label='2.5 × (D − 64)')
+    for x,y,dx in [(10,6,0),(25,15,0),(50,30,0),(80,48,-3),(96,80,-4)]:
+        ax.plot(x,y,'o',ms=3,color='#222222'); ax.text(x+dx,y+4,'%g A'%y,fontsize=5.8,ha='center')
+    ax.set_xlim(0,100); ax.set_ylim(0,92); ax.set_xticks([10,25,50,85,96]); ax.grid(alpha=.3); ax.legend(fontsize=6,frameon=False)
+    ax.set_xlabel('Duty cycle D (%)',fontsize=6.5); ax.set_ylabel('Advertised current (A)',fontsize=6.5); ax.tick_params(labelsize=6)
+    return _save(fig,'duty')
+def states():
+    fig=plt.figure(figsize=(W_IN,1.8)); ax=fig.add_axes([0.11,0.06,0.86,0.9])
+    ax.step([0,1,2,3],[12,9,6,6],where='post',color=G,lw=1.6)
+    for x,y,t in [(0.5,12,'State A: +12 V\nnot connected'),(1.5,9,'State B: +9 V\nconnected'),(2.5,6,'State C: +6 V\nready')]:
+        ax.text(x,y+0.6,t,ha='center',fontsize=6.2)
+    ax.set_xlim(0,3); ax.set_ylim(0,16); ax.set_yticks([0,3,6,9,12]); ax.set_xticks([]); ax.grid(axis='y',alpha=.3)
+    ax.set_ylabel('Positive CP level (V)',fontsize=6.5); ax.tick_params(labelsize=6)
+    return _save(fig,'states')
+def ppcircuit():
+    fig,ax=_canvas(1.7)
+    box(ax,2,20,36,70,'',fill='white'); lbl(ax,20,82,'EVSE or vehicle',7,fontweight='bold',color=G); box(ax,6,45,26,24,'Controller reads\nresistance',fs=6.4)
+    box(ax,60,8,38,84,'',fill='white'); lbl(ax,79,84,'Cable connector',7,fontweight='bold',color=G)
+    ln(ax,[(32,62),(80,62)],G,1.6); lbl(ax,49,68,'PP contact',6.6,color=G,fontweight='bold')
+    ln(ax,[(80,62),(80,54)]); res(ax,80,32,22); lbl(ax,90,43,'coding\nresistor',6)
+    ln(ax,[(80,32),(80,24),(19,24),(19,45)]); lbl(ax,49,29,'PE reference',6.4); earth(ax,49,24)
+    return _save(fig,'ppcircuit')
+def commarch():
+    fig,ax=_canvas(2.9)
+    box(ax,8,74,84,24,'DC charging station\nstation controller (SECC) · power modules\nvoltage and current control',fs=6.8)
+    box(ax,8,45,84,16,'Vehicle communication controller (EVCC)',fs=7,bold=True)
+    box(ax,8,4,84,28,'Vehicle control systems\nBMS · charging ECU · HV control\nthermal management',fs=6.8)
+    arrow(ax,(44,74),(44,61)); arrow(ax,(56,61),(56,74)); lbl(ax,73,67.5,'charging cable:\nCP / PLC',6.2)
+    arrow(ax,(44,45),(44,32)); arrow(ax,(56,32),(56,45)); lbl(ax,73,38.5,'vehicle\nnetwork',6.2)
+    return _save(fig,'commarch')
+def logic():
+    fig,ax=_canvas(2.7); qs=['Connector detected?','Lock confirmed?','Communication valid?','Safety conditions valid?']
+    y=84
+    for i,q in enumerate(qs):
+        box(ax,6,y,52,12,q,fs=6.8); arrow(ax,(58,y+6),(68,y+6),O); lbl(ax,63,y+9,'No',6); box(ax,68,y,30,12,'Charging disabled',fill='#FFF4E5',edge=O,fs=6.4)
+        arrow(ax,(32,y),(32,y-7)); lbl(ax,36,y-3.5,'Yes',6); y-=19
+    box(ax,6,y+2,52,10,'Charging permitted',fill=G,color='white',fs=7,bold=True)
+    return _save(fig,'logic')
+def feedback():
+    fig,ax=_canvas(1.6)
+    box(ax,2,35,26,32,'Charging ECU',fs=7,bold=True); box(ax,38,66,26,28,'Lock actuator',fs=7); box(ax,72,35,26,32,'Locking pin',fs=7); box(ax,38,6,26,28,'Position sensor',fs=7)
+    arrow(ax,(20,67),(38,80)); lbl(ax,19,82,'command',6.2); arrow(ax,(64,80),(82,67)); lbl(ax,82,82,'movement',6.2)
+    arrow(ax,(82,35),(64,20)); lbl(ax,83,19,'position',6.2); arrow(ax,(38,20),(20,35)); lbl(ax,18,19,'feedback',6.2)
+    return _save(fig,'feedback')
+def contactor():
+    fig,ax=_canvas(1.9)
+    lbl(ax,20,95,'Coil circuit (12 V or 24 V)',6.8,fontweight='bold',color=G); lbl(ax,77,95,'HV power circuit',6.8,fontweight='bold',color=G)
+    box(ax,3,62,30,18,'Control ECU driver',fs=6.6); box(ax,3,20,30,20,'Coil',fs=7,bold=True)
+    ln(ax,[(12,62),(12,40)]); ln(ax,[(24,40),(24,62)])
+    ln(ax,[(33,30),(76,30),(76,52)],'#777777',1,ls='--'); lbl(ax,54,23,'magnetic force moves armature',6)
+    ln(ax,[(52,56),(66,56)],O,2); ln(ax,[(88,56),(98,56)],O,2); switch(ax,66,88,56)
+    lbl(ax,58,48,'from\nsource',6); lbl(ax,94,48,'to load',6); lbl(ax,77,73,'main contacts (shown open)',6)
+    return _save(fig,'contactor')
+def precharge():
+    fig,ax=_canvas(2.0)
+    box(ax,2,22,16,52,'HV\nbattery',fs=7,bold=True)
+    ln(ax,[(10,74),(10,82),(30,82)],O,1.8); switch(ax,30,46,82); ln(ax,[(46,82),(88,82),(88,60)],O,1.8); lbl(ax,38,95,'main contactor',6.2)
+    ln(ax,[(22,82),(22,58),(28,58)]); switch(ax,28,40,58); ln(ax,[(40,58),(46,58)]); ax.add_patch(plt.Rectangle((46,54),14,8,fc='white',ec='#222222',lw=1)); ln(ax,[(60,58),(68,58),(68,82)])
+    lbl(ax,34,48,'precharge\nswitch',6); lbl(ax,53,48,'precharge\nresistor R',6)
+    ln(ax,[(82,60),(94,60)],lw=1.6); ln(ax,[(82,52),(94,52)],lw=1.6); ln(ax,[(88,52),(88,14),(10,14),(10,22)]); lbl(ax,72,38,'DC-link\ncapacitor',6.2)
+    for x,y in [(22,82),(68,82)]: ax.plot(x,y,'o',ms=3,color='#222222')
+    return _save(fig,'precharge')
+def limits():
+    fig,ax=_canvas(2.4)
+    for i,(t) in enumerate(['EVSE and grid\nrating, sharing, derating','Cable and connector\ncurrent and temperature','OBC (AC only)\nrating, phases','Battery and BMS\nSoC, temperature, cell voltage']):
+        y=76-i*25; box(ax,2,y,50,20,t,fs=6.6); arrow(ax,(52,y+10),(66,50))
+    box(ax,66,35,32,30,'Actual charging\npower =\nsmallest limit',fill=G,color='white',fs=7.2,bold=True)
+    return _save(fig,'limits')
+def cccv():
+    fig=plt.figure(figsize=(W_IN,1.8)); ax=fig.add_axes([0.07,0.13,0.9,0.84])
+    t=np.linspace(0,10,400); k=5.5
+    v=np.where(t<k,0.45+0.4*(t/k)**0.7,0.85); i=np.where(t<k,0.7,0.7*np.exp(-(t-k)/1.8))
+    ax.plot(t,v,color=G,lw=1.5,label='cell voltage'); ax.plot(t,i,color=O,lw=1.5,label='current'); ax.axvline(k,color='#888888',ls=':',lw=1)
+    ax.text(k/2,0.95,'constant current',ha='center',fontsize=6.4); ax.text((k+10)/2,0.95,'constant voltage',ha='center',fontsize=6.4)
+    ax.set_xlim(0,10); ax.set_ylim(0,1.05); ax.set_xticks([]); ax.set_yticks([]); ax.set_xlabel('Time',fontsize=6.5); ax.legend(fontsize=6,frameon=False,loc='lower left')
+    return _save(fig,'cccv')
+def heat():
+    fig=plt.figure(figsize=(W_IN,1.8)); ax=fig.add_axes([0.11,0.2,0.86,0.76])
+    x=np.linspace(0,320,100); ax.plot(x,x**2*0.002,color=G,lw=1.5)
+    for a in (100,200,300): ax.plot(a,a*a*0.002,'o',color=O,ms=4); ax.text(a-6,a*a*0.002+8,'%d W'%(a*a*0.002),fontsize=6,ha='right')
+    ax.set_xlim(0,320); ax.set_ylim(0,215); ax.grid(alpha=.3); ax.tick_params(labelsize=6); ax.set_xlabel('Current (A)',fontsize=6.5); ax.set_ylabel('Heat (W)',fontsize=6.5)
+    return _save(fig,'heat')
+def ntc():
+    fig,ax=_canvas(2.0)
+    lbl(ax,30,95,r'$V_{\mathrm{ref}}$',7,fontweight='bold',color=G); ln(ax,[(30,90),(30,82)]); res(ax,30,60,22); lbl(ax,18,71,'pull-up\nresistor',6.2)
+    ln(ax,[(30,60),(30,40)]); ax.plot(30,50,'o',ms=3.5,color='#222222'); ln(ax,[(30,50),(66,50)],G,1.5); box(ax,66,41,30,18,'Controller ADC\nmeasures '+r'$V_{\mathrm{out}}$',fs=6.4)
+    res(ax,30,18,22); ln(ax,[(22,19),(38,39),(42,39)]); lbl(ax,47,28,'NTC',7,fontweight='bold'); ln(ax,[(30,18),(30,14)]); earth(ax,30,14)
+    lbl(ax,17,29,'near the\nconnection',6)
+    return _save(fig,'ntc')
+def dtcfmt():
+    fig,ax=_canvas(1.3)
+    for i,(c,t) in enumerate([('P','system\ncategory'),('0','code\ntype'),('A','subsystem'),('1B','specific fault')]):
+        x=6+i*24; box(ax,x,52,16,42,c,fs=15,bold=True,color=G); box(ax,x-3,4,22,30,t,fill='white',fs=6.4); arrow(ax,(x+8,52),(x+8,34),O)
+    return _save(fig,'dtcfmt')
+def decision():
+    fig,ax=_canvas(2.6)
+    box(ax,28,84,44,13,'Customer reports charging failure',fs=6.8,bold=True)
+    items=[('AC fails,\nDC works','AC supply, inlet, CP/PP,\nOBC, AC charging control'),('DC fails,\nAC works','DC inlet, PLC or CAN,\ncontactors, BMS limits'),('Both AC and\nDC fail','12 V supply, BMS permission,\ncharging control, HV protection'),('Starts then\nstops','thermal limits, communication,\nprotection events, supply'),('Power\nis low','battery limits, EVSE capacity,\nOBC rating, load sharing')]
+    ln(ax,[(8,82),(8,8)],G,1.2); ln(ax,[(50,84),(50,82),(8,82)],G,1.2)
+    for i,(a,b) in enumerate(items):
+        y=64-i*15.5; arrow(ax,(8,y+6.5),(14,y+6.5)); box(ax,14,y,26,13,a,fs=6.6,bold=True); arrow(ax,(40,y+6.5),(46,y+6.5),O); box(ax,46,y,52,13,b,fill='white',fs=6.4)
+    return _save(fig,'decision')
+def v2x():
+    fig,ax=_canvas(1.9)
+    box(ax,2,30,24,40,'EV traction\nbattery',fill=G,color='white',fs=7,bold=True)
+    for i,(t,d) in enumerate([('V2L','appliances and tools'),('V2H','building circuits'),('V2G','utility grid')]):
+        y=70-i*33; arrow(ax,(26,50),(62,y+12)); lbl(ax,48,y+17 if i==0 else (y+15 if i==1 else y+7),t,7.2,fontweight='bold',color=O); box(ax,62,y,36,24,d,fs=6.8)
+    return _save(fig,'v2x')
+def bidir():
+    fig,ax=_canvas(1.2)
+    for i,t in enumerate(['HV battery\n(DC)','DC link and\nbidirectional\nswitching','Filter and\nprotection','AC load\nor grid']):
+        x=1+i*26; box(ax,x,32,20,56,t,fs=6.4)
+        if i<3: ax.annotate('',xy=(x+26,60),xytext=(x+20,60),arrowprops=dict(arrowstyle='<|-|>',color=G,lw=1,shrinkA=0,shrinkB=0,mutation_scale=7))
+    lbl(ax,50,13,'Charging: right to left.   Discharging: left to right.',6.6)
+    return _save(fig,'bidir')
+def triangle():
+    fig,ax=_canvas(1.7)
+    ln(ax,[(22,18),(70,18)],G,2); ln(ax,[(70,18),(70,88)],O,2); ln(ax,[(22,18),(70,88)],'#222222',2)
+    lbl(ax,46,8,'P = 4 kW (real)',6.8); lbl(ax,83,52,'Q = 3 kvar\n(reactive)',6.8); lbl(ax,32,60,'S = 5 kVA\n(apparent)',6.8)
+    return _save(fig,'triangle')
+def thermalarch():
+    fig,ax=_canvas(3.1)
+    lbl(ax,21,97,'Battery coolant circuit',7,fontweight='bold',color=G); lbl(ax,76,97,'Refrigerant circuit',7,fontweight='bold',color=O)
+    box(ax,2,76,29,14,'Battery cooling plates',fs=6.5); box(ax,2,52,29,14,'Pump and heater',fs=6.6)
+    box(ax,38,52,18,38,'Chiller\n\ncoolant heat\npasses to\nrefrigerant',fs=6.4,bold=True)
+    box(ax,66,76,32,14,'Condenser and\nexpansion valve',fs=6.4); box(ax,66,42,32,14,'Electric compressor',fs=6.6)
+    box(ax,66,60,32,11,'Cabin evaporator',fs=6.6)
+    arrow(ax,(31,83),(38,83)); arrow(ax,(38,59),(31,59)); arrow(ax,(16.5,66),(16.5,76))
+    arrow(ax,(66,83),(56,83),O); arrow(ax,(56,49+4),(66,49),O); arrow(ax,(82,76),(82,71),O); arrow(ax,(82,60),(82,56),O)
+    ln(ax,[(98,49),(99.5,49),(99.5,83)],O,1); arrow(ax,(99.5,83),(98,83),O)
+    lbl(ax,50,33,'Drivetrain coolant circuit',7,fontweight='bold',color=G)
+    box(ax,2,9,21,17,'Pump',fs=6.6); box(ax,27,9,21,17,'Inverter,\nDC-DC, OBC',fs=6.6); box(ax,52,9,21,17,'Traction\nmotor',fs=6.6); box(ax,77,9,21,17,'Radiator\nand fan',fs=6.6)
+    for x in (23,48,73): arrow(ax,(x,17.5),(x+4,17.5))
+    ln(ax,[(87,9),(87,2),(12,2)],G,1); arrow(ax,(12,2),(12,9))
+    return _save(fig,'thermalarch')
+def modtemps():
+    fig=plt.figure(figsize=(W_IN,1.8)); ax=fig.add_axes([0.11,0.19,0.86,0.77])
+    v=[27,28,29,30,42]; ax.bar(range(5),v,color=[G]*4+[O],width=0.6)
+    for i,a in enumerate(v): ax.text(i,a+1,'%d °C'%a,ha='center',fontsize=6)
+    ax.set_xticks(range(5)); ax.set_xticklabels(['Module %d'%i for i in range(1,6)]); ax.set_ylim(0,48); ax.set_ylabel('Temperature (°C)',fontsize=6.5); ax.tick_params(labelsize=6)
+    return _save(fig,'modtemps')
+def affinity():
+    fig=plt.figure(figsize=(W_IN,2.0)); ax=fig.add_axes([0.11,0.18,0.86,0.78])
+    r=np.linspace(0.5,1.5,100)
+    for e,l,c,ls in [(1,'flow Q',G,'-'),(2,'head H',O,'-'),(3,'shaft power P','#444444','--')]: ax.plot(r,r**e,color=c,ls=ls,lw=1.4,label=l)
+    ax.plot(1.5,1.5,'o',color=G,ms=3.5); ax.text(1.47,1.62,'Q: 1.5 ×',fontsize=5.8,ha='right'); ax.axvline(1,color='#888888',lw=0.6,ls=':')
+    ax.set_xlim(0.5,1.55); ax.set_ylim(0,3.6); ax.grid(alpha=.3); ax.legend(fontsize=6,frameon=False); ax.tick_params(labelsize=6)
+    ax.set_xlabel('Speed ratio N2 / N1',fontsize=6.5); ax.set_ylabel('Ratio to starting value',fontsize=6.5)
+    return _save(fig,'affinity')
+def valve3():
+    fig,ax=_canvas(2.0)
+    for x0,title,up in [(0,'Position 1',True),(52,'Position 2',False)]:
+        lbl(ax,x0+23,96,title,7.2,fontweight='bold',color=G)
+        box(ax,x0+2,40,14,18,'From\npump',fs=6.4); box(ax,x0+19,40,13,18,'Valve',fs=6.6,bold=True)
+        box(ax,x0+27,68,20,18,'Path A',fill=G if up else 'white',color='white' if up else '#111111',fs=6.8)
+        box(ax,x0+27,8,20,18,'Path B',fill='white' if up else G,color='#111111' if up else 'white',fs=6.8)
+        arrow(ax,(x0+16,49),(x0+19,49))
+        if up: arrow(ax,(x0+27,58),(x0+34,68)); ln(ax,[(x0+27,40),(x0+34,26)],'#999999',1,ls='--')
+        else: arrow(ax,(x0+27,40),(x0+34,26)); ln(ax,[(x0+27,58),(x0+34,68)],'#999999',1,ls='--')
+    ln(ax,[(50,4),(50,92)],'#bbbbbb',0.8)
+    return _save(fig,'valve3')
+def heat15():
+    fig=plt.figure(figsize=(W_IN,1.8)); ax=fig.add_axes([0.11,0.2,0.86,0.76])
+    x=np.linspace(0,320,100); ax.plot(x,x**2*0.0015,color=G,lw=1.5)
+    for a in (100,200,300): ax.plot(a,a*a*0.0015,'o',color=O,ms=4); ax.text(a-6,a*a*0.0015+7,'%d W'%round(a*a*0.0015),fontsize=6,ha='right')
+    ax.set_xlim(0,320); ax.set_ylim(0,165); ax.grid(alpha=.3); ax.tick_params(labelsize=6); ax.set_xlabel('Current (A)',fontsize=6.5); ax.set_ylabel('Heat (W)',fontsize=6.5)
+    return _save(fig,'heat15')
+def chiller():
+    fig,ax=_canvas(2.2)
+    lbl(ax,16,96,'Coolant side',7,fontweight='bold',color=G); lbl(ax,84,96,'Refrigerant side',7,fontweight='bold',color=O)
+    box(ax,38,12,24,74,'',fill='white'); ln(ax,[(50,16),(50,82)],'#222222',1.4); lbl(ax,50,89,'Chiller',7.4,fontweight='bold')
+    lbl(ax,44,49,'coolant\npassages',6,color=G); lbl(ax,56,49,'refrigerant\npassages',6,color=O)
+    box(ax,2,62,26,20,'Battery plates\nand pump',fs=6.5); box(ax,72,62,26,20,'Expansion\nvalve',fs=6.5); box(ax,72,16,26,20,'Compressor\nand condenser',fs=6.5)
+    arrow(ax,(28,72),(38,72)); arrow(ax,(38,26),(15,26)); ln(ax,[(15,26),(15,26)]); arrow(ax,(15,26),(15,62))
+    arrow(ax,(72,72),(62,72),O); arrow(ax,(62,26),(72,26),O); arrow(ax,(85,36),(85,62),O)
+    lbl(ax,33,79,'warm',6); lbl(ax,27,19,'cooled',6); lbl(ax,67,79,'cold',6); lbl(ax,67,19,'vapour',6)
+    ax.annotate('',xy=(57,62),xytext=(43,62),arrowprops=dict(arrowstyle='-|>',color='#222222',lw=1)); lbl(ax,44,68,'heat',6.4,fontweight='bold')
+    return _save(fig,'chiller')
+def fridge():
+    fig,ax=_canvas(2.5)
+    ax.add_patch(plt.Rectangle((0,52),100,48,fc='#FFF4E5',ec='none')); lbl(ax,50,96,'HIGH-PRESSURE SIDE',7,fontweight='bold',color=O); lbl(ax,50,4,'LOW-PRESSURE SIDE',7,fontweight='bold',color=G)
+    box(ax,34,66,32,20,'Condenser\nrejects heat',fs=6.8,bold=True); box(ax,34,14,32,20,'Evaporator or chiller\nabsorbs heat',fs=6.6,bold=True)
+    box(ax,1,40,28,20,'Expansion\ndevice',fs=6.8); box(ax,71,40,28,20,'Electric\ncompressor',fs=6.8)
+    ln(ax,[(85,60),(85,76)],O,1.4); arrow(ax,(85,76),(66,76),O); ln(ax,[(34,76),(15,76)],O,1.4); arrow(ax,(15,76),(15,60),O)
+    ln(ax,[(15,40),(15,24)],G,1.4); arrow(ax,(15,24),(34,24)); ln(ax,[(66,24),(85,24)],G,1.4); arrow(ax,(85,24),(85,40))
+    lbl(ax,76,81,'hot vapour',6); lbl(ax,24,81,'liquid',6); lbl(ax,24,19,'liquid + vapour',6); lbl(ax,76,19,'vapour',6)
+    return _save(fig,'fridge')
+def hpmodes():
+    fig,ax=_canvas(2.0)
+    for x0,title,src,dst,c in [(0,'Cooling mode','Cabin evaporator\n(or chiller)','Outside\ncondenser',G),(52,'Heating mode','Outside heat\nexchanger','Cabin heat\nexchanger',O)]:
+        lbl(ax,x0+23,96,title,7.4,fontweight='bold',color=c)
+        box(ax,x0+3,62,40,22,src+'\nabsorbs heat',fs=6.5); box(ax,x0+3,34,40,16,'Compressor',fs=6.8,bold=True); box(ax,x0+3,2,40,22,dst+'\nreleases heat',fs=6.5,fill='#FFF4E5',edge=O)
+        arrow(ax,(x0+23,62),(x0+23,50),c); arrow(ax,(x0+23,34),(x0+23,24),c)
+        ln(ax,[(x0+43,13),(x0+46.5,13),(x0+46.5,73)],c,1); arrow(ax,(x0+46.5,73),(x0+43,73),c)
+        ax.text(x0+45.3,43,'expansion device',fontsize=5.6,rotation=90,ha='center',va='center')
+    ln(ax,[(50.5,4),(50.5,90)],'#bbbbbb',0.8)
+    return _save(fig,'hpmodes')
+def motor():
+    fig,ax=_canvas(2.6); 
+    ax.set_xlim(0,100); ax.set_ylim(0,100)
+    from matplotlib.patches import Ellipse
+    W,H=fig.get_size_inches(); k=H/W
+    def circ(r,fc,ec=G): ax.add_patch(Ellipse((32,50),2*r*k,2*r,fc=fc,ec=ec,lw=1))
+    circ(47,'#CFE3D6'); circ(39,'#B9B9B9'); circ(31,'#FBD7A8',O); circ(23,'white'); circ(20,'#D8D8D8'); circ(7,'#777777')
+    for y,x,t in [(93,32,'housing with coolant jacket'),(78,32+35*k*0.0,'stator core'),(70,32,'stator windings'),(62,32,'rotor'),(50,32,'shaft')]:
+        yy={'housing with coolant jacket':93,'stator core':84,'stator windings':75,'rotor':62,'shaft':50}[t]
+        ln(ax,[(x,yy),(62,yy)],'#444444',0.7); ax.plot(x,yy,'o',ms=2.5,color='#222222'); lbl(ax,63,yy,t,6.6,ha='left')
+    lbl(ax,63,32,'Heat removal:\n  jacket: coolant around the stator\n  winding oil: onto end windings\n  rotor: oil through hollow shaft',6.4,ha='left',color=G)
+    return _save(fig,'motor')
+def dcdc():
+    fig,ax=_canvas(1.6)
+    box(ax,2,55,24,34,'HV battery\n(high-voltage DC)',fs=6.6); box(ax,38,55,26,34,'DC-DC converter\nswitches, transformer,\ninductors, capacitors',fs=6.3,bold=True); box(ax,76,55,22,34,'12 V or 48 V\nloads and battery',fs=6.6)
+    arrow(ax,(26,72),(38,72)); arrow(ax,(64,72),(76,72))
+    box(ax,38,6,26,24,'Cold plate and coolant',fs=6.6,fill='#FFF4E5',edge=O); arrow(ax,(51,55),(51,30),O); lbl(ax,58,43,'losses (heat)',6.4,color=O)
+    return _save(fig,'dcdc')
+def obcflow():
+    fig,ax=_canvas(1.5)
+    box(ax,2,52,20,36,'AC input\n11 kW',fs=7,bold=True); box(ax,32,52,16,36,'PFC\nstage',fs=6.8); box(ax,56,52,16,36,'DC-DC\nstage',fs=6.8); box(ax,80,52,18,36,'DC output\n10.45 kW',fs=7,bold=True)
+    for a,b in [(22,32),(48,56),(72,80)]: arrow(ax,(a,70),(b,70))
+    box(ax,32,6,40,22,'Losses 0.55 kW: heat to be removed',fs=6.6,fill='#FFF4E5',edge=O); arrow(ax,(40,52),(40,28),O); arrow(ax,(64,52),(64,28),O)
+    return _save(fig,'obcflow')
+def ntccurves():
+    fig=plt.figure(figsize=(W_IN,2.0)); ax=fig.add_axes([0.11,0.18,0.86,0.78])
+    t=[0,20,40,60,80]
+    ax.semilogy(t,[32,12.5,5.3,2.5,1.25],'o-',color=G,lw=1.4,ms=3.5,label='example sensor A'); ax.semilogy(t,[10,3.5,1.4,0.65,0.33],'s--',color=O,lw=1.4,ms=3.5,label='example sensor B')
+    ax.set_xlabel('Temperature (°C)',fontsize=6.5); ax.set_ylabel('Resistance (kΩ, log scale)',fontsize=6.5); ax.tick_params(labelsize=6); ax.grid(alpha=.3,which='both'); ax.legend(fontsize=6,frameon=False)
+    ax.set_yticks([0.5,1,2,5,10,20]); ax.set_yticklabels(['0.5','1','2','5','10','20']); ax.minorticks_off()
+    return _save(fig,'ntccurves')
+def ctrlloop():
+    fig,ax=_canvas(1.7)
+    for i,t in enumerate(['Sensor inputs\ntemperature,\npressure, state','Thermal control\nmodule','Actuators\npump, fan,\ncompressor,\nheater, valves','Thermal system\nresponse']):
+        x=1+i*26; box(ax,x,42,20,50,t,fs=6.3)
+        if i<3: arrow(ax,(x+20,67),(x+26,67))
+    ln(ax,[(89,42),(89,20),(11,20)],O,1); arrow(ax,(11,20),(11,42),O); lbl(ax,50,10,'feedback through sensors',6.4,color=O)
+    return _save(fig,'ctrlloop')
+def flowdt():
+    fig=plt.figure(figsize=(W_IN,1.9)); ax=fig.add_axes([0.11,0.2,0.86,0.76])
+    m=[0.08+i*0.005 for i in range(45)]
+    ax.plot(m,[4000/(x*3800) for x in m],color=G,lw=1.4)
+    for x in (0.10,0.15,0.20,0.25):
+        y=4000/(x*3800); ax.plot(x,y,'o',color=O,ms=3.5); ax.annotate(f'{y:.2f} K',(x,y),xytext=(3,4),textcoords='offset points',fontsize=6)
+    ax.set_xlabel('Coolant mass flow (kg/s)',fontsize=6.5); ax.set_ylabel('Temperature rise (K)',fontsize=6.5); ax.tick_params(labelsize=6); ax.grid(alpha=.3)
+    return _save(fig,'flowdt')
+def rnet():
+    fig,ax=_canvas(1.25)
+    names=['Junction','Package','Baseplate','Cold plate','Coolant']; res_=['0.08','0.04','0.06','0.07']; lab=['junction to\npackage','package to\nbaseplate','interface\nmaterial','plate to\ncoolant']
+    for i,n in enumerate(names):
+        x=1+i*21; box(ax,x,38,13,30,n,fs=5.8)
+        if i<4:
+            arrow(ax,(x+13,53),(x+21,53),O); lbl(ax,x+17,82,res_[i]+' °C/W',5.8); lbl(ax,x+17,18,lab[i],5.6,color=G)
+    return _save(fig,'rnet')
+def tau():
+    import math
+    fig=plt.figure(figsize=(W_IN,1.9)); ax=fig.add_axes([0.11,0.2,0.86,0.76])
+    t=[i/20 for i in range(121)]
+    ax.plot(t,[100*(1-math.exp(-x)) for x in t],color=G,lw=1.4)
+    for x,v in ((1,'63.2 %'),(2,'86.5 %'),(3,'95.0 %'),(5,'99.3 %')):
+        y=100*(1-math.exp(-x)); ax.plot(x,y,'o',color=O,ms=3.5); ax.annotate(v,(x,y),xytext=(3,-9),textcoords='offset points',fontsize=6)
+    ax.set_ylim(0,108); ax.set_xlabel('Time, in time constants (t / τ)',fontsize=6.5); ax.set_ylabel('Share of total change (%)',fontsize=6.5); ax.tick_params(labelsize=6); ax.grid(alpha=.3)
+    return _save(fig,'tau')
+FIGS=dict(flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
+def math(s): return s.replace('\\qquad','\\quad\\quad')
+def cell(x): return x.strip()
+def parse(path,state):
+    L=open(path).read().split('\n'); F=[]; i=0
+    def text(s): return esc(s)
+    while i<len(L):
+        s=L[i]; i+=1
+        if not s.strip(): continue
+        if s.startswith('# '):
+            num,title=[x.strip() for x in s[2:].split('|')]
+            state.update(n=num,k=0)
+            if F: F.append(CondPageBreak(170))
+            F+=h1(num,title)
+        elif s.startswith('## '):
+            state['k']+=1; F.append(P(esc('%s.%d %s'%(state['n'],state['k'],s[3:])),'h2'))
+        elif s.startswith('### '): F.append(P(esc(s[4:]),'h3'))
+        elif s.startswith('= '): F.append(P(esc(s[2:]),'lab'))
+        elif s.startswith('- '): F.append(Paragraph(esc(s[2:]),S['bul'],bulletText='•'))
+        elif re.match(r'^\d+\. ',s):
+            n,t=s.split('. ',1); F.append(Paragraph(esc(t),S['bul'],bulletText=n+'.'))
+        elif s.startswith('! '): F+=callout(s[2:])
+        elif s.startswith('| '):
+            rows=[s]
+            while i<len(L) and L[i].startswith('| '): rows.append(L[i]); i+=1
+            rows=[[cell(x) for x in r[2:].split('|')] for r in rows]
+            # a repeated header inside a block starts a new table
+            groups=[[rows[0]]]
+            for r in rows[1:]:
+                if r[0] in('Three-phase 400 V','Customer complaint','Symptom','Type 2 contact','Characteristic'): groups.append([r])
+                else: groups[-1].append(r)
+            for g in groups: F+=table(g)
+        elif s.startswith('@eq '): F+=[KeepTogether(eqflow(math(s[4:])))]
+        elif s.startswith('@where '):
+            g=[P('Where:','lab')]+[Paragraph(esc(w.strip()),S['bul'],bulletText='•') for w in s[7:].split(';')]
+            if F and isinstance(F[-1],KeepTogether): g=list(F.pop()._content)+g
+            F.append(KeepTogether(g))
+        elif s=='@wave':
+            F+=FIGURE(fig_wave(),'A 230 V RMS, 50 Hz sine wave, showing RMS and peak values.')['flows']
+        elif s=='@curve':
+            F+=FIGURE(fig_curve(),'Illustrative DC charging curve. Not measured data from any vehicle.')['flows']
+        elif s.startswith('@fig '):
+            name,cap=[x.strip() for x in s[5:].split('|',1)]
+            F+=FIGURE(FIGS[name](),cap)['flows']
+        elif s.startswith('@chain '):
+            name,cap=[x.strip() for x in s[7:].split('|',1)]; steps=[]
+            while L[i]!='@end':
+                a,_,b=L[i].partition(' :: '); steps.append((a,b or None)); i+=1
+            i+=1
+            h=sum(0.46 if b else 0.34 for a,b in steps)*(1.15 if len(steps)>8 else 1)
+            F+=FIGURE(chain(name,steps,h),cap)['flows']
+        elif s.startswith('@ex '):
+            title=s[4:]; d={'S':[]}
+            while L[i]!='@end':
+                k,v=L[i].split(': ',1); i+=1
+                if k=='S': d['S'].append(v)
+                else: d[k]=v
+            i+=1
+            g=[P(esc('Worked example: '+title),'h3'),P('<b>Given:</b> '+esc(d['G'])),P('<b>Required:</b> '+esc(d['R'])),P('Formula:','lab')]+eqflow(math(d['F']),10)
+            if d['S']:
+                g.append(P('Substitution and steps:','lab'))
+                for x in d['S']: g+=eqflow(math(x),10)
+            g.append(P('Answer:','lab')); g+=eqflow('\\boxed{'+math(d['A'])+'}',10)
+            F+=[KeepTogether(g),P('<b>Interpretation:</b> '+esc(d['I']))]
+        else: F.append(P(esc(s)))
+    return F
+def is_table(f):
+    if isinstance(f,KeepTogether): return bool(f._content) and is_table(f._content[0])
+    return isinstance(f,Table)
+if __name__=='__main__':
+    out=sys.argv[1]; F=[]; st={}
+    for p in sys.argv[2:]:
+        if F: F.append(CondPageBreak(170))
+        F+=parse(p,st)
+    for f,g in zip(F,F[1:]):
+        if isinstance(f,Paragraph) and f.style.name=='body' and len(f.getPlainText())<90 and (is_table(g) or f.getPlainText().endswith(':')): f._lead=True
+    gen.Doc(os.path.join(BUILD,out)).build(glue(F))
+    print('figures',FIG[0])
