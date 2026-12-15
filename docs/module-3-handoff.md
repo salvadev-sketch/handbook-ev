@@ -7,7 +7,7 @@ Copy everything below the line into the other account, and give it access to thi
 You are finishing **Module 3 – Inverter, Converter & Electric Motor Diagnosis** of the EV & Hybrid Master Technician Handbook, in the private repo `github.com/salvadev-sketch/handbook-ev`.
 
 ## Read first
-`README.md`, `docs/WORKFLOW.md`, `docs/module-3-map.md` (two-book overlap map), `docs/module-3-task1-report.md` to `task3-report.md`, then `module3/`. The task reports and Tasks 1-3 are on branch **`m3-task3`** (it contains Tasks 1 and 2 too), not on `main`. Start your work from it: `git checkout -b m3-task4 origin/m3-task3`.
+`README.md`, `docs/WORKFLOW.md`, `docs/module-3-map.md` (two-book overlap map), `docs/module-3-task1-report.md` to `task3-report.md`, then `module3/`. The task reports and Tasks 1-4 are on branch **`m3-task4`** (it contains Tasks 1-3 too), not on `main`. Start your work from it: `git checkout -b m3-task5 origin/m3-task4`.
 
 ## Status
 | Task | Content | State |
@@ -15,17 +15,16 @@ You are finishing **Module 3 – Inverter, Converter & Electric Motor Diagnosis*
 | 1 | Lessons 3.1-3.4, figures 1-7 | done |
 | 2 | Lessons 3.5-3.8, figures 8-16 | done |
 | 3 | Lessons 3.9-3.13 (12 pages), figures 17-22 | done |
-| 4 | DC-DC converter, onboard charger, EMI, motor-control communication | **next** |
-| 5 | Motor fundamentals, PMSM, induction, switched reluctance, comparison | to do |
+| 4 | Lessons 3.14-3.17 (DC-DC, onboard charger, EMI, motor-control communication; 11 pages), figures 23-28 | done, branch `m3-task4` |
+| 5 | Motor fundamentals, PMSM, induction, switched reluctance, comparison | **next** |
 | 6 | Torque-speed control, frequency, regeneration, losses, e-axle | to do |
 | 7 | Position and temperature sensing, windings, bearings, eccentricity, torque ripple, noise | to do |
 | 8 | Waveform analysis, advanced PMSM and induction diagnosis, DTCs, integrated diagnosis, workshop cases | to do |
 | 9 | Assemble ONE PDF with contents, sequential figures and page checks | to do |
 
-Number new lessons on from 3.14 and figures on from 23.
+Number new lessons on from 3.18 and figures on from 29.
 
 ## Source pages (B1 = Book 1 PDF pages, B2 = Book 2 PDF pages, both in `sources/`)
-- **Task 4:** DC-DC B1 759-771, B2 304-311 and p.23. OBC B1 772-787, B2 312-321 and p.23. EMI has no dedicated lesson: use only the scattered passages. ECU communication B1 1118-1135.
 - **Task 5:** fundamentals B1 817-827 (latest draft), B2 322-331. PMSM B1 828-840 and 1241-1245, B2 332-338. Induction B1 841-855, B2 339-346. Switched reluctance and comparison B2 339-346.
 - **Task 6:** torque-speed and control B1 856-867 and 989-1003. Frequency B1 1004-1017. Regeneration B1 1018-1033 and 1246-1250, B2 366-372. Losses B1 1251-1257. E-axle B2 373-382.
 - **Task 7:** resolver B1 868-883 and 1136-1145, B2 347-355. Temperature B1 884-898. Windings B1 899-915, 1177-1192, 1258-1267. Bearings B1 916-933, 1193-1206, 1268-1278. Eccentricity B1 1207-1218. Torque ripple B1 1219-1231. Noise B1 1232-1240.
@@ -44,8 +43,8 @@ Number new lessons on from 3.14 and figures on from 23.
 pip install -r requirements.txt
 export M3_IMG="$PWD/build/img3/"   # keep the trailing slash
 mkdir -p "$M3_IMG"
-python3 module3/figs.py && python3 module3/figs2.py && python3 module3/figs3.py
-python3 module3/task3.py           # writes under /home/claude/build/
+python3 module3/figs.py && python3 module3/figs2.py && python3 module3/figs3.py && python3 module3/figs4.py
+python3 module3/task4.py           # writes under /home/claude/build/
 ```
 
 ## Known traps
