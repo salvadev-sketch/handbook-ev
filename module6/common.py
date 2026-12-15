@@ -168,6 +168,39 @@ def draw(name):
             tx(d,20,y+18,l);ln(d,X(0),y,X(140),y)
             for t in ts: d.add(Circle(X(t),y,3,fillColor=GREEN));tx(d,X(t),y-11,'%d ms'%t,'middle')
         d.add(Circle(X(40),32,3,fillColor=ORANGE));d.add(Circle(X(130),32,4,fillColor=colors.red));tx(d,X(130),21,'130 ms timeout','middle')
+    elif name=='duty':
+        d.height=112
+        X=lambda t:40+t*14; lo,hi=26,84
+        ln(d,40,100,40,lo-8,X(20)+10,lo-8)
+        tx(d,34,hi-2,'5 V','end');tx(d,34,lo-2,'0 V','end')
+        P=[]
+        for k in (0,10):
+            P+=[X(k),lo,X(k),hi,X(k+6),hi,X(k+6),lo,X(k+10),lo]
+        d.add(PolyLine(P,strokeColor=GREEN,strokeWidth=1.8))
+        ln(d,X(0),96,X(10),96);tx(d,X(5),101,'Period T = 10 ms','middle')
+        ln(d,X(0),hi+6,X(6),hi+6);tx(d,X(3),hi-12,'ON 6 ms','middle')
+        tx(d,X(18),lo+18,'D = 60 %','middle');tx(d,X(10),6,'time (schematic)','middle')
+    elif name=='hbridge':
+        d.height=136
+        for x in(110,270):
+            ln(d,x,122,x,100);ln(d,x,78,x,60,x,42);ln(d,x,20,x,14)
+        ln(d,110,122,270,122);ln(d,110,14,270,14)
+        for x,y,a in((75,78,'Upper-left'),(235,78,'Upper-right'),(75,20,'Lower-left'),(235,20,'Lower-right')): box(d,x,y,70,22,a)
+        ln(d,110,60,150,60);box(d,150,48,80,24,'DC motor');ln(d,230,60,270,60)
+        tx(d,190,126,'Supply +','middle');tx(d,190,2,'Ground','middle')
+    elif name=='sharedref':
+        d.height=118
+        box(d,6,52,72,32,'ECU 5 V reference');ln(d,78,68,360,68);tx(d,220,98,'Shared 5 V reference line','middle')
+        for x,a in((130,'Sensor A'),(230,'Sensor B'),(330,'Sensor C')):
+            ln(d,x,68,x,50);box(d,x-35,28,70,22,a)
+        d.add(Line(330,28,330,18,strokeColor=ORANGE,strokeWidth=1.6));gnd(d,330,18)
+        tx(d,330,4,'wire shorted to ground','middle')
+        tx(d,180,10,'A and B read wrongly too','middle')
+    elif name=='emipath':
+        d.height=118
+        box(d,6,10,100,98,'Switching source');box(d,274,10,100,98,'Victim circuit')
+        for y,a in((92,'Conducted: shared supply or ground'),(58,'Capacitive: fast dV/dt'),(24,'Inductive: fast di/dt')):
+            ln(d,106,y,274,y);ln(d,268,y+4,274,y,268,y-4);tx(d,190,y+4,a,'middle')
     else:
         tx(d,140,104,'Battery +','middle');ln(d,140,101,140,88,95,88,95,75);ln(d,140,88,200,88,200,66)
         box(d,65,53,60,22,'Coil');ln(d,95,53,95,40,140,40,140,30);ln(d,140,40,200,40,200,54)
