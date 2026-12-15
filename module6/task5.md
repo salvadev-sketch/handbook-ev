@@ -264,6 +264,7 @@ Battery temperature reads 31, 47, 29 then 52 °C at 180 A, while inverter and mo
 An ECU turns temperature, pressure, voltage, current, speed or torque into digital data: **data acquisition**.
 !daq Signal acquisition chain. Schematic prepared for this handbook.
 An analog signal varies continuously (sensor voltage, resolver sine and cosine); a digital value is discrete. Conversion has three stages: **sampling** at set instants, **quantisation** to the nearest level (the remainder is quantisation error) and **encoding** as a binary number.
+!img:p2557_0 A 3-bit example: samples of a sine wave are rounded to eight quantisation levels. Real converters use far more levels. Its step label divides by 2^N; see the convention note in 6.25.1.
 ## 6.25.1 Resolution
 An n-bit converter has 2ⁿ levels.
 |Bits|Levels|Step at 5 V

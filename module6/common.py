@@ -202,7 +202,7 @@ def build(path):
             F+=[t,Spacer(1,4)]
         elif line.startswith('!'):
             spec,cap=line[1:].split(' ',1);FIG[0]+=1;cap='<b>Figure %d.</b> %s'%(FIG[0],md(cap))
-            if spec.startswith('img:'): F.append(figure('img/%s.png'%spec[4:],cap,maxh=255 if spec in('img:p2121_1','img:p602_c','img:p381_0','img:p522_0') else 165))
+            if spec.startswith('img:'): F.append(figure('img/%s.png'%spec[4:],cap,maxh=255 if spec in('img:p2121_1','img:p602_c','img:p381_0','img:p522_0','img:p2555_0','img:p2554_1','img:p2557_0') else 165))
             else: F.append(KeepTogether([draw(spec),Paragraph(cap,S['cap'])]))
         else: F.append(Paragraph(md(line),S['body']))
     for st in('h2','h3'): S[st].keepWithNext=0

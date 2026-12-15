@@ -1,4 +1,4 @@
-# Module 6 handoff (status: 14 December 2026)
+# Module 6 handoff (status: 15 December 2026)
 
 Title: **MODULE 6 – ELECTRONICS, NETWORKS, PROGRAMMING, SECURITY & ADAS**
 Deliverable: ONE professional A4-landscape PDF, only when the whole module is finished.
@@ -35,17 +35,17 @@ Deliverable: ONE professional A4-landscape PDF, only when the whole module is fi
 | 2 | 6.5, 6.6, 6.7, 6.9 | – | 8 |
 | 3 | 6.10, 6.13–6.16 | 6.10.5 | 7 |
 | 4 | 6.17–6.20 | 9.9 | 6 |
-| 5 | 6.21–6.26 | – | 8 |
+| 5 | 6.21–6.26 | – | 9 |
 | 6 | 6.27–6.30, 6.41, 6.42 | 8.2, 8.8 | 6 |
 | 7 | 6.31–6.33, 6.38–6.40, OTA (chapter "6.39A") | 8.3–8.5 | 7 |
 | 8 | 6.34–6.37, 6.43 | 9.10 | 6 |
+| 9 | 6.44–6.49 | 9.11 | 6 |
 
-Total so far: 59 pages.
+Total so far: 66 pages.
 
 ## Remaining
 | Task | Lessons (Book 1 pages) | Book 2 (PDF pages, approx.) |
 |---|---|---|
-| 9 | 6.44 (2497), 6.45 (2507), 6.46 (2517), 6.47 (2528), 6.48 (2537), 6.49 EMI (2547–2566) | 9.11 (769–778), only if it adds |
 | 10 | 6.50 (2567), 6.51 (2583), 6.52 (2597), 6.53 (2609–2625) | – |
 | 11 | 6.54 (2625), 6.55 (2643), 6.57 (2676), 6.58 (2688), 6.59 (2705), 6.60 (2718), 6.64 (2773) | 8.6 (612), 8.7 (617) |
 | 12 | 6.56 (2663), 6.61 (2731), 6.62 (2745), 6.63 (2760), 6.65 (2785), 6.66 (2801), 6.67 (2809), 6.68 ×2 (2823, 2841), 6.69 (2859–2872) | – |
@@ -66,7 +66,8 @@ Total so far: 59 pages.
   flattened equations; Book 2 has raw LaTeX and leaked image URLs.
 
 ## Images held for later tasks (Book 1 page numbers; check each before use)
-- Task 9: p366 EMI choke diagram (it is for a USB/1394 supply, so check relevance).
+- p366 EMI filter diagram: used in Task 9, captioned as a non-vehicle (USB/1394) example.
+- Task 9 used two PicoScope screen captures (p2555, p2554); the maker name is visible. Owner not yet asked to decide.
 - Task 11/12: p554, p558 attack surface; p560, p562, p565 board photos (p560 carries a brand logo);
   p568, p582 gateway/attack-path graphics; p592, p593, p596 ISO/SAE 21434 and standards graphics;
   p605 (two), p606, p610 secure boot and digital signature diagrams.
