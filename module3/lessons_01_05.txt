@@ -1,0 +1,564 @@
+# 3.1 | Power Electronics Overview and the EV Energy Path
+Power electronics is the technology that controls and converts electrical energy using semiconductor switches. In an EV it decides how energy moves between the high-voltage (HV) battery, the traction motor, the 12 V system, the charging inlet and the HV auxiliary loads.
+
+## Why EVs need power electronics
+The battery supplies direct current (DC) at a voltage set by its state of charge, temperature and load. The traction motor, the 12 V system and the charger each need a different voltage, current or waveform. Power-electronic converters make these conversions under electronic control.
+| Converter | Conversion | Main purpose
+| Traction inverter | DC to three-phase AC (and back during regeneration) | Controls motor torque and speed
+| DC-DC converter | HV DC to 12 V DC (some designs are bidirectional) | Supplies the low-voltage system
+| Onboard charger (OBC) | AC to DC | Charges the HV battery from the AC supply
+| Power distribution unit (PDU) | Switching and protection, not conversion | Contactors, fuses, precharge and distribution of HV
+| Integrated unit | Several of the above in one housing | Saves space, harness and cooling hardware
+Packaging differs between manufacturers. Always confirm from the vehicle's service information which functions share a housing.
+
+## Switching converters
+A switching converter operates its semiconductor switches fully ON or fully OFF. When a switch is fully ON it has a small voltage across it; when fully OFF it carries almost no current. In both states the product of voltage and current is small, so little heat is produced. A linear regulator, by contrast, holds the excess voltage across a transistor and turns the difference into heat. This is why switching converters reach high efficiency.
+@eq P = V \times I
+@where P = electrical power (W); V = voltage (V); I = current (A)
+@ex Power drawn from the HV battery
+G: Battery voltage 400 V; current 150 A.
+R: Electrical power.
+F: P = V I
+S: P = 400 \times 150 = 60\,000\ \mathrm{W}
+A: P = 60\ \mathrm{kW}
+I: At this operating point the battery supplies 60 kW. A 12 V supply would need 5000 A for the same power, which is why EVs use high voltage.
+@end
+
+## Efficiency and losses
+@eq \eta = \frac{P_{out}}{P_{in}} \times 100\,\% \qquad P_{loss} = P_{in} - P_{out}
+@where η = efficiency; P_out = output power (W); P_in = input power (W); P_loss = power lost as heat (W)
+@ex Comparing two converter efficiencies
+G: Input power 60 kW. Output power (a) 57.6 kW; (b) 57 kW.
+R: Efficiency and loss in each case.
+F: \eta = \frac{P_{out}}{P_{in}} \qquad P_{loss} = P_{in} - P_{out}
+S: \eta_{a} = \frac{57.6}{60} = 0.960 \qquad P_{loss,a} = 60 - 57.6 = 2.4\ \mathrm{kW}
+S: \eta_{b} = \frac{57}{60} = 0.950 \qquad P_{loss,b} = 60 - 57 = 3.0\ \mathrm{kW}
+A: (a)\ 96.0\ \%\ \mathrm{and}\ 2.4\ \mathrm{kW} \qquad (b)\ 95.0\ \%\ \mathrm{and}\ 3.0\ \mathrm{kW}
+I: One percentage point is 0.6 kW of extra heat here that the cooling system must remove.
+@end
+= Sources of loss in a power converter:
+- Conduction loss: current flowing through the on-state resistance or voltage drop of the switch.
+- Switching loss: energy dissipated each time a switch turns on or off.
+- Magnetic loss: core and winding loss in inductors and transformers.
+- Capacitor loss: ripple current through the equivalent series resistance (ESR).
+- Auxiliary power: pumps, fans, gate drivers and control electronics.
+@eq P_{cond} = I^{2} R \qquad P_{ESR} = I_{ripple}^{2} \times ESR
+@where P_cond = conduction loss (W); I = current (A); R = resistance (Ω); I_ripple = ripple current through the capacitor (A); ESR = equivalent series resistance (Ω)
+@ex Conduction loss in a resistive path
+G: Current 100 A; resistance 0.01 Ω.
+R: Heat generated.
+F: P = I^{2} R
+S: P = 100^{2} \times 0.01 = 10\,000 \times 0.01 = 100\ \mathrm{W}
+A: P = 100\ \mathrm{W}
+I: Because current is squared, doubling the current to 200 A would give 400 W in the same resistance.
+@end
+
+## The HV energy path
+@chain path | The HV energy path. Faults in an earlier stage can make later stages appear faulty.
+HV battery :: Stored energy; BMS monitors cells
+Contactors and protection :: Main contactors, precharge, fuses, HV interlock loop (HVIL)
+HV distribution :: Busbars, cables, junction box or PDU
+Power converters :: Inverter, DC-DC converter, OBC
+Loads :: Traction motor, 12 V system, HV auxiliaries (heater, compressor)
+@end
+= Key protective elements in the path:
+- Main contactors: connect the battery to the HV system only when the control system allows it.
+- Precharge circuit: charges the DC-link capacitor through a resistor before the main contactor closes, to limit inrush current (Lesson 3.7).
+- Fuses (and, in some designs, pyrotechnic disconnects): limit fault current.
+- HV interlock loop: confirms that connectors and covers are in place.
+- Insulation monitoring: checks isolation between the HV system and the vehicle body.
+! Safety rule: Never bypass a contactor, the precharge circuit or the HV interlock to make the vehicle ready. Bypassing a protective element removes the safeguard that would have limited a fault.
+
+## Technician perspective
+A complaint such as "no drive" can be caused anywhere in the chain. Work from the source towards the load.
+| Observation | Possible area to investigate
+| Battery voltage normal, DC link at 0 V, READY not set | Contactor command, precharge, HVIL, BMS permission
+| DC link normal, no torque | Inverter enable, gate-driver fault, motor-control request, position signal
+| Torque reduced at high temperature | Inverter or motor derating, coolant circulation
+| 12 V battery discharging, DC-DC fault | DC-DC converter, its enable signal, HV input
+| Charging not starting | OBC, charging communication, BMS charge permission
+@ex Diagnostic case: vehicle does not reach READY (simulated)
+G: Battery voltage 360 V; DC-link voltage 0 V; BMS communication available; main contactor commanded closed but remains open; precharge sequence not completed.
+R: Where should the investigation start?
+F: Follow the path: battery, contactors and protection, distribution, converter.
+S: The battery voltage is present, so the battery is not the first suspect.
+S: The DC link is at 0 V and the contactor is open, so energy never reached the inverter.
+S: Establish why the precharge sequence did not complete (permission, HVIL, precharge circuit, contactor feedback).
+A: Start with the contactor and precharge permission chain, not with the inverter.
+I: A converter cannot operate without its supply. Check the supply path before replacing a converter.
+@end
+
+# 3.2 | Traction Inverter Architecture and Operation
+The traction inverter converts the DC energy of the HV battery into controlled three-phase AC for the traction motor. During regeneration it transfers energy from the motor back to the battery.
+
+## Functions of the inverter
+= The inverter:
+- Converts DC to three-phase AC using six power switches.
+- Controls motor torque and speed by controlling phase current, voltage and frequency.
+- Returns energy to the battery during regeneration, when conditions permit.
+- Measures phase currents, DC-link voltage and temperatures.
+- Protects itself and the motor against overcurrent, overvoltage and overtemperature.
+- Communicates with the vehicle control system and reports faults.
+@chain inv | Energy path through the traction inverter and its supporting functions.
+HV battery DC :: Supply voltage and current
+DC-link capacitor :: Smooths the DC voltage and supplies pulses of current
+Power module (six switches) :: Switches the DC voltage to produce phase voltages
+Three-phase output :: Phase cables U, V, W to the motor
+Traction motor :: Converts electrical power to mechanical torque
+@end
+
+## Main components
+| Component | Function
+| Power module | Six switches with diodes in three half-bridges
+| Gate-driver board | Delivers turn-on and turn-off signals and monitors the switch
+| DC-link capacitor | Stabilizes the DC voltage; supplies switching current pulses
+| Control board (microcontroller) | Runs the motor-control algorithm and diagnostics
+| Current sensors | Measure phase currents for control and protection
+| Voltage sensing | Measures DC-link voltage
+| Temperature sensors | Monitor power module and sometimes coolant or board temperature
+| Cooling plate | Removes heat to the coolant
+| Busbars and connectors | Carry high current between battery, capacitor, module and motor
+@eq E = \frac{1}{2} C V^{2}
+@where E = stored energy (J); C = capacitance (F); V = voltage across the capacitor (V)
+@ex Energy stored in the DC-link capacitor
+G: C = 2000 µF = 0.002 F; V = 400 V.
+R: Stored energy.
+F: E = \frac{1}{2} C V^{2}
+S: E = \frac{1}{2} \times 0.002 \times 400^{2} = 0.001 \times 160\,000 = 160\ \mathrm{J}
+A: E = 160\ \mathrm{J}
+I: This energy remains after the vehicle is switched off until the capacitor is discharged. This is why the discharge wait time and a voltage check are mandatory before work.
+@end
+
+## Synchronous speed of the motor
+The inverter sets the frequency of the motor currents and therefore the speed of the rotating magnetic field. Two source books write the formula with different symbols, which is a common source of error.
+@eq N_s = \frac{120 f}{P}
+@where N_s = synchronous speed (rpm); f = electrical frequency (Hz); P = number of poles
+@eq N_s = \frac{60 f}{p}
+@where N_s = synchronous speed (rpm); f = electrical frequency (Hz); p = number of pole pairs
+The two equations are the same relationship, because P = 2p. Always confirm whether a data sheet quotes poles or pole pairs.
+@ex Synchronous speed with the pole-count convention stated
+G: (a) 4 poles, f = 200 Hz; (b) 4 pole pairs (8 poles), f = 200 Hz.
+R: Synchronous speed in each case.
+F: N_s = \frac{120 f}{P}
+S: N_{s,a} = \frac{120 \times 200}{4} = 6000\ \mathrm{rpm}
+S: N_{s,b} = \frac{120 \times 200}{8} = 3000\ \mathrm{rpm}
+A: (a)\ 6000\ \mathrm{rpm} \qquad (b)\ 3000\ \mathrm{rpm}
+I: Case (b) is the same as 60f/p with p = 4. Doubling the number of poles halves the speed for the same frequency.
+@end
+
+## Regeneration
+During deceleration the motor can act as a generator and the inverter can return energy to the battery. Regeneration may be limited or disabled by:
+- A high battery state of charge or a high battery voltage.
+- Low or high battery temperature.
+- Low traction (for example on a slippery road).
+- BMS charge-power limits.
+- Inverter, motor or coolant temperature.
+- Faults detected in the drive system.
+A reduction in regeneration is therefore not by itself an inverter fault.
+
+## Efficiency and cooling
+@ex Inverter efficiency
+G: Input DC power 100 kW; output AC power 97 kW.
+R: Efficiency and loss.
+F: \eta = \frac{P_{out}}{P_{in}} \qquad P_{loss} = P_{in} - P_{out}
+S: \eta = \frac{97}{100} = 0.97
+S: P_{loss} = 100 - 97 = 3\ \mathrm{kW}
+A: \eta = 97\ \% \qquad P_{loss} = 3\ \mathrm{kW}
+I: 3 kW is a large heat load for a compact power module. It must reach the coolant through the thermal path.
+@end
+@chain heat | Heat path from the semiconductor to the coolant. A thermal-interface fault anywhere in this path raises the junction temperature.
+Semiconductor junction :: Heat is produced here
+Package and substrate :: Ceramic substrate and copper layers
+Thermal interface and baseplate :: Paste or pad, baseplate to cold plate
+Coolant channel :: Heat transferred to the liquid
+Heat exchanger :: Heat released to ambient air
+@end
+@eq Q = \dot{m}\, c_p\, \Delta T
+@where Q with a dot = heat transfer rate (W); m with a dot = coolant mass flow rate (kg/s); c_p = specific heat capacity (J/kg·K); ΔT = coolant temperature rise (K)
+@ex Heat carried away by the coolant
+G: Mass flow 0.10 kg/s; c_p = 3800 J/(kg·K) (coolant mixture; confirm for the coolant used); temperature rise 5 K.
+R: Heat removed.
+F: Q = \dot{m}\, c_{p}\, \Delta T
+S: Q = 0.10 \times 3800 \times 5 = 1900\ \mathrm{W}
+A: Q = 1.9\ \mathrm{kW}
+I: A coolant rise of only 5 K can carry 1.9 kW. If flow falls, the same heat produces a larger temperature rise.
+@end
+| Cooling fault | Possible effect
+| Low coolant level or air in the circuit | Reduced heat transfer, local overheating
+| Pump failure or low pump speed | Rising inverter temperature, power derating
+| Blocked radiator or fan failure | High coolant temperature
+| Degraded thermal interface | High semiconductor temperature with normal coolant temperature
+| Faulty temperature sensor | Incorrect derating or false fault
+
+## Common inverter faults
+| Symptom | Possible causes
+| No torque, inverter disabled | Gate-driver fault, missing enable, DC link absent, position signal fault
+| Reduced torque | Thermal derating, current-sensor error, restricted battery power
+| Overcurrent fault | Phase short, insulation fault, gate-driver or sensor fault
+| Overvoltage fault | Regeneration into a limited battery, contactor opening under load
+| Overtemperature | Cooling problem, thermal interface degradation
+| Communication fault | Network wiring, supply, controller fault
+@ex Diagnostic case A: torque lower than requested (simulated)
+G: Battery 390 V; DC link 386 V; inverter 92 °C; 2500 rpm; requested torque 180 Nm; actual torque 95 Nm; pump command 95 %.
+R: Likely cause and next check.
+F: Compare the supply, the temperature and the cooling command.
+S: Battery and DC-link voltages agree, so the supply is healthy.
+S: The inverter is hot while the pump command is high, which suggests coolant circulation is restricted.
+S: Torque is limited well below the request, consistent with thermal derating.
+A: Check actual coolant flow, coolant level, pump feedback and air in the circuit before suspecting the inverter.
+I: This is a probable direction supported by the readings. It is not a confirmed diagnosis until flow is measured.
+@end
+@ex Diagnostic case B: pump command without pump speed (simulated)
+G: Inverter 96 °C; coolant 35 °C inlet, 39 °C outlet; pump command 90 %; pump speed feedback 0 rpm; DC link 390 V; a DTC is stored.
+R: Likely cause.
+F: Compare command with feedback.
+S: Command is 90 % but feedback is 0 rpm, so the pump is not turning, or its feedback is lost.
+S: The coolant is cool while the inverter is hot, so heat is not being carried to the coolant.
+A: Test the pump supply, ground, control signal and the pump itself.
+I: The inverter is probably a victim of the fault, not its source.
+@end
+! Safety: Do not connect a grounded oscilloscope probe to an HV switching node. Wait for the discharge time, verify the absence of voltage with a rated meter, and never use an insulation tester across semiconductor terminals.
+
+# 3.3 | Power Semiconductors in EV Power Electronics
+Power semiconductors are the switches of every EV converter. The IGBT, the MOSFET and the silicon-carbide (SiC) MOSFET are the three types a technician meets most often.
+
+## The IGBT
+The insulated-gate bipolar transistor (IGBT) has gate (G), collector (C) and emitter (E) terminals. A voltage on the gate relative to the emitter turns it on; it carries current from collector to emitter. Typical gate-driver voltages are around +15 V for turn-on, but this is not universal, so always use the vehicle data.
+= Characteristics:
+- When on, it has a nearly constant voltage drop V_CE(sat), so conduction loss is approximately that drop times the current.
+- Turn-off is slowed by a tail current, which adds switching loss.
+- It is well suited to high voltage and high current.
+@eq P_{cond} \approx V_{CE(sat)} \times I \qquad P_{sw} = E_{sw} \times f_{sw}
+@where P_cond = conduction loss (W); V_CE(sat) = on-state voltage drop (V); I = current (A); E_sw = switching energy per cycle (J); f_sw = switching frequency (Hz)
+@ex IGBT conduction and switching loss
+G: V_CE(sat) = 1.8 V; I = 200 A; switching energy 5 mJ per cycle; switching frequency 10 kHz.
+R: Conduction loss and switching loss.
+F: P_{cond} = V I \qquad P_{sw} = E f
+S: P_{cond} = 1.8 \times 200 = 360\ \mathrm{W}
+S: P_{sw} = 0.005 \times 10\,000 = 50\ \mathrm{W}
+A: P_{cond} = 360\ \mathrm{W} \qquad P_{sw} = 50\ \mathrm{W}
+I: At these values conduction loss dominates. Switching loss rises in proportion to frequency.
+@end
+
+## The MOSFET
+The metal-oxide-semiconductor field-effect transistor (MOSFET) has gate (G), drain (D) and source (S) terminals. When on, it behaves like a resistance, R_DS(on), so conduction loss follows I²R. R_DS(on) rises with temperature, and the MOSFET also contains a body diode.
+@eq P_{cond} = I^{2} R_{DS(on)}
+@where P_cond = conduction loss (W); I = drain current (A); R_DS(on) = on-state resistance (Ω)
+@ex MOSFET conduction loss
+G: I = 100 A; R_DS(on) = 2 mΩ = 0.002 Ω.
+R: Conduction loss.
+F: P = I^{2} R
+S: P = 100^{2} \times 0.002 = 10\,000 \times 0.002 = 20\ \mathrm{W}
+A: P = 20\ \mathrm{W}
+I: With a hotter junction and a resistance of 3 mΩ the same current would give 30 W.
+@end
+
+## Silicon carbide (SiC)
+SiC is a wide-bandgap material. The bandgap of silicon is about 1.12 eV and that of 4H-SiC about 3.26 eV. A wider bandgap allows higher voltage, higher temperature and faster switching for a given device size.
+= Advantages: lower switching loss, higher efficiency, higher switching frequency, smaller passive components.
+= Cautions: fast voltage change (dv/dt) increases electromagnetic interference and stress on motor insulation; the gate drive needs careful design; parasitic inductance in the layout matters more.
+| Property | IGBT | Silicon MOSFET | SiC MOSFET
+| On-state behaviour | Voltage drop | Resistance | Low resistance
+| Switching speed | Moderate, with tail current | Fast | Very fast
+| Typical use | High-power inverters | Lower-voltage converters | Efficiency-focused inverters and chargers
+| Main caution | Tail-current loss | Resistance rises with temperature | Fast edges, gate-drive sensitivity
+
+## Power module construction
+A power module contains semiconductor dies soldered or sintered to a ceramic substrate with copper layers. The substrate mounts on a baseplate, which is coupled to the cold plate through a thermal interface material. Bond wires or ribbons connect the die to terminals, and a gel or moulded body provides insulation and protection.
+@eq P_{device} = P_{cond} + P_{sw} \qquad P_{module} = 6 \times P_{device}
+@ex Module loss estimate
+G: Phase current 150 A (taken as the working current of each device for this simplified estimate); R_on = 5 mΩ; f_sw = 10 kHz; E_on = 8 mJ; E_off = 6 mJ; six devices.
+R: Loss per device and in the module.
+F: P_{cond} = I^{2} R \qquad P_{sw} = (E_{on}+E_{off}) f_{sw}
+S: P_{cond} = 150^{2} \times 0.005 = 22\,500 \times 0.005 = 112.5\ \mathrm{W}
+S: P_{sw} = (0.008 + 0.006) \times 10\,000 = 140\ \mathrm{W}
+S: P_{device} = 112.5 + 140 = 252.5\ \mathrm{W}
+S: P_{module} = 6 \times 252.5 = 1515\ \mathrm{W}
+A: 252.5\ \mathrm{W\ per\ device} \qquad 1515\ \mathrm{W\ for\ six\ devices}
+I: This is a simplified estimate. In a real inverter the current is alternating and shared between switch and diode, so the true loss differs.
+@end
+@ex Dead-time fraction
+G: Dead time 2 µs per switching period of 100 µs.
+R: Fraction of the period spent in dead time.
+F: \frac{t_{dead}}{T_s}
+S: \frac{2}{100} = 0.02
+A: 2\ \%
+I: Dead time protects against shoot-through but slightly reduces the output voltage and distorts the waveform.
+@end
+
+## Gate drivers and protection
+The gate driver turns a low-power logic signal into the gate voltage and current the power switch needs. The gate charge sets how fast it can switch.
+@eq I_{gate} = C \frac{\Delta V}{\Delta t}
+@where I_gate = gate current (A); C = effective gate capacitance (F); ΔV = gate voltage swing (V); Δt = switching time (s)
+= Driver functions: isolation between control and power sides, gate voltage supply, undervoltage lockout (UVLO), desaturation detection, overcurrent and temperature monitoring, and fault feedback.
+| Protection | What it detects | Typical response
+| UVLO | Gate-supply voltage too low | Keeps the switch off
+| Desaturation | Abnormally high collector-emitter voltage while on (overcurrent) | Turns the switch off safely and reports a fault
+| Overtemperature | Module temperature too high | Derates or shuts down
+| Active clamp | Voltage overshoot at turn-off | Limits switch voltage
+
+## Failure mechanisms
+| Mechanism | Common causes | Typical sign
+| Overcurrent | Phase short, motor insulation fault, control fault | Desaturation fault, blown fuse
+| Overvoltage | Regeneration with open battery path, turn-off spikes | Overvoltage fault
+| Overtemperature | Cooling failure, degraded thermal interface | Derating then shutdown
+| Gate-driver failure | Lost gate supply, driver fault | Single-channel fault, switch stays off
+| Short-circuited device | Stress, thermal damage | Low resistance across the device
+| Open-circuited device | Bond-wire lift-off, overstress | Missing phase current, torque ripple
+@ex Efficiency of two designs
+G: Design A: input 105 kW for 100 kW output. Design B: input 103 kW for 100 kW output.
+R: Efficiency of each.
+F: \eta = \frac{P_{out}}{P_{in}}
+S: \eta_{A} = \frac{100}{105} = 0.9524
+S: \eta_{B} = \frac{100}{103} = 0.9709
+A: \eta_{A} = 95.24\ \% \qquad \eta_{B} = 97.09\ \%
+I: The 1.85 percentage-point gain should not be credited to the semiconductor type alone. Control strategy, switching frequency and thermal design contribute as well.
+@end
+| Measurement | Purpose | Note
+| Battery and DC-link voltage | Confirms supply to the inverter | Compare the two
+| Phase currents (scan tool) | Reveals unbalance or missing phase | Compare U, V and W
+| Temperatures | Identifies thermal limits | Compare module, coolant, motor
+| Gate-driver fault flags | Locates a protection event | Read the flag per channel
+| Insulation resistance | Checks phase and HV insulation | Only with the inverter disconnected and per service procedure
+@ex Diagnostic case A: inverter disabled with no torque (simulated)
+G: Battery 392 V; DC link 389 V; torque 0 Nm; inverter disabled; gate-driver fault flag set.
+R: What can and cannot be concluded?
+F: Separate the fault flag from the fault location.
+S: The supply is present, so the loss of drive is not caused by a missing supply.
+S: A gate-driver fault flag means a protection circuit acted. It does not confirm a short-circuited power module.
+A: Investigate gate-driver supply, signals and connectors, then module resistance checks by procedure.
+I: Never condemn the power module only because torque is missing.
+@end
+@ex Diagnostic case B: unbalanced phase currents (simulated)
+G: Battery 360 V; DC link 358 V; module 42 °C; phase currents U 85 A, V 83 A, W 4 A; W-phase gate-driver fault.
+R: Likely direction.
+F: Compare the three phase currents.
+S: U and V are close to each other; W is nearly zero.
+S: The W-phase gate-driver fault points at that phase's driver or switch path.
+A: Check the W-phase gate-driver supply and signals, then the W-phase switches and the W cable path.
+I: Two of three phases working while one is nearly absent suggests a local fault, not a supply fault.
+@end
+
+# 3.4 | Three-Phase Bridge Switching
+The three-phase bridge is the circuit inside the traction inverter. Six switches in three legs connect each motor phase to the positive or negative DC bus.
+
+## Bridge structure
+@fig bridge | Three-phase inverter bridge with six switches (S1 to S6), the DC-link capacitor and motor phases U, V, W. Switch numbering is illustrative; manufacturers differ. Prepared for this handbook.
+Each leg has an upper and a lower switch, each with an antiparallel diode. For phase U the switches are S1 and S4, for V they are S3 and S6, and for W they are S5 and S2 in this numbering. Within one leg the two switches must never conduct together.
+= Terms:
+- Upper (high-side) switch: connects the phase to DC+.
+- Lower (low-side) switch: connects the phase to DC−.
+- Half-bridge: one leg, with its two switches.
+- Freewheeling diode: carries motor current when the switch turns off.
+
+## Switching states
+With three legs there are eight possible combinations. Writing 1 when the upper switch of a leg is on, and 0 when the lower switch is on, the order is U V W.
+| State (U V W) | V_UV | V_VW | V_WU | Type
+| 000 | 0 | 0 | 0 | Zero vector
+| 100 | +V_DC | 0 | −V_DC | Active
+| 110 | 0 | +V_DC | −V_DC | Active
+| 010 | −V_DC | +V_DC | 0 | Active
+| 011 | −V_DC | 0 | +V_DC | Active
+| 001 | 0 | −V_DC | +V_DC | Active
+| 101 | +V_DC | −V_DC | 0 | Active
+| 111 | 0 | 0 | 0 | Zero vector
+Each line-to-line voltage is the difference of the two phase potentials. A leg that is high sits at DC+ and a leg that is low sits at DC−, so each line voltage is +V_DC, 0 or −V_DC. For example, in state 100 phase U is at DC+ and V and W at DC−, so V_UV = +V_DC, V_VW = 0 and V_WU = −V_DC.
+@ex Line voltages in one switching state
+G: V_DC = 400 V; state 110 (U and V high, W low).
+R: V_UV, V_VW and V_WU.
+F: V_{UV} = V_{U} - V_{V}
+S: V_{UV} = 400 - 400 = 0\ \mathrm{V}
+S: V_{VW} = 400 - 0 = 400\ \mathrm{V}
+S: V_{WU} = 0 - 400 = -400\ \mathrm{V}
+A: V_{UV} = 0\ \mathrm{V} \quad V_{VW} = 400\ \mathrm{V} \quad V_{WU} = -400\ \mathrm{V}
+I: The three line voltages always add to zero.
+@end
+@fig vectors | The six active switching states drawn as vectors at 60° spacing, with the two zero vectors at the centre. Angles are derived from phases U, V, W at 0°, 120°, 240° and are illustrative. Prepared for this handbook.
+
+## Commutation and dead time
+Commutation is the transfer of phase current from one switch to the other in the same leg. While the first switch turns off, the motor current continues through a diode. To prevent both switches conducting together, a short dead time is inserted in which both are commanded off.
+@fig deadtime | Complementary gate commands with a dead-time interval in which both switches are off. Not to scale. Prepared for this handbook.
+If both switches in a leg conducted together, the DC link would be short-circuited through them: shoot-through. The theoretical limit is set only by the circuit resistance.
+@ex Theoretical shoot-through current
+G: V_DC = 400 V; total loop resistance 0.02 Ω.
+R: Theoretical current limit.
+F: I = \frac{V}{R}
+S: I = \frac{400}{0.02} = 20\,000\ \mathrm{A}
+A: I = 20\,000\ \mathrm{A}
+I: This is a theoretical upper limit only. In practice the loop inductance, desaturation protection and fuses act first, but the number shows why shoot-through is destructive.
+@end
+@eq E = \frac{1}{2} L I^{2}
+@where E = energy stored in the inductance (J); L = inductance (H); I = current (A)
+@ex Energy stored in the motor inductance
+G: L = 200 µH = 0.0002 H; I = 100 A.
+R: Stored energy that must be carried by the freewheeling diode.
+F: E = \frac{1}{2} L I^{2}
+S: E = \frac{1}{2} \times 0.0002 \times 100^{2} = 0.0001 \times 10\,000 = 1\ \mathrm{J}
+A: E = 1\ \mathrm{J}
+I: The source book printed 10 J for this example. Recalculation gives 1 J, which is used here.
+@end
+
+## Protection and faults
+| Protection | Function
+| Desaturation detection | Detects overcurrent in a conducting switch
+| Phase-current monitoring | Detects phase overcurrent and open phase
+| DC-link overvoltage monitoring | Protects switches and capacitor
+| Temperature monitoring | Prevents thermal damage
+| Dead-time control | Prevents shoot-through
+| Active short or safe state | Manufacturer-specific response to a severe fault
+| Bridge fault | Typical sign
+| One switch open | One phase current missing or distorted, torque ripple
+| One switch short | Overcurrent or desaturation trip, possibly a fuse
+| Gate-driver supply lost | Channel disabled, protection fault
+| Faulty current sensor | Control error although the bridge works
+| Open phase wire | One phase current zero, vehicle derated
+= A five-step approach to a bridge fault:
+1. Read the fault codes and live data, including per-phase currents.
+2. Verify the supply: battery voltage, DC-link voltage, 12 V supply to the gate drivers.
+3. Compare the three phase currents and temperatures.
+4. Check connectors, cables and cooling.
+5. Only then take resistance or insulation measurements, with HV isolated per procedure.
+@ex Diagnostic case: unbalanced phase current with gate-driver fault (simulated)
+G: Battery 398 V; DC link 396 V; torque requested 160 Nm, actual 82 Nm; module 54 °C; phase currents U 48 A, V 105 A, W 103 A; fault: gate-driver protection, U upper channel; gate-driver supply fault confirmed.
+R: Likely cause.
+F: Compare the three phase currents and the fault flag.
+S: V and W carry similar current, U carries less than half.
+S: The fault is flagged on the U upper channel and the driver supply fault is confirmed.
+A: Repair the gate-driver supply fault first and re-test. The semiconductor is not condemned by this evidence.
+I: Replacing the module would be premature.
+@end
+
+# 3.5 | PWM, Sinusoidal PWM, SVPWM and Dead Time
+Pulse-width modulation (PWM) controls average voltage by switching rapidly and varying the fraction of each period that the switch is on.
+
+## Duty cycle and average voltage
+@eq D = \frac{T_{ON}}{T} \times 100\,\%
+@where D = duty cycle (%); T_ON = time the switch is on (s); T = switching period (s)
+@ex Duty cycle
+G: T_ON = 40 µs; T = 100 µs.
+R: Duty cycle.
+F: D = \frac{T_{ON}}{T}
+S: D = \frac{40}{100} = 0.40
+A: D = 40\ \%
+I: The switch is on for 40 % of each period.
+@end
+For a single switch driving a load from a DC supply the average output voltage is:
+@eq V_{avg} = D \times V_{DC}
+@where V_avg = average output voltage (V); D = duty cycle as a fraction; V_DC = DC supply voltage (V)
+@ex Average voltage of a single switch
+G: V_DC = 400 V; D = 50 % and 80 %.
+R: Average output voltage.
+F: V_{avg} = D V_{DC}
+S: V_{avg,50} = 0.5 \times 400 = 200\ \mathrm{V}
+S: V_{avg,80} = 0.8 \times 400 = 320\ \mathrm{V}
+A: 200\ \mathrm{V} \qquad 320\ \mathrm{V}
+I: This applies to a single switch. It is not a three-phase inverter calculation.
+@end
+| Duty cycle | Meaning
+| 20 % | Switch mostly off, low average voltage
+| 50 % | Equal on and off time
+| 80 % | Switch mostly on, high average voltage
+
+## Switching frequency
+@eq f_{s} = \frac{1}{T_s}
+@where f_s = switching frequency (Hz); T_s = switching period (s)
+@ex Switching frequency
+G: T_s = 100 µs.
+R: Switching frequency.
+F: f_{s} = \frac{1}{T_{s}}
+S: f_{s} = \frac{1}{100 \times 10^{-6}} = 10\,000\ \mathrm{Hz}
+A: f_{s} = 10\ \mathrm{kHz}
+I: Do not confuse this with the motor electrical frequency, which is typically a few hundred hertz at most. A 10 kHz switching frequency with a 200 Hz electrical frequency gives 50 pulses per electrical cycle.
+@end
+= Effects of a higher switching frequency: a smoother current waveform, less audible noise and torque ripple, but higher switching loss and more electromagnetic interference.
+
+## Sinusoidal PWM
+In sinusoidal PWM (SPWM) a sine reference at the desired output frequency is compared with a triangular carrier. The switch is on when the reference is above the carrier.
+@fig sinepwm | Sinusoidal PWM. A sine reference is compared with a triangular carrier. The output pulses are wide near the peak of the sine and narrow near zero. Prepared for this handbook.
+@eq m_{a} = \frac{V_{ref}}{V_{carrier}}
+@where m_a = modulation index; V_ref = reference amplitude (V); V_carrier = carrier amplitude (V)
+@ex Modulation index
+G: Reference amplitude 4 V; carrier amplitude 5 V.
+R: Modulation index.
+F: m_{a} = \frac{V_{ref}}{V_{carrier}}
+S: m_{a} = \frac{4}{5} = 0.8
+A: m_{a} = 0.8
+I: A modulation index above 1 means overmodulation, which distorts the output.
+@end
+For a three-phase inverter with a DC-link voltage V_DC and modulation index m, the fundamental phase voltage peak and line-to-line rms voltage in the linear range are:
+@eq V_{ph,pk} = m \frac{V_{DC}}{2} \qquad V_{LL,rms} = \frac{\sqrt{3}}{2\sqrt{2}}\, m\, V_{DC} \approx 0.612\, m\, V_{DC}
+@where V_ph,pk = peak phase voltage (V); V_LL,rms = line-to-line rms voltage (V); m = modulation index; V_DC = DC-link voltage (V)
+@ex Output voltage of an SPWM inverter
+G: V_DC = 360 V; m = 0.8.
+R: Peak phase voltage and line-to-line rms voltage.
+F: V_{ph,pk} = m \frac{V_{DC}}{2} \qquad V_{LL,rms} = 0.6124\, m\, V_{DC}
+S: V_{ph,pk} = 0.8 \times \frac{360}{2} = 144\ \mathrm{V}
+S: V_{LL,rms} = 0.6124 \times 0.8 \times 360 \approx 176.4\ \mathrm{V}
+A: V_{ph,pk} = 144\ \mathrm{V} \qquad V_{LL,rms} \approx 176.4\ \mathrm{V}
+I: With the rounded coefficient 0.612 the result is 176.3 V. The two differ only by rounding.
+@end
+@eq P = \sqrt{3}\, V_{LL}\, I_{L} \cos\varphi
+@where P = real power (W); V_LL = line-to-line rms voltage (V); I_L = line current rms (A); cos φ = power factor
+@ex Motor input power
+G: V_LL = 176.4 V; I = 150 A; cos φ = 0.9; inverter efficiency 96 %; V_DC = 360 V.
+R: AC power, DC power and DC current.
+F: P = \sqrt{3} V_{LL} I \cos\varphi \qquad P_{DC} = \frac{P}{\eta} \qquad I_{DC} = \frac{P_{DC}}{V_{DC}}
+S: P = 1.732 \times 176.4 \times 150 \times 0.9 \approx 41\,250\ \mathrm{W}
+S: P_{DC} = \frac{41\,250}{0.96} \approx 42\,970\ \mathrm{W}
+S: I_{DC} = \frac{42\,970}{360} \approx 119.4\ \mathrm{A}
+A: P \approx 41.2\ \mathrm{kW} \qquad P_{DC} \approx 43.0\ \mathrm{kW} \qquad I_{DC} \approx 119.4\ \mathrm{A}
+I: The source book gave 42.96 kW and 119.3 A; the small difference comes from rounding.
+@end
+
+## Space-vector PWM
+Space-vector PWM (SVPWM) treats the three phase voltages as one rotating vector and builds it from the six active vectors and two zero vectors shown in the bridge states of Lesson 3.4. Within each switching period it applies the two adjacent active vectors plus a zero vector for the proper fractions of time. Compared with SPWM it can deliver about 15 % more fundamental voltage from the same DC link (the ideal value is 2/√3 = 1.1547), which allows higher motor speed or lower DC-link current for the same power.
+
+## Motor equations used by the controller
+The phase voltage equation for one motor phase is:
+@eq v = R\, i + L \frac{di}{dt} + e
+@where v = phase voltage (V); R = phase resistance (Ω); i = phase current (A); L = phase inductance (H); e = back-EMF (V)
+For a permanent-magnet synchronous motor (PMSM) in the d-q reference frame, torque is commonly written as:
+@eq T_{e} = \frac{3}{2}\, p\, \left[ \lambda_{m} I_{q} + (L_{d} - L_{q}) I_{d} I_{q} \right]
+@where T_e = electromagnetic torque (Nm); p = number of pole pairs; λ with subscript m = permanent-magnet flux linkage (Wb); I_d, I_q = d-axis and q-axis currents (A); L_d, L_q = d-axis and q-axis inductances (H)
+For a surface-mount motor (L_d ≈ L_q) this reduces to 1.5 p λ(m) I_q, where λ(m) is the magnet flux linkage. The factor 3/2 depends on the transform convention used (amplitude-invariant); check the manufacturer's convention.
+= The field-oriented control (FOC) sequence: measure phase currents; Clarke transform to a two-axis frame; Park transform to the rotor frame using rotor position; PI current controllers on I_d and I_q; inverse transforms; PWM generation. This is developed in Lesson 3.6.
+
+## Dead-time effects
+Dead time (Lesson 3.4) causes a small voltage error that depends on the current direction. It appears as distortion near current zero crossings, and increases harmonic content and torque ripple. Controllers usually compensate it, but a poorly compensated or drifting dead time can produce noise and ripple.
+
+## PWM faults and measurements
+| Symptom | Possible cause
+| Reduced torque with normal voltages | Current-sensor offset or gain error
+| Torque ripple or vibration | Position-feedback error, open phase, dead-time error
+| Overheating at high speed | Restricted cooling, high switching loss
+| Audible whine | Switching frequency or harmonics in the audible range
+| Gate-driver faults | Supply loss, driver damage, EMI
+| Measurement | Use | Warning
+| Scan-tool phase currents | Balance, torque comparison | Use manufacturer data
+| Isolated differential probe | Gate and phase waveforms | Use a rated, isolated instrument only
+| Dead-time on scope | Verify command timing | Never use a grounded probe on a switching node
+@ex Diagnostic case A: torque shortfall with normal voltages (simulated)
+G: Battery 398 V; DC link 395 V; 2000 rpm; torque requested 160 Nm, actual 85 Nm; module 42 °C.
+R: Likely direction.
+F: Compare supply, temperature and torque.
+S: Voltages are normal and the module is cool, so supply and thermal derating are unlikely.
+S: A large torque deficit with healthy supply suggests the current used by the controller is wrong.
+A: Check current-sensor offset and gain, then motor-control calibration.
+I: A sensor error makes the controller deliver less current than it believes.
+@end
+@ex Diagnostic case B: torque ripple (simulated)
+G: Smooth torque at low speed; strong ripple and vibration at higher speed; no thermal fault; DC link normal.
+R: Likely direction.
+F: Relate the symptom to speed.
+S: The controller needs correct rotor position, and its importance grows with speed.
+A: Check the rotor-position sensor signals, wiring and alignment.
+I: Position error misaligns the current vector from the rotor.
+@end
+@ex Diagnostic case C: overheating at high speed (simulated)
+G: Module 103 °C at 9000 rpm; torque requested 130 Nm, actual 75 Nm; pump command 95 %.
+R: Likely direction.
+F: Compare temperature and cooling command.
+S: A high pump command with a rising temperature suggests the heat is not reaching the coolant.
+A: Measure actual coolant flow, inspect for blockage and air.
+I: The derated torque is the protective response to the temperature.
+@end
