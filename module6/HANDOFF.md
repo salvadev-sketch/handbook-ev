@@ -1,5 +1,8 @@
 # Module 6 handoff (status: 15 December 2026)
 
+> **Alternative branch.** `m6-tasks1-8` is ahead (it has its own Task 9 and Task 10). Continue from there, not from here.
+> This branch exists only so the owner can compare a second version of Task 9 and the extra figure in 6.25.
+
 Title: **MODULE 6 – ELECTRONICS, NETWORKS, PROGRAMMING, SECURITY & ADAS**
 Deliverable: ONE professional A4-landscape PDF, only when the whole module is finished.
 
