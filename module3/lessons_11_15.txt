@@ -1,0 +1,653 @@
+# 3.11 | Inverter Output Waveforms, Harmonics and Current-Waveform Faults
+The inverter's output is a switched waveform, not a pure sine wave, and the motor current that results is shaped by the motor's own inductance. This lesson explains what a technician should expect to see, what harmonics are, and how distorted, unbalanced or missing phase currents are separated into measurement, inverter, motor and connection causes.
+! Source note: The opening sections of the source lesson (output voltage and PWM basics) are not present in the book supplied. That material is covered here in Lessons 3.4 and 3.5, and this lesson begins where the source begins, with waveform distortion and harmonics.
+
+## Frequency, period and electrical frequency
+A repeating waveform has a frequency f in hertz and a period T in seconds. The period is the time for one complete cycle:
+@eq T = \frac{1}{f}
+@where T = period (s); f = frequency (Hz)
+@ex Period of a 200 Hz waveform
+G: Frequency f = 200 Hz.
+R: Period T.
+F: T = \frac{1}{f}
+S: T = \frac{1}{200} = 0.005\ \mathrm{s}
+A: T = 5\ \mathrm{ms}
+I: One cycle lasts 5 ms. This is the horizontal scale a technician needs when reading an oscilloscope trace of a phase current.
+@end
+The electrical frequency of the motor currents depends on speed and on the number of pole pairs:
+@eq f_{e} = \frac{n\, p}{60}
+@where f_e = electrical frequency (Hz); n = rotor speed (rpm); p = number of pole pairs
+@ex Electrical frequency at 6,000 rpm
+G: n = 6,000 rpm; p = 4 pole pairs.
+R: Electrical frequency.
+F: f_{e} = \frac{n\, p}{60}
+S: f_{e} = \frac{6000 \times 4}{60} = 400\ \mathrm{Hz}
+A: f_{e} = 400\ \mathrm{Hz}
+I: The phase currents complete 400 cycles per second, so the period is 1/400 = 2.5 ms. Faults tied to rotor position repeat at this rate, not at the shaft rotation rate.
+@end
+
+## What harmonics are
+A harmonic is a component of a distorted waveform whose frequency is a whole-number multiple of the fundamental frequency. The n-th harmonic has frequency n times the fundamental:
+@eq f_{n} = n \times f_{1}
+@where f_n = frequency of the n-th harmonic (Hz); n = harmonic order (1, 2, 3, …); f1 = fundamental frequency (Hz)
+| Harmonic | Order n | Frequency when the fundamental is 100 Hz
+| Fundamental | 1 | 100 Hz
+| 2nd | 2 | 200 Hz
+| 3rd | 3 | 300 Hz
+| 5th | 5 | 500 Hz
+| 7th | 7 | 700 Hz
+Harmonics are normal in an inverter-fed motor. The inverter switches at a much higher carrier frequency and the motor inductance smooths the current, but some distortion always remains. A harmonic is not by itself a fault. It becomes a diagnostic concern when its size changes, when it appears together with a symptom, or when it differs between the phases.
+
+## Total harmonic distortion
+Total harmonic distortion (THD) expresses the size of the harmonics relative to the fundamental. For current:
+@eq THD_{I} = \frac{\sqrt{I_{2}^{2} + I_{3}^{2} + I_{4}^{2} + \cdots}}{I_{1}} \times 100\ \%
+@where THD of the current, THDI (%); I1 = RMS value of the fundamental current (A); I2, I3, I4 = RMS values of the 2nd, 3rd and 4th harmonic currents (A)
+The same form is used for voltage, with voltage values in place of current values.
+@ex THD of an illustrative current
+G: Fundamental I1 = 100 A; 5th harmonic 3 A; 7th harmonic 2 A; all other harmonics neglected. (Illustrative values chosen for this handbook.)
+R: Total harmonic distortion of the current.
+F: THD_{I} = \frac{\sqrt{I_{5}^{2} + I_{7}^{2}}}{I_{1}} \times 100\ \%
+S: THD_{I} = \frac{\sqrt{3^{2} + 2^{2}}}{100} \times 100\ \% = \frac{\sqrt{13}}{100} \times 100\ \%
+A: THD_{I} = 3.61\ \%
+I: The harmonic content is small compared with the fundamental. What is acceptable depends on the manufacturer, so compare with the vehicle's reference data rather than a fixed limit.
+@end
+
+## RMS, peak and line-to-line values
+Technicians meet several values for the same waveform, and each must be used in the right place. For a sine wave:
+@eq I_{RMS} = \frac{I_{peak}}{\sqrt{2}} \qquad V_{LL} = \sqrt{3}\, V_{ph}
+@where I_RMS = root-mean-square current (A); I_peak = peak current (A); V_LL = line-to-line voltage (V); V_ph = phase voltage (V)
+@ex Peak to RMS
+G: Peak phase current 100 A (sine wave).
+R: RMS current.
+F: I_{RMS} = \frac{I_{peak}}{\sqrt{2}}
+S: I_{RMS} = \frac{100}{1.4142} = 70.71\ \mathrm{A}
+A: I_{RMS} = 70.7\ \mathrm{A}
+I: Heating in the windings depends on the RMS value, since P = I squared times R, so the RMS value is the one used for thermal reasoning.
+@end
+! Note: Peak, RMS and average values are different measures. A multimeter set to AC may not read correctly on a switched inverter waveform. Use a meter or probe that the manufacturer approves for that purpose, and treat any reading as unreliable until its method is confirmed.
+
+## Three-phase balance
+In a healthy three-wire motor the three phase currents have equal amplitude and are displaced by 120 electrical degrees. At every instant the three currents add to approximately zero:
+@eq i_{U} + i_{V} + i_{W} \approx 0
+@where i_U, i_V, i_W = instantaneous phase currents (A)
+@ex Checking the sum of three measured currents
+G: At one instant i_U = 80 A, i_V = −30 A and the measured i_W = −40 A.
+R: Sum of the three currents and what it indicates.
+F: i_{U} + i_{V} + i_{W}
+S: 80 - 30 - 40 = 10\ \mathrm{A}
+A: \Sigma i = 10\ \mathrm{A}
+I: The sum should be close to zero. A 10 A residual with a three-wire motor points to a measurement problem (offset, gain, timing or wiring), because the true currents in a three-wire winding cannot sum to a steady non-zero value. Which sensor is wrong must be found by further testing. (Derived example for this handbook.)
+@end
+Possible causes of phase imbalance are grouped by where they sit:
+| Area | Examples
+| Inverter | A leg that is not switching correctly, a gate-drive fault, a damaged power module
+| Motor | Winding resistance or inductance difference, inter-turn short, connection fault
+| Sensor | Offset error, gain error, saturation, wiring fault
+| Control | Incorrect calibration, wrong rotor-position input, a faulty calculation of the third current
+
+## Sensor errors in the waveform
+The three common current-sensor errors each leave a recognisable signature. With an offset the reading is shifted by a constant:
+@eq I_{meas} = I_{actual} + I_{offset}
+@where I_meas = measured current (A); I_actual = true current (A); I_offset = constant offset error (A)
+With a gain error the reading is scaled by a factor k:
+@eq I_{meas} = k \times I_{actual}
+@where k = gain factor (1.00 is correct); other symbols as above
+@ex Sensor gain error
+G: True current 100 A; gain factor k = 1.08.
+R: Measured current and the error.
+F: I_{meas} = k \times I_{actual}
+S: I_{meas} = 1.08 \times 100 = 108\ \mathrm{A}
+A: I_{meas} = 108\ \mathrm{A},\ \ \text{error} = +8\ \%
+I: The control system believes the current is 8 % higher than it is and may reduce torque or report an over-current. The motor and inverter can be healthy.
+@end
+@ex Sensor offset error
+G: True instantaneous current 50 A; offset +4 A.
+R: Measured current.
+F: I_{meas} = I_{actual} + I_{offset}
+S: I_{meas} = 50 + 4 = 54\ \mathrm{A}
+A: I_{meas} = 54\ \mathrm{A}
+I: An offset shifts the whole waveform up or down. On a scope the positive and negative peaks differ in size, and the average value is no longer zero. Offsets can produce a torque ripple at the electrical frequency.
+@end
+= Typical signatures:
+- Offset: waveform shifted, positive and negative peaks unequal.
+- Gain error: one phase has a visibly different amplitude from the others, with a normal shape.
+- Saturation: the peaks are flattened (clipped) because the sensor or its circuit reached its limit.
+- Wiring fault: noise, dropouts, or a signal that changes when the harness is moved.
+
+## Missing or distorted phase current
+A common scan-tool finding is that two phase currents look normal while the third is close to zero.
+@fig phasemiss | Illustrative phase currents with the W-phase reading close to zero. The dashed curve shows the expected W current. Not measured data. Amplitudes are in arbitrary units.
+Do not condemn the motor from this pattern alone. The sequence of checks is:
+1. Confirm whether the W current is measured by a sensor or calculated from the other two.
+2. Check the current sensor and its connector and wiring.
+3. Check whether the inverter is commanding all three legs, and whether a leg protection fault has disabled one.
+4. Check the phase circuit: cable, connectors and terminals between the inverter and the motor.
+5. Check the winding resistance and insulation, using the manufacturer's procedure.
+6. Check the rotor-position signal, which affects all phases.
+! Caution: A current spike on a trace needs the same discipline: identify whether it is real current, a measurement artefact or electrical noise before replacing any component.
+
+## Winding faults and what they look like
+A winding fault changes the electrical balance of the motor. An inter-turn short circuit lowers the inductance and resistance of the affected phase. A phase-to-phase short is more severe. A resistance difference between phases suggests a connection problem or a damaged winding. Winding resistance is very low in a traction motor, so only a low-resistance meter intended for the purpose gives usable results. Detailed testing is covered in Lessons 3.26 and 3.33.
+
+## Measuring waveforms with a scope
+| Measurement | What it shows | Points to check
+| Phase current | Amplitude, shape, balance, spikes | Probe approved for the current and frequency; correct ground reference
+| Phase voltage | Switching pattern | Probe voltage and bandwidth ratings; isolation
+| Current and voltage together | Phase relationship, torque and regeneration behaviour | Same time base on both channels
+| Sensor output | Offset, gain, noise | Compare with the reference supply
+! HV safety: Measurements on live inverter circuits must follow the manufacturer's procedure, use equipment rated for the voltage and category, and be done by a qualified person. Never use a grounded scope probe on an HV circuit. Wait for the stated discharge time and verify zero volts before touching any connection.
+
+## Operating conditions change the picture
+Compare the waveform with the vehicle condition. During acceleration the current amplitude rises. During regeneration the phase relationship between voltage and current changes and the power direction reverses. The sign convention for regeneration differs between systems and must be taken from the scan tool's own definition.
+
+## Fault-isolation guide
+| Observation | First suspect | Check next
+| One phase has a different amplitude, normal shape | Sensor gain error | Calibration, sensor and connector
+| Waveform shifted up or down | Sensor offset | Sensor zero reading at standstill
+| One phase close to zero | Sensor, leg or phase circuit | Whether the value is measured or calculated; leg status; cable
+| Peaks flattened | Saturation | Sensor range, supply voltage
+| All three phases noisy | Noise or interference | Shielding, grounding, harness route (Lesson 3.12)
+| Imbalance appears only under load | Connection or winding | Terminal resistance, insulation, winding resistance
+## Diagnostic workflow
+1. Record the complaint, the operating condition and the stored DTCs.
+2. Read live data: three phase currents, DC-link voltage, motor speed, torque request and temperatures.
+3. Check that the values are plausible and sum to approximately zero.
+4. Compare the measured values with the torque request and speed.
+5. Decide whether the problem is a measurement, inverter, motor or connection problem.
+6. Inspect connectors, cables and sensors after making the system safe.
+7. Perform the manufacturer's tests on the suspected part only.
+8. Clear faults only after the repair and confirm with a road test.
+9. Check the same live data again under the condition in which the fault appeared.
+10. Record the result.
+
+## Worked case: W-phase current imbalance under acceleration
+Simulated workshop case. During hard acceleration the W-phase current is lower than U and V, and torque is reduced. At light load the three currents are similar.
+Interpretation: this is not yet a motor failure. A problem that appears only under heavy load suggests a connection with high resistance, a sensor that saturates at high current, or a leg that is limiting. The correct next step is to isolate the measurement, inverter, motor and connection in turn, beginning with the least invasive checks: sensor data and calculated-versus-measured comparison, then connector and terminal inspection.
+
+## Key relations
+| Relation | Meaning
+| i_U + i_V + i_W ≈ 0 | Three-wire motor, balanced and correctly measured
+| I_RMS = I_peak / √2 | Sine wave only
+| P_Cu = I² R | Copper loss in a winding
+| V_LL = √3 V_ph | Line-to-line and phase voltage in a star connection
+| THD = √(Σ harmonics²) / fundamental | Distortion measure
+
+# 3.12 | Electromagnetic Interference in Power Electronics
+Fast switching creates fast-changing voltages and currents, and these couple into nearby wiring and sensors. This lesson explains where EMI comes from in an EV, how it reaches other circuits, how to recognise it from symptoms, and how it is controlled. It is a technician-level explanation. Detailed EMC design and compliance testing are outside its scope.
+! Source note: Neither source book has a dedicated lesson on EMI. This lesson is assembled from material scattered through the books (inverter, SiC, OBC filter, resolver wiring, bearing currents and CAN). The common-mode example is derived for this handbook and is marked as such.
+
+## What EMI is
+Electromagnetic interference (EMI) is unwanted electrical energy that disturbs a circuit. In an EV the main source is the switching of power semiconductors. Every time a switch turns on or off, voltage and current change in a very short time. Faster edges generate more high-frequency energy.
+
+## Main sources of EMI in an EV
+- The traction inverter, through PWM switching.
+- The HV DC-DC converter.
+- The onboard charger.
+- High-current cables.
+- Switching power supplies.
+- Contactors and relays.
+SiC devices switch faster than silicon IGBTs. This reduces switching loss, but if the layout and gate drive are poor the faster edges can produce overshoot and more EMI. A higher switching frequency also raises EMI. The gate-resistance trade-off between loss and dv/dt was discussed in Lesson 3.8.
+
+## How interference reaches other circuits
+| Coupling | How it works | Typical victim
+| Conductive (through shared wires) | Noise travels on a supply or ground connection shared by two circuits | Sensor supply, 12 V network
+| Capacitive | A fast voltage change drives a small current through the stray capacitance between conductors | Adjacent signal wire, motor frame
+| Inductive | A changing current creates a magnetic field that induces a voltage in a nearby loop | Signal harness routed beside a phase cable
+| Ground-reference disturbance | A shift in the ground potential changes what a sensor or ECU measures | Sensors, communication lines
+@ex Displacement current caused by a fast edge
+G: A voltage step of 133.3 V in 20 ns; stray capacitance C = 100 pF. (Illustrative values chosen for this handbook.)
+R: The rate of voltage change and the current through the stray capacitance.
+F: \frac{dv}{dt} \approx \frac{\Delta V}{\Delta t} \qquad i = C \frac{dv}{dt}
+S: \frac{dv}{dt} = \frac{133.3}{20 \times 10^{-9}} = 6.67 \times 10^{9}\ \mathrm{V/s} \qquad i = 100 \times 10^{-12} \times 6.67 \times 10^{9}
+A: \frac{dv}{dt} = 6.67\ \mathrm{kV/\mu s} \qquad i = 0.667\ \mathrm{A}
+I: A tiny capacitance carries a current of two-thirds of an ampere at the instant of the edge. Such pulses are short, but they are large enough to disturb a low-level sensor signal.
+@end
+
+## Common-mode voltage
+The three phase outputs are connected to the DC rails in different combinations. The average of the three phase voltages, measured relative to the negative DC rail, is the common-mode voltage. Each phase is either at 0 or at the DC-link voltage, so the average can take four values, and it changes by one third of the DC-link voltage at each switching event:
+@eq v_{cm} = \frac{v_{U} + v_{V} + v_{W}}{3} \qquad \Delta v_{cm} = \frac{V_{dc}}{3}
+@where v_cm = common-mode voltage (V); v_U, v_V, v_W = phase voltages relative to the negative DC rail (V); V_dc = DC-link voltage (V)
+@ex Levels of the common-mode voltage
+G: DC-link voltage 400 V. Each phase is at 0 V or 400 V relative to the negative rail.
+R: The possible values of the common-mode voltage.
+F: v_{cm} = \frac{n}{3} V_{dc}, \quad n = 0, 1, 2, 3 \ \text{(number of phases switched high)}
+S: 0,\ \ \frac{400}{3},\ \ \frac{2 \times 400}{3},\ \ 400
+A: 0,\ \ 133.3,\ \ 266.7,\ \ 400\ \mathrm{V}
+I: Every time one phase changes state the common-mode voltage steps by 133.3 V, in a few tens of nanoseconds. This voltage appears between the motor windings and the motor frame and is a main driver of the bearing and noise problems below. (Derived for this handbook.)
+@end
+@fig cmv | Common-mode voltage for a 400 V DC link as the switching state changes. Each step is one third of the DC-link voltage. Illustrative sequence of switching states.
+
+## Consequences of common-mode voltage
+1. The common-mode voltage appears as a shaft voltage across the bearing lubricant film.
+2. When the film breaks down, small discharges pass through the bearing.
+3. Repeated discharges cause pitting and a washboard pattern (fluting) on the races.
+4. The result is noise, vibration and bearing wear. Bearing diagnosis is treated in Lesson 3.27.
+Countermeasures are chosen at design level: insulated bearings or ceramic rolling elements, shaft-grounding devices, common-mode filtering and correct grounding.
+
+## EMI filters in the charger and converters
+The OBC has an EMI filter at its AC input. It is built from common-mode chokes, differential-mode inductors, capacitors (including X and Y capacitors) and damping components, and sometimes fuses and surge protection. Its purpose is to reduce conducted interference entering or leaving the charger. Filter faults are reviewed in Lesson 3.14.
+
+## Wiring practice that reduces EMI
+- Twisted pairs reject common-mode noise, because both wires pick up the same disturbance and a differential receiver cancels it (see Lesson 3.15).
+- A screen is terminated as the manufacturer specifies. It is not always grounded at both ends.
+- A damaged screen increases interference.
+- Signal harness must follow the original route, away from phase cables, and stay in its original clips.
+- Ground and bonding straps must be refitted after any repair.
+
+## Recognising EMI from symptoms
+| Symptom | What it suggests
+| A sensor reading fluctuates during acceleration | Coupled noise from the inverter
+| A fault appears only when the inverter is active | Interference linked to switching
+| Spikes on the scope that follow switching edges | Coupled or conducted noise
+| Intermittent communication faults | Noise on the bus, or a damaged screen or ground
+| The fault returns after a harness repair | Routing, screening or bonding changed
+Identify the source, the coupling path and the affected circuit. Do not replace the sensor first. A sensor that is replaced and still shows the problem was not the cause.
+
+## The ECU signal chain and filtering
+A sensor signal passes through analog conditioning, an analog-to-digital converter (ADC), a digital signal processor and the control algorithm. Noise is reduced by hardware filtering at the input and by software filtering in the controller. A filter that removes noise also adds delay, so it cannot be tuned without limit.
+
+## Diagnostic approach
+1. Record exactly when the fault appears and whether it depends on load, speed or switching activity.
+2. Check for stored faults and whether several circuits are affected together.
+3. Inspect connectors, screens, grounds and bonding straps.
+4. Check that harness routes and clips are original.
+5. Look at the signal with a suitable scope, using a short ground lead, and note the relation to switching events.
+6. Repair the path (screen, ground, routing) and re-test under the original condition.
+! HV safety: Do not move or re-route HV cables, or test near them, until the system is made safe by the manufacturer's procedure.
+
+# 3.13 | The DC-DC Converter: Operation, Calculations and Diagnosis
+The traction battery operates at several hundred volts, but the vehicle's control units, lighting and many accessories run on a nominal 12 V supply. The DC-DC converter links the two. This lesson explains its stages, the main converter types, the key calculations, its protections, and how to diagnose it without condemning it too early.
+
+## Purpose and position in the vehicle
+The converter reduces the HV battery voltage (typically 400 V or 800 V, depending on the vehicle) to the low-voltage system voltage. The usual LV system is a nominal 12 V, and some vehicles use 48 V. The output is regulated at a value above the battery rest voltage so that the converter can supply the loads and charge the LV battery, for example 14.2 V in a 400 V system. That figure is an example and not a universal value. Some systems use 13.5 to 14.8 V, and smart-charging strategies vary the target.
+The converter does not replace the 12 V battery. The battery still supplies the loads when the converter is off and during start-up, and it smooths the load peaks.
+= Main functions:
+- Convert HV DC to LV DC.
+- Charge the LV battery.
+- Supply the LV loads while the vehicle is on.
+- Regulate the output voltage and limit the current.
+
+## Stages of an isolated DC-DC converter
+@fig dcdcblock | Block diagram of an isolated HV to LV DC-DC converter. The control and gate-driver block regulates the output through feedback. Not every converter is isolated.
+| Stage | Function | Notes
+| HV input | Capacitors, voltage sensing, filter, protection | Receives the HV supply
+| Switching stage | Chops the DC with Si MOSFETs, IGBTs or SiC devices | Operates at a high frequency
+| HF transformer | Changes the voltage level by the turns ratio and gives galvanic isolation | Not all converters are isolated
+| Rectification | Converts the transformer output back to DC | Diodes or synchronous MOSFETs
+| Output filter | Smooths the DC | Inductor and capacitor
+| Control and gate drivers | Regulate the output and protect the circuit | Uses voltage and current feedback
+| Cooling | Removes the converter losses | Air or liquid
+The operating sequence is: the HV supply reaches the input, the switches chop it, the transformer changes the level, the rectifier produces DC, the filter smooths it, and the control compares the output with the target and adjusts the duty cycle.
+
+## Duty cycle
+The duty cycle D is the fraction of each switching period during which the main switch is on:
+@eq D = \frac{t_{on}}{T}
+@where D = duty cycle (a number between 0 and 1, or a percentage); t_on = on-time in each cycle (s); T = switching period (s)
+@ex Duty cycle
+G: The switch is on for 30 µs in a period of 100 µs.
+R: Duty cycle.
+F: D = \frac{t_{on}}{T}
+S: D = \frac{30}{100} = 0.30
+A: D = 30\ \%
+I: The output voltage is not simply D times the input voltage. The relation depends on the topology.
+@end
+
+## Converter topologies
+For a buck (step-down) converter the output is:
+@eq V_{out} = D \times V_{in}
+@where V_out = output voltage (V); D = duty cycle; V_in = input voltage (V)
+@ex Buck converter
+G: V_in = 48 V; D = 0.25.
+R: Output voltage.
+F: V_{out} = D \times V_{in}
+S: V_{out} = 0.25 \times 48 = 12\ \mathrm{V}
+A: V_{out} = 12\ \mathrm{V}
+I: A 48 V supply is reduced to 12 V by switching on for a quarter of each cycle, in an ideal lossless converter.
+@end
+For a boost (step-up) converter the output is:
+@eq V_{out} = \frac{V_{in}}{1 - D}
+@where symbols as above
+@ex Boost converter
+G: V_in = 12 V; D = 0.5.
+R: Output voltage.
+F: V_{out} = \frac{V_{in}}{1 - D}
+S: V_{out} = \frac{12}{1 - 0.5} = 24\ \mathrm{V}
+A: V_{out} = 24\ \mathrm{V}
+I: The boost converter raises the voltage, again in the ideal lossless case.
+@end
+| Topology | Main use | Note
+| Buck | Simple step-down | No isolation
+| Boost | Step-up | No isolation
+| Isolated full bridge | High-power HV to LV conversion | Gives isolation
+| Flyback | Low-power auxiliary supplies | Not assumed to be the main converter
+The topology used in a given vehicle depends on the manufacturer and must be taken from its documentation.
+
+## Power, efficiency and input current
+@eq P = V \times I \qquad \eta = \frac{P_{out}}{P_{in}} \times 100\ \% \qquad P_{loss} = P_{in} - P_{out}
+@where P = power (W); V = voltage (V); I = current (A); η = efficiency; P_out, P_in = output and input power (W); P_loss = power lost as heat (W)
+@ex DC-DC converter operating point
+G: Output 14.2 V at 120 A; efficiency 94 %; HV input 400 V.
+R: Output power, input power, input current and power loss.
+F: P_{out} = V I \qquad P_{in} = \frac{P_{out}}{\eta} \qquad I_{in} = \frac{P_{in}}{V_{in}} \qquad P_{loss} = P_{in} - P_{out}
+S: P_{out} = 14.2 \times 120 = 1704\ \mathrm{W} \qquad P_{in} = \frac{1704}{0.94} = 1812.8\ \mathrm{W}
+S: I_{in} = \frac{1812.8}{400} = 4.53\ \mathrm{A} \qquad P_{loss} = 1812.8 - 1704 = 108.8\ \mathrm{W}
+A: P_{out} = 1704\ \mathrm{W},\ \ I_{in} = 4.53\ \mathrm{A},\ \ P_{loss} = 108.8\ \mathrm{W}
+I: A large LV current corresponds to a small HV current, because the voltage ratio is large. The 108.8 W of loss must be removed by the cooling.
+@end
+@ex A second operating point (Book 2 data)
+G: Output 14 V at 100 A; input power 1,500 W; HV input 400 V.
+R: Efficiency, loss and input current.
+F: \eta = \frac{P_{out}}{P_{in}} \times 100\ \% \qquad I_{in} = \frac{P_{in}}{V_{in}}
+S: P_{out} = 14 \times 100 = 1400\ \mathrm{W} \qquad \eta = \frac{1400}{1500} \times 100\ \% = 93.3\ \% \qquad I_{in} = \frac{1500}{400} = 3.75\ \mathrm{A}
+A: \eta = 93.3\ \%,\ \ P_{loss} = 100\ \mathrm{W},\ \ I_{in} = 3.75\ \mathrm{A}
+I: Both examples show a converter in the low nineties percent. Efficiency varies with load and temperature, and these figures are illustrative.
+@end
+
+## Protection and operating states
+| Protection | Condition
+| Input over-voltage and under-voltage | HV supply outside the allowed range
+| Output over-voltage | LV output above the limit
+| Output over-current | Load current above the rating
+| Short circuit | Output shorted
+| Thermal | Converter temperature too high, which causes derating
+| Communication monitoring | Loss of messages from the vehicle controllers
+The converter moves between states: standby, enabled, converting, current limiting, thermal derating and fault shutdown. It is typically enabled and monitored over CAN, which provides an enable command, a status, and the available power. A communication failure can prevent it from starting.
+
+## Interaction with the LV battery
+When the converter does not deliver, the LV system runs from the battery and its voltage falls. Symptoms are ECU resets, communication faults, contactor-control problems, warnings, no READY state and multiple under-voltage DTCs. Many of these appear because of the LV supply and do not indicate faults in the affected modules.
+
+## Common faults
+| Fault | Result
+| Input fuse or HV connector problem | No conversion
+| Power switch failure | Reduced or no output
+| Transformer or rectifier fault | Low output voltage
+| Output filter or capacitor fault | Ripple, voltage instability
+| Cooling problem | Thermal derating
+| Control or sensing fault | Wrong voltage or current limit
+| Communication fault | The converter is not enabled
+| Output connection with high resistance | Voltage drop between converter and battery
+
+## Diagnostic workflow
+1. Check the complaint and the stored DTCs. Record the LV battery voltage.
+2. Read the live data: HV input voltage, enable status, output voltage and current, temperature and state.
+3. Confirm that the converter is enabled and that the HV supply is present.
+4. Compare the converter's reported output with the voltage measured at the LV battery terminals, under load.
+5. Check the LV output connections and the earth path for voltage drop.
+6. Load the output and check the voltage again. A normal unloaded output does not prove that the converter can deliver its rated current.
+7. Check the cooling and the temperature.
+8. Check communication and the enable signal.
+9. Test or replace the converter only after the other possibilities are excluded.
+10. Re-test under load and record the result.
+| Live-data item | Why it matters
+| HV input voltage | Confirms the supply
+| Enable status | Confirms that the converter is commanded on
+| Output voltage and current | Shows performance
+| Converter temperature | Derating
+| State | Active, derated, fault
+@ex Voltage drop between converter output and battery
+G: Converter reports 12.1 V; LV battery measures 12.0 V; output current 18 A.
+R: Voltage drop and equivalent resistance of the connection.
+F: \Delta V = V_{conv} - V_{batt} \qquad R = \frac{\Delta V}{I}
+S: \Delta V = 12.1 - 12.0 = 0.1\ \mathrm{V} \qquad R = \frac{0.1}{18} = 0.0056\ \Omega
+A: \Delta V = 0.1\ \mathrm{V},\ \ R \approx 5.6\ \mathrm{m\Omega}
+I: A small drop at 18 A is not alarming by itself. It shows how to turn a voltage difference into a resistance. At a higher current the same resistance gives a larger drop. (Derived for this handbook.)
+@end
+
+## Worked cases
+Case 1 (Book 1 data). HV 398 V; target 14.2 V; reported output 12.1 V; LV battery 12.0 V; converter 38 °C; status Derated. The converter is cool, so it is not overheating. The output is well below the target. The cause was a corroded LV connection with high contact resistance, which was found by a voltage-drop test. The converter was not at fault.
+Case 2 (Book 2 data). HV 360 V (battery) and 359 V (input); enable ON; output 12.1 V; LV battery 12.0 V; output current 18 A; converter 45 °C; state Active. The converter is active but the output is lower than expected. Compare the converter output with the battery-terminal voltage under load. Causes to examine: a power-stage fault, sensing, current limiting, excessive LV load, a high-resistance output connection and the LV battery condition.
+! HV safety: An LV output does not make the converter safe. The HV side stays hazardous until the system is isolated, the discharge time has passed and zero voltage is proven. Do not use a grounded scope probe on it, and do not use an insulation tester on a connected electronic assembly.
+
+# 3.14 | The Onboard Charger: Power Stages
+The onboard charger (OBC) converts the AC supply from the charging point into regulated DC for the HV battery. This lesson covers only its power stages and their diagnosis. The charging architecture, connector communication and DC fast charging are treated in Module 5.
+
+## What the OBC does
+The path is: AC supply, OBC, regulated DC, HV battery. The OBC is different from the DC-DC converter: one charges the HV battery from the AC supply, the other supplies the LV system from the HV battery. In DC fast charging the external charger performs the conversion and bypasses the AC-DC stage of the OBC.
+| | AC charging | DC fast charging
+| Conversion done by | The OBC in the vehicle | The external charger
+| Power limit set by | OBC rating, supply, BMS | Charger, cable, BMS
+| Vehicle part involved | OBC and its stages | Contactors, BMS, communication
+
+## Stages of the OBC
+@chain obc | The stages of a typical onboard charger. The OBC is an AC-to-DC converter with isolation, and the exact design varies by manufacturer.
+AC input :: Single or three-phase supply, protective earth, monitoring
+EMI filter :: Chokes and capacitors reduce conducted interference
+AC rectifier :: Converts AC into pulsating DC
+Power factor correction (PFC) :: Shapes the input current and regulates the DC link
+DC link :: Capacitors store energy and smooth the voltage
+Isolated DC-DC stage :: High-frequency transformer gives isolation
+Output sensing and protection :: Feeds regulated DC to the HV battery
+@end
+= Stage by stage:
+- AC input: monitors voltage, frequency, current and phase availability, and connects the protective earth.
+- EMI filter: common-mode chokes, differential-mode inductors and capacitors.
+- AC rectifier: in a single-phase unit a four-diode bridge produces a pulsating DC voltage.
+- PFC: a boost-type stage that makes the input current follow the supply voltage. It does not simply increase the voltage. Its parts include switches, boost inductors, diodes or synchronous rectifiers, DC-link capacitors, sensors and the control.
+- DC link: the capacitors retain hazardous energy. Unplugging the charger does not make it safe.
+- Isolated DC-DC stage: switching devices, a high-frequency transformer, secondary rectification, output filtering and feedback regulation.
+- Output sensing and protection: measures the output and protects the battery and the charger.
+
+## The AC supply: peak and RMS
+A 230 V supply is quoted as an RMS value. The rectifier sees the peak voltage:
+@eq V_{peak} = \sqrt{2} \times V_{RMS}
+@where V_peak = peak voltage (V); V_RMS = RMS voltage (V)
+@ex Peak voltage of a 230 V supply
+G: V_RMS = 230 V.
+R: Peak voltage.
+F: V_{peak} = \sqrt{2} \times V_{RMS}
+S: V_{peak} = 1.4142 \times 230 = 325.27\ \mathrm{V}
+A: V_{peak} = 325.3\ \mathrm{V}
+I: The book gives 325.2 V because it used 1.414 for the square root of 2. The difference is rounding.
+@end
+
+## Power factor
+Power factor (PF) shows how well the charger uses the apparent power it draws. For a sinusoidal supply and current, PF = cos φ, where φ is the phase angle between the voltage and the current. In general:
+@eq PF = \frac{P}{S}
+@where PF = power factor; P = real power (W); S = apparent power (VA)
+@ex Power factor
+G: Real power 3,000 W; apparent power 3,300 VA.
+R: Power factor.
+F: PF = \frac{P}{S}
+S: PF = \frac{3000}{3300} = 0.909
+A: PF = 0.909
+I: A low power factor means a higher current for the same real power. The PFC stage keeps the PF close to 1. With 3,100 VA the same real power gives 0.968.
+@end
+
+## Charging power
+For a single-phase supply:
+@eq P = V \times I \times PF
+@where P = real power (W); V = supply voltage (V RMS); I = supply current (A RMS); PF = power factor
+For a three-phase supply:
+@eq P = \sqrt{3} \times V_{L} \times I_{L} \times PF
+@where V_L = line-to-line voltage (V RMS); I_L = line current (A RMS)
+@ex Single-phase power
+G: 230 V; 32 A; PF = 0.99.
+R: Input power.
+F: P = V \times I \times PF
+S: P = 230 \times 32 \times 0.99 = 7286.4\ \mathrm{W}
+A: P = 7.29\ \mathrm{kW}
+I: This is the AC input power. With a second example, 230 V at 16 A and PF 0.98 gives 3,606.4 W.
+@end
+@ex Three-phase power
+G: 400 V line-to-line; 16 A; PF = 0.99.
+R: Input power.
+F: P = \sqrt{3} \times V_{L} \times I_{L} \times PF
+S: P = 1.7321 \times 400 \times 16 \times 0.99 = 10974\ \mathrm{W}
+A: P = 10.97\ \mathrm{kW}
+I: With PF 0.98 (Book 2) the result is 10.86 kW. The two books differ only in the assumed power factor.
+@end
+@ex OBC efficiency
+G: Input 11 kW; output 10.45 kW.
+R: Efficiency and loss.
+F: \eta = \frac{P_{out}}{P_{in}} \times 100\ \% \qquad P_{loss} = P_{in} - P_{out}
+S: \eta = \frac{10.45}{11} \times 100\ \% = 95\ \% \qquad P_{loss} = 11 - 10.45 = 0.55\ \mathrm{kW}
+A: \eta = 95\ \%,\ \ P_{loss} = 550\ \mathrm{W}
+I: The 550 W of loss is heat in the charger, which must be removed by the cooling system.
+@end
+@ex Charging power at the battery
+G: Battery voltage 350 V; charging current 20 A.
+R: Charging power.
+F: P = V \times I
+S: P = 350 \times 20 = 7000\ \mathrm{W}
+A: P = 7\ \mathrm{kW}
+I: Power at the battery is lower than the AC input power by the OBC losses.
+@end
+
+## Charging behaviour
+Charging normally follows constant current followed by constant voltage (CC-CV). In the constant-current phase the current is held while the voltage rises. In the constant-voltage phase the voltage is held and the current falls. The transition point and the termination are specified by the manufacturer. A falling current near high state of charge is normal. Charging power can also fall because of state of charge, battery temperature, the BMS limits, the supply, the charging-point limit, thermal derating, cable limits or a schedule.
+
+## Communication
+Charging requires agreement between the systems. The BMS provides the limits, the vehicle or charging controller decides the request, and the OBC is enabled. At the connector the control pilot and proximity signals follow IEC 61851. A charger that does not start can be blocked by any of these, so check them before suspecting the OBC.
+
+## Integrated assemblies
+Some vehicles combine the OBC and the DC-DC converter in one housing. The functions remain different, and the serviceability depends on the design. Check whether parts can be replaced individually.
+
+## Faults
+| Area | Possible fault
+| AC input | No supply, wrong voltage, loss of earth
+| Protection | Blown fuse, tripped protection
+| PFC | Failed switch, inductor or sensing
+| DC-link capacitor | Reduced capacity or failure
+| Power semiconductor | Short or open device
+| Transformer | Winding or isolation fault
+| Output rectifier | Open or shorted diode
+| Cooling | Over-temperature, derating
+| Communication | Not enabled
+| Output sensing | Wrong voltage or current reading
+
+## Diagnostic workflow
+1. Confirm the complaint and whether DC charging works.
+2. Read the DTCs.
+3. Check the charging point, cable and connector signals.
+4. Read the live data: AC detected, request, BMS permission, maximum battery current, OBC status and temperature, DC-link voltage.
+5. Check the AC input and the OBC enable.
+6. Check the temperature and the cooling.
+7. Perform the manufacturer's functional tests. Replace the unit only if the tests identify it as the cause.
+| Live-data item | Why it matters
+| AC detected | Supply present
+| Charging request | Controller wants to charge
+| BMS permission | Battery accepts charge
+| OBC enable | Charger commanded on
+| DC-link voltage | PFC stage working
+| OBC temperature | Derating
+
+## Worked cases
+Case 1 (Book 1 data). DC charging works but AC charging stops. AC detected: yes; request: yes; BMS permission: yes; maximum battery current: 40 A; OBC status: fault; OBC temperature 35 °C. The charger is not hot, and the conditions for charging are met, so the fault is inside the charger. The functional test failed at the PFC, which pointed to an input-stage fault.
+Case 2 (Book 2 data). Supply 230 V; charging point available; connector confirmed; control pilot valid; OBC enable ON; DC-link voltage 0 V; OBC 31 °C; DTC PFC stage fault. The DC link is not being charged although everything upstream is correct, which points to the PFC stage or its supply. Do not open the OBC.
+! HV safety: The OBC and its DC link hold hazardous energy after the supply is removed. Follow the manufacturer's isolation and discharge procedure, verify zero volts and never open the unit.
+
+# 3.15 | Motor-Control Communication and ECU Integration
+The inverter does not act alone. It follows commands from other control units and shares its status with them. A vehicle can have a perfectly healthy motor and inverter and still fail to move because of a communication problem. This lesson explains the control units involved, the networks that link them, how a torque request becomes torque, and how to tell a communication fault from a physical one.
+
+## Control units involved
+| Unit | Main role
+| VCU (vehicle control unit) | Interprets driver demand and calculates the torque request
+| Motor control unit (MCU) | Controls the motor, using the inverter
+| Inverter | Switches the semiconductors
+| BMS | Reports battery limits
+| ABS/ESC and brake ECU | Wheel-slip control and brake blending
+| Thermal ECU | Cooling management
+| OBC and DC-DC controllers | Charger and converter control
+The architecture varies. In some vehicles the MCU is part of the inverter and in others it is a separate unit.
+
+## From pedal to torque
+@chain tq | How a driver request becomes motor torque. Each stage can limit or block the request.
+Driver request :: Accelerator pedal sensors
+VCU torque request :: Interprets the pedal and the vehicle state
+Powertrain limits :: Battery, temperature, speed, stability limits
+Motor controller :: Accepts and applies the permitted torque
+Inverter switching :: Produces the phase currents
+Motor torque and feedback :: Speed and torque estimate return to the controller
+@end
+Pedal sensors are redundant, and the VCU checks that they agree (plausibility). A disagreement can cause the request to be reduced or blocked.
+The controller continuously compares the torque it was asked for with the torque it estimates:
+@eq e_{T} = T_{requested} - T_{estimated}
+@where e_T = torque error (Nm); T_requested = requested torque (Nm); T_estimated = estimated motor torque (Nm)
+
+## Networks
+| Network | Typical use
+| CAN | Main control network
+| CAN FD | Higher data rate
+| LIN | Simple low-speed devices
+| Automotive Ethernet | High data rate
+| Point-to-point | Dedicated signals
+Which network connects which unit depends on the vehicle.
+
+## How CAN rejects noise
+CAN uses a twisted pair, CAN-H and CAN-L, with termination at the ends. The receiver looks at the difference between the lines:
+@eq V_{diff} = V_{H} - V_{L}
+@where V_diff = differential voltage (V); V_H = voltage on CAN-H (V); V_L = voltage on CAN-L (V)
+Noise that reaches both wires equally cancels in the difference, which is why CAN tolerates interference well.
+@fig candiff | Illustrative CAN signals. A noise pulse affects both lines equally (common mode) and disappears in the difference. Not measured data, arbitrary units.
+Faults that disturb communication include wiring faults, shorts, a missing or wrong termination, connector corrosion, interference, failed transceivers, bus overload and configuration errors.
+
+## Torque limits in the exchange
+@ex Requested torque and available torque
+G: Requested torque 250 Nm; torque allowed by the vehicle 170 Nm.
+R: The difference.
+F: \Delta T = T_{requested} - T_{allowed}
+S: \Delta T = 250 - 170 = 80\ \mathrm{Nm}
+A: \Delta T = 80\ \mathrm{Nm}
+I: The motor is delivering what it was permitted. The difference is a deliberate limitation, not a defect of the motor. The reason for the limit should be found in the BMS, temperature or stability data.
+@end
+The battery limit connects to motor power. The DC power the motor can use is:
+@eq P_{DC} = V_{DC} \times I_{DC} \qquad P_{motor} \leq P_{battery} \times \eta
+@where P_DC = DC power (W); V_DC = DC-link voltage (V); I_DC = DC current (A); P_motor = mechanical power the motor can deliver (W); P_battery = power the battery can supply (W); η = efficiency of the drive from DC to shaft
+@ex DC power limit (illustrative)
+G: DC-link 350 V; permitted DC current 200 A. (Illustrative values chosen for this handbook.)
+R: Maximum DC power.
+F: P_{DC} = V_{DC} \times I_{DC}
+S: P_{DC} = 350 \times 200 = 70000\ \mathrm{W}
+A: P_{DC} = 70\ \mathrm{kW}
+I: The shaft power is lower than this by the drive losses, and the permitted torque falls as the battery limit is reduced.
+@end
+
+## Regeneration and stability control
+During braking the VCU, the brake ECU and the motor controller coordinate how much deceleration is regenerative and how much is friction. Regeneration can be reduced because of battery limits (full or cold), thermal limits, low speed or intervention of the ABS or stability control when a wheel slips. A weak regeneration does not by itself mean that the motor has failed.
+
+## Message monitoring
+Control units check that messages arrive on time and are valid. A message timeout (for example 10 ms, as an illustration) indicates the unit has lost its sender. Counters, checksums (CRC) and plausibility checks detect corrupted or stuck messages. An implausible combination, such as a motor speed of 12,000 rpm with vehicle speed 0 in PARK and a maximum torque request, is rejected.
+
+## Communication faults and physical faults
+| Aspect | Communication fault | Physical fault
+| Typical codes | Timeout, lost communication, invalid message | Over-current, over-temperature, sensor circuit
+| Several ECUs affected | Common | Less common
+| Pattern | Intermittent, depends on wiring and conditions | Repeatable, depends on load
+| Next check | Bus, connectors, power and ground to the ECU | The failed component or circuit
+
+## Torque-delivery comparison
+| Parameter | What it shows
+| Driver request | Pedal position
+| Requested torque | What the VCU asked
+| Allowed torque | What the limits permit
+| Actual torque | What the motor produced
+| Network status | Whether all units communicate
+Compare them in sequence. The first place where they disagree is where to start.
+
+## Diagnostic workflow
+1. Record the complaint and the conditions.
+2. Read the DTCs of all modules, not only one.
+3. Check the pedal data and its plausibility.
+4. Compare driver request, requested torque, allowed torque and actual torque.
+5. Check the network status and the message timeouts.
+6. Check the BMS limits and the temperatures.
+7. Check the power supply and ground of the controllers.
+8. Inspect connectors and wiring of the affected network.
+9. Check for software updates or configuration issues only using the manufacturer's procedure.
+10. Re-test the original condition.
+
+## Worked cases
+Case 1. The vehicle shows READY but does not move. The pedal signal is plausible, the motor speed is 0 rpm, the DC-link voltage is normal, and there is no inverter hardware DTC. The MCU communication is intermittent and the VCU has stored a motor-control communication timeout. This is a communication-related inhibit. Do not replace the motor or the inverter.
+Case 2. The driver requests 280 Nm and the permitted torque is 165 Nm. The actual torque is about 165 Nm.
+@ex Torque difference in Case 2
+G: Requested 280 Nm; permitted 165 Nm; actual about 165 Nm.
+R: Difference between request and permitted torque.
+F: \Delta T = T_{requested} - T_{allowed}
+S: \Delta T = 280 - 165 = 115\ \mathrm{Nm}
+A: \Delta T = 115\ \mathrm{Nm}
+I: The motor follows the permitted torque. A BMS discharge limit is active and the battery temperature is outside the normal range, so the limit is the explanation. This is not a motor defect.
+@end
+Case 3. Weak regeneration. There is no brake fault, the motor controller is communicating, the regeneration request has been reduced and the charge-power limit is low, and the battery is cold. The cause is the battery limit.
+
+## Safety and software
+Do not flash, code or program any control unit without the proper tools, authorisation and a stable power supply. An interrupted update can leave a unit unusable.

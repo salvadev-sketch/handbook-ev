@@ -445,7 +445,54 @@ def ntcdiv():
     ln(ax,[(22,44),(22,38)]); res(ax,22,12,26); ln(ax,[(22,38),(22,38)]); lbl(ax,32,25,'NTC thermistor\n5 k at one temperature',5.8,ha='left')
     ln(ax,[(22,12),(22,8)]); earth(ax,22,8)
     return _save(fig,'ntcdiv')
-FIGS=dict(dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
+def phasemiss():
+    fig,ax=plt.subplots(figsize=(W_IN,2.3))
+    t=np.linspace(0,2,800)
+    iu=100*np.sin(2*np.pi*t); iv=100*np.sin(2*np.pi*t-2*np.pi/3); iw=100*np.sin(2*np.pi*t+2*np.pi/3)
+    ax.plot(t,iu,color=G,lw=1.3,label='U'); ax.plot(t,iv,color='#1F4E79',lw=1.3,label='V')
+    ax.plot(t,iw,color='#888888',lw=0.9,ls='--',label='W expected'); ax.plot(t,np.full_like(t,2.0),color=O,lw=1.8,label='W measured (about 0)')
+    ax.axhline(0,color='#888888',lw=0.5); ax.set_ylim(-125,125); ax.set_xlim(0,2)
+    ax.set_xlabel('Time (electrical cycles)',fontsize=6.5); ax.set_ylabel('Phase current (arbitrary units)',fontsize=6.2); ax.tick_params(labelsize=6)
+    ax.legend(fontsize=5.8,frameon=False,ncol=4,loc='upper center',bbox_to_anchor=(0.5,1.12)); ax.grid(alpha=.3)
+    fig.tight_layout(pad=0.4); return _save(fig,'phasemiss')
+def cmv():
+    fig,ax=plt.subplots(figsize=(W_IN,2.2))
+    lv=[0,133.3,266.7,400,266.7,133.3,0,133.3,266.7,133.3,0]
+    x=np.arange(len(lv)+1)
+    ax.step(x,lv+[lv[-1]],where='post',color=G,lw=1.6)
+    for yy in (0,133.3,266.7,400): ax.axhline(yy,color='#BBBBBB',lw=0.5)
+    ax.set_yticks([0,133.3,266.7,400]); ax.set_yticklabels(['0','133.3','266.7','400'],fontsize=6)
+    ax.set_xticks(x[:-1]+0.5); ax.set_xticklabels(['000','100','110','111','110','100','000','100','110','100','000'],fontsize=5.6)
+    ax.set_xlabel('Switching state (U V W; 1 = phase connected to DC+)',fontsize=6.4); ax.set_ylabel('Common-mode voltage (V)',fontsize=6.4)
+    ax.set_ylim(-30,440); ax.tick_params(labelsize=6)
+    fig.tight_layout(pad=0.4); return _save(fig,'cmv')
+def dcdcblock():
+    fig,ax=_canvas(2.0)
+    names=['HV input\nfilter','Switching\nstage','HF\ntransformer','Rectifier','Output\nfilter','12 V\nsystem']
+    n=len(names); w=13; gap=(100-n*w-4)/(n-1)
+    xs=[2+i*(w+gap) for i in range(n)]
+    for i,(x,t) in enumerate(zip(xs,names)):
+        box(ax,x,52,w,30,t,fs=6.4,bold=True,color=G)
+        if i<n-1: arrow(ax,(x+w,67),(xs[i+1],67))
+    box(ax,xs[1],6,xs[4]+w-xs[1],20,'Control and gate drivers: compare output with target, adjust duty cycle',fs=6.2)
+    arrow(ax,(xs[1]+w/2,26),(xs[1]+w/2,52)); arrow(ax,(xs[4]+w/2,52),(xs[4]+w/2,26))
+    lbl(ax,xs[2]+w/2,90,'isolation barrier',5.8,color='#B03A2E'); ln(ax,[(xs[2]+w/2,82),(xs[2]+w/2,86)],'#B03A2E',0.8,ls='--'); ln(ax,[(xs[2]+w/2,44),(xs[2]+w/2,52)],'#B03A2E',0.8,ls='--')
+    lbl(ax,xs[1]+w/2-1,39,'gate\nsignals',5.4,ha='right'); lbl(ax,xs[4]+w/2+1,39,'feedback',5.4,ha='left')
+    return _save(fig,'dcdcblock')
+def candiff():
+    fig,axs=plt.subplots(3,1,figsize=(W_IN,2.6),sharex=True)
+    t=np.linspace(0,10,1000); bit=((t//1)%2==1).astype(float)
+    noise=np.where((t>5.2)&(t<5.7),0.8,0.0)
+    H=2.5+bit+noise; L=2.5-bit+noise
+    axs[0].plot(t,H,color=G,lw=1.2); axs[0].set_ylabel('CAN-H',fontsize=6.2)
+    axs[1].plot(t,L,color='#1F4E79',lw=1.2); axs[1].set_ylabel('CAN-L',fontsize=6.2)
+    axs[2].plot(t,H-L,color=O,lw=1.4); axs[2].set_ylabel('Difference',fontsize=6.2); axs[2].set_xlabel('Time (arbitrary units)',fontsize=6.4)
+    axs[0].annotate('common noise pulse',xy=(5.45,3.4),xytext=(6.4,3.9),fontsize=5.8,arrowprops=dict(arrowstyle='-|>',lw=0.6))
+    axs[1].annotate('same pulse',xy=(5.45,2.4),xytext=(6.4,2.9),fontsize=5.8,arrowprops=dict(arrowstyle='-|>',lw=0.6))
+    for a in axs: a.tick_params(labelsize=5.5); a.set_yticks([]); a.grid(alpha=.3)
+    axs[0].set_ylim(1.3,4.6); axs[1].set_ylim(0.4,3.7); axs[2].set_ylim(-0.4,2.4)
+    fig.tight_layout(pad=0.4); return _save(fig,'candiff')
+FIGS=dict(phasemiss=phasemiss,cmv=cmv,dcdcblock=dcdcblock,candiff=candiff,dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
 def math(s): return s.replace('\\qquad','\\quad\\quad')
 def cell(x): return x.strip()
 def parse(path,state):
