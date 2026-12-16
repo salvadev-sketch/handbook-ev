@@ -48,7 +48,7 @@ def table(rows,widths=None):
     for ri,r in enumerate(rows):
         rr.append([Paragraph(u(esc(c)),S['cellh'] if ri==0 else S['cell']) if isinstance(c,str) and '_' in c else c for c in r])
     f=tableflow(rr,widths)
-    return [CondPageBreak(need(f)+12)]+f if len(rows)<=14 else [CondPageBreak(80)]+f
+    return ([CondPageBreak(need(f)+12)]+f if len(rows)<=14 else [CondPageBreak(80)]+f)+[Spacer(1,5)]   # spacer: two tables with no flowable between them can overlap
 def mtable(header,rows,widths=None):
     """rows: (text, latex) – second column rendered as a stacked formula."""
     data=[header]+[[r[0],mathcell(r[1])] for r in rows]
