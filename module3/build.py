@@ -369,7 +369,83 @@ def vectors():
     
     for k,(x,y) in enumerate([(1.5,-1.18),]): pass
     return _save(fig,'vectors')
-FIGS=dict(bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
+def dq():
+    import math
+    fig=plt.figure(figsize=(W_IN*0.7,2.6)); ax=fig.add_axes([0,0,1,1]); ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(-0.75,1.85); ax.set_ylim(-0.12,1.45)
+    def vec(x,y,c,lw=1.2,ls='-'): ax.annotate('',xy=(x,y),xytext=(0,0),arrowprops=dict(arrowstyle='-|>',color=c,lw=lw,ls=ls,mutation_scale=8))
+    vec(1.6,0,'#555555'); vec(0,1.3,'#555555')
+    ax.text(1.25,-0.09,'alpha axis',fontsize=6.2,color='#555555'); ax.text(0.03,1.33,'beta axis',fontsize=6.2,color='#555555')
+    th=math.radians(30); d=(math.cos(th),math.sin(th)); q=(-math.sin(th),math.cos(th))
+    vec(1.25*d[0],1.25*d[1],G,1.5); vec(0.95*q[0]+0.0,0.95*q[1],G,1.5)
+    ax.text(1.25*d[0]+0.03,1.25*d[1]-0.07,'d axis (rotor flux)',fontsize=6.4,color=G,fontweight='bold')
+    ax.text(0.95*q[0]-0.02,0.95*q[1]+0.05,'q axis',fontsize=6.4,color=G,fontweight='bold',ha='right')
+    a=0.95; b=0.55; Ix=a*d[0]+b*q[0]; Iy=a*d[1]+b*q[1]
+    vec(Ix,Iy,O,1.8); ax.text(Ix+0.04,Iy+0.02,'current vector',fontsize=6.4,color=O,fontweight='bold')
+    ax.plot([a*d[0],Ix],[a*d[1],Iy],color=O,lw=0.8,ls='--'); ax.plot([b*q[0],Ix],[b*q[1],Iy],color=O,lw=0.8,ls='--')
+    ax.text(0.5*a*d[0]+0.05,0.5*a*d[1]-0.09,'Id',fontsize=6.4,color=O); ax.text(0.5*b*q[0]-0.14,0.5*b*q[1]+0.02,'Iq',fontsize=6.4,color=O)
+    t=np.linspace(0,th,30); ax.plot(0.35*np.cos(t),0.35*np.sin(t),color='#222222',lw=0.8); ax.text(0.40,0.06,'electrical angle',fontsize=6,ha='left')
+    return _save(fig,'dq')
+def foc():
+    fig,ax=_canvas(2.6)
+    top=[('Torque\nrequest',2),('Current refs\nId*, Iq*',18.5),('PI controllers\nd and q',35),('Inverse Park\ntransform',51.5),('PWM or\nSVPWM',68),('Inverter\nand motor',84.5)]
+    for t,x in top: box(ax,x,62,13,24,t,fs=5.8,bold=True)
+    for i in range(5): arrow(ax,(top[i][1]+13,74),(top[i+1][1],74))
+    bot=[('Current\nsensors',84.5),('Clarke\ntransform',68),('Park\ntransform',51.5)]
+    for t,x in bot: box(ax,x,24,13,20,t,fs=5.8,bold=True,fill='#FFF4E5',edge=O)
+    arrow(ax,(91,62),(91,44),O); arrow(ax,(84.5,34),(81,34),O); arrow(ax,(68,34),(64.5,34),O)
+    ln(ax,[(51.5,34),(41.5,34)],O,1.2); arrow(ax,(41.5,34),(41.5,62),O)
+    box(ax,51.5,2,13,14,'Rotor position\nsensor',fs=5.6,bold=True,fill='#EAEAEA',edge='#666666'); arrow(ax,(58,16),(58,24),'#666666')
+    lbl(ax,58,96,'electrical angle',5.8,color='#444444'); arrow(ax,(58,92),(58,86),'#666666')
+    lbl(ax,2,12,'Orange path: measured currents and rotor angle',5.8,color=O,ha='left')
+    lbl(ax,2,5,'return to the PI comparison (reference minus measured)',5.8,color=O,ha='left')
+    return _save(fig,'foc')
+def pre():
+    fig,ax=_canvas(2.6)
+    ln(ax,[(8,62),(26,62)]); switch(ax,26,46,62); ln(ax,[(46,62),(76,62)])
+    ln(ax,[(8,28),(22,28)]); switch(ax,22,38,28); ln(ax,[(38,28),(76,28)])
+    ln(ax,[(20,62),(20,80),(26,80)]); switch(ax,26,36,80); ln(ax,[(36,80),(40,80)])
+    ax.add_patch(plt.Rectangle((40,77),12,6,fc='white',ec='#222222',lw=1)); ln(ax,[(52,80),(56,80),(56,62)])
+    ln(ax,[(8,62),(8,50)]); ln(ax,[(8,44),(8,28)]); ln(ax,[(3,50),(13,50)],lw=1.6); ln(ax,[(5.5,44),(10.5,44)],lw=2.4)
+    ln(ax,[(66,62),(66,48)]); ln(ax,[(61,48),(71,48)],lw=1.8); ln(ax,[(61,43),(71,43)],lw=1.8); ln(ax,[(66,43),(66,28)])
+    box(ax,78,22,20,44,'Inverter\nbridge',fs=6.6,bold=True); ln(ax,[(76,62),(78,62)]); ln(ax,[(76,28),(78,28)])
+    lbl(ax,16,40,'HV\nbattery',6); lbl(ax,36,54,'Main positive contactor',5.8); lbl(ax,24,92,'Precharge contactor',5.8); lbl(ax,56,90,'Precharge resistor',5.8)
+    lbl(ax,30,20,'Main negative contactor',5.8); lbl(ax,66,72,'DC-link capacitor',5.8)
+    return _save(fig,'pre')
+def rc():
+    fig=plt.figure(figsize=(W_IN,2.0)); ax=fig.add_axes([0.1,0.2,0.86,0.72])
+    t=np.linspace(0,5.3,300); ax.plot(t,100*(1-np.exp(-t)),color=G,lw=1.5)
+    for k in range(1,6):
+        v=100*(1-np.exp(-k)); ax.plot(k,v,'o',color=O,ms=3.5); ax.text(k+0.06,v-7,'%.1f %%'%v,fontsize=6,color='#222222')
+    ax.set_xlim(0,5.4); ax.set_ylim(0,108); ax.grid(alpha=.3); ax.tick_params(labelsize=6)
+    ax.set_xlabel('Time in time constants (t divided by RC)',fontsize=6.5); ax.set_ylabel('Capacitor voltage (% of supply)',fontsize=6.5)
+    return _save(fig,'rc')
+def miller():
+    fig=plt.figure(figsize=(W_IN,2.0)); ax=fig.add_axes([0.08,0.2,0.89,0.72])
+    t=[0,1.5,2.0,4.5,5.0,7.5]; v=[0,5,8,8.3,9.5,15]
+    ax.plot(t,v,color=G,lw=1.6)
+    ax.axhline(15,color='#999999',lw=0.7,ls=':'); ax.axhline(0,color='#999999',lw=0.7)
+    ax.text(0.3,6.3,'1  gate capacitance\n    charges',fontsize=6.2); ax.text(2.4,10.6,'2  Miller plateau:\n    power-terminal voltage\n    changes, loss occurs',fontsize=6.2,color=O,fontweight='bold')
+    ax.text(5.3,5.0,'3  gate voltage rises\n    to its final on level',fontsize=6.2)
+    ax.set_xlim(0,7.7); ax.set_ylim(-1,17); ax.set_xticks([]); ax.set_yticks([])
+    ax.set_xlabel('Time (schematic)',fontsize=6.5); ax.set_ylabel('Gate voltage (schematic)',fontsize=6.5)
+    return _save(fig,'miller')
+def loss():
+    fig=plt.figure(figsize=(W_IN,1.9)); ax=fig.add_axes([0.3,0.24,0.66,0.72])
+    n=['Conduction','Switching','Busbar and other','DC-link capacitor','Gate drive']; v=[900,650,70,45,35]
+    ax.barh(n[::-1],v[::-1],color=[O if x in ('Conduction','Switching') else G for x in n[::-1]])
+    for i,x in enumerate(v[::-1]): ax.text(x+12,i,'%d W'%x,va='center',fontsize=6.2)
+    ax.set_xlim(0,1100); ax.tick_params(labelsize=6.2); ax.set_xlabel('Estimated loss (W); total 1700 W',fontsize=6.5)
+    return _save(fig,'loss')
+def ntcdiv():
+    fig,ax=_canvas(2.2)
+    lbl(ax,22,92,'V (reference) = 5 V',6.2,fontweight='bold'); ln(ax,[(22,86),(22,76)],lw=1.4)
+    res(ax,22,50,26); lbl(ax,32,63,'pull-up\n10 k',5.8,ha='left')
+    ln(ax,[(22,76),(22,76)]); ln(ax,[(22,50),(22,44)]); ax.plot(22,44,'o',ms=3.5,color='#222222'); ln(ax,[(22,44),(60,44)])
+    box(ax,60,36,26,16,'ECU analogue\ninput',fs=6,bold=True); lbl(ax,40,48,'V (signal)',6.2,color=G,fontweight='bold')
+    ln(ax,[(22,44),(22,38)]); res(ax,22,12,26); ln(ax,[(22,38),(22,38)]); lbl(ax,32,25,'NTC thermistor\n5 k at one temperature',5.8,ha='left')
+    ln(ax,[(22,12),(22,8)]); earth(ax,22,8)
+    return _save(fig,'ntcdiv')
+FIGS=dict(dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
 def math(s): return s.replace('\\qquad','\\quad\\quad')
 def cell(x): return x.strip()
 def parse(path,state):

@@ -1,0 +1,1031 @@
+# 3.6 | Phase-Current Control and Field-Oriented Control
+The inverter does not simply apply a voltage and let the motor draw whatever current it takes. It measures the motor currents, compares them with the values needed for the requested torque, and corrects its switching continuously. This lesson explains that control loop and what a technician can learn by comparing its commanded and measured values.
+
+## Why phase current is controlled
+In a permanent-magnet synchronous motor (PMSM) the rotor carries permanent magnets and the stator carries three-phase windings. The inverter supplies currents that create a rotating stator field, and the rotor follows it. The inverter must control two things:
+= The two control targets:
+- The magnitude of the motor current.
+- The orientation of the stator current relative to the rotor magnetic field.
+If the current is too high, the windings and semiconductors overheat. If it is too low, the motor cannot produce the requested torque. If its orientation is wrong, torque falls, torque ripple appears and losses increase.
+The vehicle control system requests a torque. The inverter converts that request into current references, then switches its semiconductors so that the measured current follows the references.
+
+## Open-loop and closed-loop current control
+In open-loop control the controller applies a predetermined PWM pattern and does not use the measured current to correct it. The resulting current then depends on the DC-link voltage, the winding resistance and inductance, the back-EMF, the motor speed and the load, all of which change.
+In closed-loop control the controller measures the current and compares it with the reference:
+@eq e(t) = I_{ref} - I_{meas}
+@where e(t) = current-control error (A); I_ref = commanded (reference) current (A); I_meas = measured current (A)
+@ex Current-control error
+G: Reference current 120 A; measured current 100 A.
+R: Control error.
+F: e = I_{ref} - I_{meas}
+S: e = 120 - 100 = 20\ \mathrm{A}
+A: e = 20\ \mathrm{A}
+I: The controller sees a 20 A shortfall and adjusts its voltage command and switching pattern to reduce it. This comparison repeats continuously at high speed.
+@end
+Closed-loop control compensates for changes in motor speed, load torque, winding temperature, DC-link voltage and back-EMF. This is why a traction inverter can deliver accurate torque over a wide operating range.
+
+## Measuring the phase currents
+The currents are measured with Hall-effect sensors, fluxgate sensors, precision shunt resistors or integrated current-sensing circuits. Some inverters measure all three phase currents. Others measure two and calculate the third. For a three-wire motor with no separate neutral path the instantaneous currents add to zero:
+@eq I_{U} + I_{V} + I_{W} = 0 \qquad I_{W} = -(I_{U} + I_{V})
+@where I_U, I_V, I_W = instantaneous currents in phases U, V and W (A)
+@ex Reconstructing the third phase current
+G: I_U = 80 A; I_V = −30 A (instantaneous values).
+R: I_W.
+F: I_{W} = -(I_{U} + I_{V})
+S: I_{W} = -(80 - 30) = -50\ \mathrm{A}
+A: I_{W} = -50\ \mathrm{A}
+I: The minus sign is a direction relative to the chosen measurement reference. The calculation assumes simultaneous measurements, consistent polarity and a three-wire system.
+@end
+= If a calculated third-phase current disagrees with an independent measurement, investigate:
+- Current-sensor offset or gain error.
+- Wiring faults.
+- Measurement timing differences.
+- Genuine phase-current imbalance.
+- Failure of the current-measurement circuit.
+
+## The d-axis and q-axis currents
+Three-phase AC currents change continuously, which makes them awkward to control directly. Field-oriented control (FOC) transforms them into two components referenced to the rotor magnetic field. These two components behave like steady values when the motor runs steadily, so they are easy to regulate.
+@fig dq | Stationary axes (alpha, beta) and rotating rotor axes (d, q). The rotor electrical angle is the angle from the alpha axis to the d axis. The current vector has components Id along d and Iq along q. Prepared for this handbook.
+| Axis | Aligned with | Main role (common PMSM convention)
+| d-axis | Rotor permanent-magnet flux | Flux-related current; negative values weaken the flux at high speed; used by interior magnet motors to gain reluctance torque
+| q-axis | 90 electrical degrees from the d-axis | Primarily produces torque; positive values give positive motoring torque
+For a surface-mounted PMSM, Id is usually close to zero below base speed. At high speed a negative Id may be commanded for field weakening (developed in Lesson 3.18).
+The general torque equation for a PMSM is the one given in Lesson 3.5:
+@eq T_{e} = \frac{3}{2}\, p\, \left[ \lambda_{m} I_{q} + (L_{d} - L_{q}) I_{d} I_{q} \right]
+@where T_e = electromagnetic torque (Nm); p = number of rotor pole pairs; λ with subscript m = permanent-magnet flux linkage (Wb); I_d, I_q = d-axis and q-axis currents (A); L_d, L_q = d-axis and q-axis inductances (H)
+It has two torque terms: the magnet torque (the first) and the reluctance torque (the second). For a surface-mounted motor Ld is approximately equal to Lq, the reluctance term is small, and:
+@eq T_{e} \approx \frac{3}{2}\, p\, \lambda_{m} I_{q}
+For an interior-magnet motor the difference between Ld and Lq is significant, so reluctance torque also contributes. The factor 3/2 belongs to the amplitude-invariant transformation convention; confirm the convention before comparing numbers with a manufacturer's data.
+
+## The Clarke transformation
+The Clarke transformation converts the three phase currents into two components in a stationary frame, called alpha and beta. A common amplitude-invariant form is:
+@eq I_{\alpha} = \frac{2}{3}\left( I_{U} - \frac{1}{2} I_{V} - \frac{1}{2} I_{W} \right) \qquad I_{\beta} = \frac{2}{3}\cdot\frac{\sqrt{3}}{2}\left( I_{V} - I_{W} \right) = \frac{1}{\sqrt{3}}\left( I_{V} - I_{W} \right)
+For a balanced three-wire system these reduce to:
+@eq I_{\alpha} = I_{U} \qquad I_{\beta} = \frac{I_{U} + 2 I_{V}}{\sqrt{3}}
+@where Iα, Iβ = stationary-frame current components (A); I_U, I_V, I_W = phase currents (A)
+Software implementations use different scaling conventions, so numerical results must be read with the convention of the controller in question.
+@ex Clarke transformation of one set of instantaneous currents
+G: I_U = 80 A; I_V = −30 A; I_W = −50 A (the currents of the earlier example).
+R: Iα and Iβ.
+F: I_{\alpha} = \frac{2}{3}\left( I_{U} - \frac{I_{V}}{2} - \frac{I_{W}}{2} \right) \qquad I_{\beta} = \frac{I_{V} - I_{W}}{\sqrt{3}}
+S: I_{\alpha} = \frac{2}{3}\left( 80 + 15 + 25 \right) = \frac{2}{3} \times 120 = 80\ \mathrm{A}
+S: I_{\beta} = \frac{-30 - (-50)}{1.732} = \frac{20}{1.732} \approx 11.55\ \mathrm{A}
+A: I_{\alpha} = 80\ \mathrm{A} \qquad I_{\beta} \approx 11.55\ \mathrm{A}
+I: The balanced-system shortcut gives the same result: Iα = I_U = 80 A and Iβ = (80 − 60)/1.732 = 11.55 A. This example was calculated for this handbook from the source's current values.
+@end
+
+## The Park transformation and rotor position
+The Park transformation rotates the stationary components into the rotor frame, using the rotor electrical angle θe:
+@eq I_{d} = I_{\alpha} \cos\theta_{e} + I_{\beta} \sin\theta_{e} \qquad I_{q} = -I_{\alpha} \sin\theta_{e} + I_{\beta} \cos\theta_{e}
+@where I_d, I_q = rotor-frame currents (A); Iα, Iβ = stationary-frame currents (A); the electrical angle θe is in degrees or radians
+The electrical angle is the mechanical angle multiplied by the number of pole pairs:
+@eq \theta_{e} = p\, \theta_{m}
+@where the electrical angle θe and mechanical angle θm are in the same units; p = number of pole pairs
+@ex Electrical angle
+G: p = 4 pole pairs; rotor turns through 90 mechanical degrees.
+R: Electrical angle.
+F: \theta_{e} = p\,\theta_{m}
+S: \theta_{e} = 4 \times 90^{\circ} = 360^{\circ}
+A: \theta_{e} = 360^{\circ}
+I: A quarter of a mechanical turn is one complete electrical cycle for this motor.
+@end
+@ex Park transformation at one rotor angle
+G: Iα = 80 A; Iβ = 11.55 A (from the Clarke example); θe = 30°.
+R: Id and Iq.
+F: I_{d} = I_{\alpha} \cos\theta_{e} + I_{\beta} \sin\theta_{e} \qquad I_{q} = -I_{\alpha} \sin\theta_{e} + I_{\beta} \cos\theta_{e}
+S: I_{d} = 80 \times 0.866 + 11.55 \times 0.5 = 69.28 + 5.77 = 75.06\ \mathrm{A}
+S: I_{q} = -80 \times 0.5 + 11.55 \times 0.866 = -40.00 + 10.00 = -30.00\ \mathrm{A}
+A: I_{d} \approx 75.1\ \mathrm{A} \qquad I_{q} \approx -30.0\ \mathrm{A}
+I: The length of the current vector is unchanged: both frames give about 80.8 A. If the controller used a different angle the same currents would give different Id and Iq. This example was calculated for this handbook; the angle is an arbitrary illustration.
+@end
+The rotor position comes from a resolver, an encoder, a Hall-based position sensor, or a sensorless estimator. If the position is wrong, the Park transformation calculates wrong values of Id and Iq. The inverter may then believe it is producing the requested torque current while the real current vector is wrongly oriented.
+= Typical symptoms of a rotor-position error:
+- Reduced torque and poor acceleration.
+- Torque pulsation.
+- Excessive current.
+- Current-control errors and inverter protection events.
+
+## PI current controllers
+Each of the two axes has its own proportional-integral (PI) controller. It compares the reference with the measured current and produces a voltage command.
+@eq V_{cmd} = K_{p}\, e + K_{i} \int e(t)\, dt
+@where V_cmd = voltage command from the controller (V); K_p = proportional gain (V/A); K_i = integral gain; e = current error (A)
+The proportional term reacts to the present error. The integral term accumulates the error over time and removes a steady error. Practical controllers also add compensation for resistance, inductance, back-EMF and the coupling between the two axes.
+@ex Proportional action
+G: Reference 100 A; measured 90 A; K_p = 0.5 V/A.
+R: Proportional voltage contribution.
+F: e = I_{ref} - I_{meas} \qquad V_{P} = K_{p}\, e
+S: e = 100 - 90 = 10\ \mathrm{A}
+S: V_{P} = 0.5 \times 10 = 5\ \mathrm{V}
+A: V_{P} = 5\ \mathrm{V}
+I: This is the proportional part only. The integral part and other terms are added before the final command is known.
+@end
+| Control problem | Possible result
+| Proportional gain too high | Oscillation or unstable current
+| Proportional gain too low | Slow current response
+| Integral gain too high | Overshoot and oscillation
+| Integral action too weak | Persistent current error
+| Poor tuning overall | Torque ripple or sluggish response
+| Wrong feedback signal | Wrong voltage command
+Do not alter controller calibration or PI gains without manufacturer authorisation.
+
+## From current control to PWM
+@fig foc | Simplified field-oriented control loop. The upper path generates the voltage commands; the lower path brings back the measured currents and the rotor angle. Prepared for this handbook.
+= The sequence, repeated continuously:
+1. Measure the U, V and W phase currents.
+2. Obtain the rotor electrical angle.
+3. Apply the Clarke transformation.
+4. Apply the Park transformation to get the actual Id and Iq.
+5. Compare Id and Iq with their references.
+6. Run the d-axis and q-axis PI controllers.
+7. Apply the inverse Park transformation.
+8. Generate the three-phase voltage references.
+9. Apply PWM or space-vector PWM (Lesson 3.5).
+10. Send the switching commands to the gate drivers (Lesson 3.8).
+The PI controllers work in the rotating frame, but the inverter has three physical phase outputs, so the inverse transformations are needed to bring the commands back to three-phase references.
+
+## Current limits and torque limits
+The inverter cannot raise the motor current without limit.
+| Limiting factor | Why it restricts current
+| Battery discharge limit | Protects the battery cells and connections
+| Inverter semiconductor rating | Prevents excessive semiconductor current
+| Motor winding temperature | Prevents insulation damage
+| Motor magnetic limits | Prevents undesirable magnetic operating conditions
+| Vehicle control limits | Protect the drivetrain and manage safety
+A current limit is an electrical restriction. A torque limit restricts the mechanical output. For a surface-mounted PMSM below field weakening, reducing the permitted Iq reduces the available torque in proportion.
+@ex Torque available when the current limit falls
+G: Surface-mounted PMSM; p = 4; λm = 0.12 Wb; q-axis current limit reduced from 200 A to 120 A.
+R: Theoretical torque at each limit.
+F: T_{e} \approx \frac{3}{2}\, p\, \lambda_{m} I_{q}
+S: T_{200} = 1.5 \times 4 \times 0.12 \times 200 = 144\ \mathrm{Nm}
+S: T_{120} = 1.5 \times 4 \times 0.12 \times 120 = 86.4\ \mathrm{Nm}
+A: 144\ \mathrm{Nm} \quad \mathrm{and} \quad 86.4\ \mathrm{Nm}
+I: Torque fell to 60 % because the current limit fell to 60 %. These are simplified electromagnetic values, not guaranteed shaft torque.
+@end
+
+## Current control in different operating conditions
+| Condition | What the controller does
+| Acceleration | Positive q-axis current is commanded for positive motoring torque. More torque needs more torque-producing current.
+| Steady cruising | The reference is fairly stable; small errors are corrected continuously.
+| Regenerative braking | The q-axis reference reverses according to the controller's sign convention; battery charge limits can restrict the braking torque.
+| High speed | Back-EMF rises and the inverter reaches its voltage limit; negative d-axis current can weaken the flux to allow higher speed.
+
+## Current-sensor faults and their effect
+An incorrect current signal produces a wrong error and an unsuitable voltage command.
+| Actual current | Reported (offset fault) | Reported (gain fault)
+| 0 A | 5 A | 0 A
+| 50 A | 55 A | 45 A
+| 100 A | 105 A | 90 A
+| 150 A | Not given in the source | 135 A
+The offset column is the source's constant +5 A example. The gain column is the source's example of a sensor that under-reports by 10 %. Offset can cause poor low-torque control, torque ripple and plausibility DTCs. A gain error that under-reports current can lead the controller to underestimate the real current. An intermittent signal can cause sudden torque loss, unstable control, inverter shutdown and intermittent DTCs.
+@ex Effect of one wrong sensor on the reconstructed phase
+G: True I_U = 80 A, I_V = −30 A. The U-phase sensor under-reports by 20 A and reads 60 A. The W phase is reconstructed from the two measured values.
+R: Reconstructed I_W and its error.
+F: I_{W} = -(I_{U} + I_{V})
+S: I_{W,meas} = -(60 - 30) = -30\ \mathrm{A}
+S: error = -30 - (-50) = 20\ \mathrm{A}
+A: I_{W,meas} = -30\ \mathrm{A} \qquad \mathrm{error} = 20\ \mathrm{A}
+I: One faulty sensor corrupts two of the three phase values the controller uses, so the whole FOC calculation is distorted. Calculated for this handbook from the source's currents.
+@end
+
+## Command versus feedback
+Never treat a commanded value and a measured value as the same thing.
+| Parameter | Meaning
+| Torque request | Torque requested by the vehicle controller
+| Actual torque estimate | Torque calculated or estimated by the control system
+| Iq reference | Desired torque-producing current
+| Iq feedback | Calculated actual torque-producing current
+| Id reference | Desired flux-related current
+| Id feedback | Calculated actual flux-related current
+| PWM command | Requested switching pattern
+| Gate-driver status | Whether the driver is operating normally
+= Reading the comparison:
+- If the reference current is low, find out why the controller is limiting demand.
+- If the reference is high but feedback is low, investigate the current-control response.
+- If the feedback is wrong and independent measurements disagree, investigate the sensing circuit.
+- If the feedback is correct but torque is low, investigate motor parameters, rotor position, mechanical load and torque estimation.
+= Diagnostic stages:
+1. Confirm the complaint and record speed and operating condition.
+2. Scan: DTCs, freeze-frame, requested and actual torque, position-sensor faults.
+3. Compare U, V and W currents, Id and Iq references and feedback, sensor status and limit status.
+4. Check rotor-position feedback for interruption or calibration faults.
+5. Check whether measured currents follow the references or the controller is deliberately limiting current.
+6. Find the root cause with the OEM procedures.
+7. Verify the repair under the original operating condition.
+@ex Diagnostic case A: q-axis current does not follow its command (simulated)
+G: Interior PMSM. Requested torque 160 Nm; torque estimate 95 Nm; Iq reference 140 A, feedback 82 A; Id reference −15 A, feedback −14 A; motor 76 °C; inverter 64 °C; DC link 398 V.
+R: Where is the fault?
+F: Compare each reference with its feedback.
+S: Id follows its reference closely; Iq reaches only 82 of 140 A.
+S: No battery, inverter, thermal or torque limit is active, and the DC link is healthy.
+S: Checking the sensor data shows an intermittent U-phase current-sensor signal fault; inspection finds a damaged conductor near the connector.
+A: Repair the sensor circuit. The motor and inverter power stage are not condemned.
+I: The torque shortfall (59 %) is close to the Iq shortfall (82/140 = 59 %), as expected when q-axis current dominates torque. This comparison was added for this handbook; the interior motor has a reluctance term, so treat it as an approximate check. The source gives the cause as simulated.
+@end
+@ex Diagnostic case B: uneven torque with intermittent position signal (simulated)
+G: Requested torque 120 Nm; actual 72 Nm; DC link 390 V; 1500 rpm; phase currents U 95 A, V 93 A, W 94 A; rotor-position status intermittent fault; inverter 48 °C.
+R: Likely direction.
+F: Compare the phase currents, then the position status.
+S: The three phase currents are reasonably balanced, so the power stage is delivering similar current in each phase.
+S: The position status is intermittent, which disturbs the Park angle and the torque produced.
+A: Retrieve the DTC; check position-sensor live data, excitation and signal integrity, wiring and connectors, and calibration; verify after repair.
+I: Do not replace the traction motor immediately. An incorrect position signal can cause poor torque control even when the windings and the inverter are healthy.
+@end
+! Safety: Follow the OEM HV de-energisation procedure and verify absence of voltage before touching HV components. Open contactors do not mean the DC link is discharged. Use rated current probes. Never connect a grounded oscilloscope probe to an inverter switching node. Do not bypass current sensors or protection circuits. A rotating PMSM can generate voltage even when isolated from the battery, and diagnostic leads must be kept clear of rotating parts.
+
+# 3.7 | DC-Link Circuit, Capacitors, Ripple and Precharge
+The DC link is the electrical interface between the high-voltage battery supply and the inverter switching stage. Its condition affects inverter stability, semiconductor stress and drivetrain reliability.
+
+## What the DC link does
+The DC link is the intermediate DC section inside the converter. In a traction inverter it receives HV DC from the battery and supplies the semiconductor bridge. It:
+= Main functions:
+- Maintains a stable DC supply for the switching stage.
+- Reduces DC-bus voltage fluctuations.
+- Supplies short pulses of current.
+- Reduces high-frequency ripple.
+- Supports regenerative energy flow.
+- Reduces stress on the battery-side supply.
+@chain dclink | The DC link in the energy path. The position of the precharge circuit varies; some vehicles combine the inverter and DC-link capacitor in one housing.
+HV battery :: DC energy source
+HV contactors and precharge circuit :: Controlled energisation of the DC link
+DC-link capacitor bank :: Voltage stabilisation and transient energy storage
+Power semiconductor bridge :: IGBT, silicon MOSFET or SiC MOSFET
+Three-phase motor :: Controlled electrical power
+@end
+| Component | Function
+| DC positive and negative rails | Carry the DC supply and return
+| DC-link capacitor | Stores and releases electrical energy
+| Laminated busbar | Connects high-current parts with low parasitic inductance
+| Power semiconductor module | Switches current into the motor phases
+| Voltage sensing circuit | Measures DC-link voltage
+| Discharge circuit | Reduces stored voltage after shutdown, where fitted
+| Precharge circuit | Limits the initial capacitor charging current
+During regeneration the power flows the other way: motor, inverter, DC link, battery, provided the battery and control system permit it.
+@eq P = V \times I
+@ex DC-link power
+G: DC-link voltage 400 V; DC-link current 150 A.
+R: Power.
+F: P = V I
+S: P = 400 \times 150 = 60\,000\ \mathrm{W}
+A: P = 60\ \mathrm{kW}
+I: The capacitors, busbars and connections must handle the voltage, current, temperature and transients that go with this power.
+@end
+
+## The DC-link capacitor
+The capacitor is connected across the positive and negative rails. When the inverter draws a sudden pulse of current, the capacitor supplies part of it; when demand falls, it absorbs energy and recharges. The battery cannot respond to every high-frequency demand because its cables, busbars and internal resistance have impedance.
+Many traction inverters use metallised polypropylene film capacitors, chosen for their ripple-current capability. Their construction uses thin polypropylene film, metallised electrode layers, wound or stacked elements, terminals and a protective housing. A capacitor bank may contain several elements in a series and parallel arrangement.
+@eq C = \frac{Q}{V} \qquad E = \frac{1}{2} C V^{2}
+@where C = capacitance (F); Q = stored charge (C); V = voltage across the capacitor (V); E = stored energy (J)
+@ex Energy stored in a DC-link capacitor
+G: C = 2500 µF = 0.0025 F; V = 400 V.
+R: Stored energy.
+F: E = \frac{1}{2} C V^{2}
+S: E = \frac{1}{2} \times 0.0025 \times 400^{2} = 0.00125 \times 160\,000 = 200\ \mathrm{J}
+A: E = 200\ \mathrm{J}
+I: This is stored energy that remains after the contactors open. A 400 V DC link is a potentially lethal hazard.
+@end
+! Safety: Opening the battery contactors is not proof of safety. Observe the OEM discharge waiting period, verify absence of voltage with the prescribed method and never assume the discharge circuit works without checking.
+
+## DC-link voltage compared with battery voltage
+In normal operation the DC-link voltage is closely related to the battery terminal voltage. The two readings can differ because of current in the HV circuit, cable and contact resistance, measurement location, switching conditions, regeneration, sensor calibration and system architecture.
+@ex Comparing battery and DC-link voltage
+G: Battery 398 V; DC link 394 V.
+R: Voltage difference.
+F: \Delta V = V_{battery} - V_{DC-link}
+S: \Delta V = 398 - 394 = 4\ \mathrm{V}
+A: \Delta V = 4\ \mathrm{V}
+I: A 4 V difference alone does not prove a fault. Judge it against the operating condition and the OEM specification.
+@end
+
+## Voltage ripple
+The DC-link voltage is not perfectly constant because the inverter continuously switches current. The variation is the ripple. It is written as a nominal value plus or minus a variation, or as a peak-to-peak value:
+@eq V_{ripple} = V_{max} - V_{min}
+@where V_ripple = peak-to-peak ripple (V); V_max = highest voltage in the observation interval (V); V_min = lowest voltage in the same interval (V)
+@ex Peak-to-peak ripple
+G: V_max = 402 V; V_min = 396 V (simulated measurement).
+R: Ripple.
+F: V_{ripple} = V_{max} - V_{min}
+S: V_{ripple} = 402 - 396 = 6\ \mathrm{V}
+A: V_{ripple} = 6\ \mathrm{V\ peak\text{-}to\text{-}peak}
+I: This is a calculated value, not an OEM acceptance limit.
+@end
+= Common causes of ripple:
+- Inverter switching and motor phase-current demand.
+- Capacitor characteristics and capacitor ageing.
+- Battery and cable impedance.
+- Busbar parasitic inductance and poor connections.
+- Regenerative power flow and high current during acceleration.
+Excess ripple increases capacitor heating and semiconductor stress, can reduce efficiency and can trigger protection. The acceptable level is set by the manufacturer. Ripple readings depend on the probe arrangement, bandwidth, measurement point and operating condition, so readings taken under different conditions must not be compared as equivalent.
+
+## Equivalent series resistance and ageing
+A real capacitor has an internal equivalent series resistance (ESR). Ripple current through the ESR produces heat.
+@eq P_{loss} = I_{ripple}^{2} \times ESR
+@where P_loss = internal heat (W); I_ripple = RMS ripple current (A); ESR = equivalent series resistance (Ω)
+@ex Capacitor heating
+G: (a) Ripple current 40 A RMS, ESR 2 mΩ; (b) ripple current 20 A RMS, ESR 0.01 Ω.
+R: Heat in each case.
+F: P = I^{2} \times ESR
+S: P_{a} = 40^{2} \times 0.002 = 1600 \times 0.002 = 3.2\ \mathrm{W}
+S: P_{b} = 20^{2} \times 0.01 = 400 \times 0.01 = 4\ \mathrm{W}
+A: P_{a} = 3.2\ \mathrm{W} \qquad P_{b} = 4\ \mathrm{W}
+I: Both are simplified assumed conditions. If ESR rises with ageing, the same ripple current produces more heat.
+@end
+| Possible defect | Possible symptom
+| Reduced capacitance | Increased voltage ripple
+| Increased ESR | Excessive capacitor heating
+| Internal open connection | Reduced filtering
+| Dielectric breakdown | Leakage or short-circuit fault
+| Loose terminal connection | Local heating and voltage drop
+| Sensor circuit fault | Incorrect DC-link voltage reading
+A capacitor with high ESR can still show a reasonable capacitance on a basic meter, so capacitance alone does not prove the capacitor is healthy. A capacitor-related DTC does not by itself prove that the capacitor has failed. Do not open an inverter or test HV capacitors at component level unless trained, authorised and equipped for that procedure.
+
+## Busbars and parasitic inductance
+A laminated busbar has closely spaced conductor layers separated by insulation, giving high current capability, low resistance and low parasitic inductance. When the current changes quickly, any inductance produces a voltage:
+@eq V = L \frac{di}{dt}
+@where V = induced voltage (V); L = inductance (H); di/dt = rate of change of current (A/s)
+@ex Voltage spike from parasitic inductance
+G: L = 100 nH; current change 200 A; transition time 1 µs.
+R: Induced voltage.
+F: V = L \frac{\Delta I}{\Delta t}
+S: V = 100 \times 10^{-9} \times \frac{200}{1 \times 10^{-6}} = 100 \times 10^{-9} \times 2 \times 10^{8} = 20\ \mathrm{V}
+A: V = 20\ \mathrm{V}
+I: This is a simplified example; real switching transients are more complex. Damaged or incorrectly assembled connections affect resistance, heat distribution, switching performance and insulation. Never improvise busbar repairs or tightening torques.
+@end
+
+## The precharge circuit
+When the vehicle starts, the DC-link capacitor is discharged or at a different voltage. Connecting it straight to the battery would cause a very large inrush current that could damage the contactor contacts, fuses, busbars and capacitors. The precharge circuit charges the capacitor gradually through a resistor.
+@fig pre | Precharge circuit. The precharge contactor and resistor carry the first charging current; the main positive contactor closes afterwards. Prepared for this handbook; topology varies by manufacturer.
+= Typical sequence:
+1. The control system checks the required safety conditions.
+2. The negative contactor is commanded closed, where the architecture requires it.
+3. The precharge contactor closes.
+4. Current flows through the precharge resistor.
+5. The DC-link capacitor voltage rises gradually.
+6. The controller compares the DC-link voltage with the battery voltage using OEM criteria.
+7. The main positive contactor closes.
+8. The precharge contactor opens.
+The exact sequence and monitoring logic vary by manufacturer.
+@eq I_{0} = \frac{V_{battery}}{R_{pre}} \qquad \tau = R\,C
+@where I with subscript 0 = initial charging current (A); V_battery = battery voltage (V); R_pre = precharge resistance (Ω); τ = time constant (s); R = precharge resistance (Ω); C = DC-link capacitance (F)
+@ex Initial precharge current and time constant
+G: V_battery = 400 V; R = 100 Ω; (a) C = 2500 µF; (b) C = 2000 µF.
+R: Initial current and time constant.
+F: I_{0} = \frac{V}{R} \qquad \tau = R\,C
+S: I_{0} = \frac{400}{100} = 4\ \mathrm{A}
+S: \tau_{a} = 100 \times 0.0025 = 0.25\ \mathrm{s} \qquad \tau_{b} = 100 \times 0.002 = 0.20\ \mathrm{s}
+A: I_{0} = 4\ \mathrm{A} \qquad \tau_{a} = 0.25\ \mathrm{s} \qquad \tau_{b} = 0.20\ \mathrm{s}
+I: Case (a) is from Book 1 and case (b) from Book 2; both are simplified illustrations, not timing specifications for any vehicle.
+@end
+For an ideal first-order RC circuit the capacitor voltage is V_C(t) = V_S (1 − e^(−t/RC)), where V_S is the supply voltage and t is time. The capacitor reaches fixed fractions of the supply voltage at whole numbers of time constants:
+@fig rc | Ideal RC charging curve for the precharge of a DC-link capacitor. The percentages are fractions of the supply voltage at whole numbers of time constants. Prepared for this handbook.
+| Time | Fraction of supply voltage | Capacitor voltage at 400 V supply
+| 1τ | 63.2 % | 252.8 V
+| 2τ | 86.5 % | 345.9 V
+| 3τ | 95.0 % | 380.1 V
+| 4τ | 98.2 % | 392.7 V
+| 5τ | 99.3 % | 397.3 V
+The percentages are the source's table; the voltage column was calculated for this handbook with the 400 V example, rounded to 0.1 V.
+@ex Precharge time to near full voltage
+G: τ = 0.25 s.
+R: Time for five time constants.
+F: t = 5\,\tau
+S: t = 5 \times 0.25 = 1.25\ \mathrm{s}
+A: t = 1.25\ \mathrm{s}
+I: This is an ideal theoretical figure, not a universal precharge time.
+@end
+In the ideal case, the energy dissipated in the precharge resistor while charging an empty capacitor equals the energy finally stored in the capacitor, whatever the resistance. For the 2500 µF and 400 V example this is 200 J. (This is a standard result for an ideal RC circuit; it was added for this handbook, and it is why the resistor must be rated for the energy as well as the current.)
+| Precharge fault | Possible behaviour
+| Open precharge resistor | DC-link voltage does not rise
+| Precharge contactor failure | Precharge path not established
+| High-resistance connection | Slow or abnormal voltage rise
+| Shorted capacitor | Excessive current or failure to complete
+| DC-link voltage-sensor fault | Wrong voltage comparison
+| Main contactor fault | HV connection cannot complete
+| Control or communication fault | Sequence interrupted
+| Resistor drift | Abnormal precharge timing
+
+## Discharge after shutdown
+After the vehicle is shut down and isolated, the capacitors are discharged by the manufacturer's design: an active discharge circuit, a passive discharge resistor, a controlled discharge through the inverter, or a combination. Never assume the inverter is discharged because the vehicle is switched off, the display is dark, the contactors are open, the scan tool reports isolation, or a waiting period has passed. Follow the OEM procedure, use rated equipment and verify absence of voltage at the specified points with the prescribed live-dead-live method. Do not improvise a discharge circuit and do not short the capacitor terminals.
+
+## Overcurrent and overvoltage protection
+The inverter must protect its semiconductors, capacitors, motor and HV distribution against abnormal conditions.
+| Detection method | Purpose
+| Phase-current sensors | Measure motor phase currents
+| DC-link current sensor | Monitors DC-bus current
+| Desaturation protection | Detects abnormal device conduction (where applicable)
+| Gate-driver protection | Detects switching-device abnormalities
+| Hardware comparator | Fast protection independent of slower software
+| Software current limits | Keep current within permitted limits
+= Possible causes of overcurrent: motor phase short, winding insulation failure, inverter semiconductor short, damaged phase cable, excessive mechanical loading, incorrect switching, internal inverter faults.
+= Possible causes of overvoltage: excessive regenerative energy, battery voltage outside its range, DC-link sensor fault, abnormal conversion, switching or control malfunction, HV transients.
+During regeneration the motor acts as a generator. If the battery cannot accept the energy at the requested rate, the DC-link voltage may rise, and the control system can reduce the regenerative torque or use other permitted braking.
+| Protection | Function
+| Current limiting | Restricts excessive current
+| Overvoltage monitoring | Detects excessive DC-link voltage
+| Gate-driver shutdown | Stops unsafe switching
+| HV fuse | Interrupts fault current within its rating and clearing characteristic
+| Main contactors | Isolate the battery under controlled conditions
+| Pyrotechnic disconnect | Rapid disconnection in specified events
+| Thermal protection | Reduces operation or shuts down above temperature limits
+A fuse is not a replacement for fast semiconductor protection, because semiconductor faults develop much faster than a conventional fuse can clear them.
+
+## DC-link faults and cases
+| Fault | Possible symptom | Diagnostic direction
+| Reduced capacitance | Excessive ripple, inverter instability | OEM-approved capacitor assessment
+| Increased ESR | Capacitor heating and ripple | Specialist capacitor evaluation
+| DC-link voltage sensor fault | Wrong reading or DTC | Sensor supply, signal and reference
+| Busbar connection defect | Voltage drop or local heating | OEM-approved connection inspection
+| Precharge resistor open | DC link fails to charge | Precharge circuit diagnosis
+| Capacitor short circuit | Severe DC-link fault | OEM power-stage diagnosis
+| Discharge circuit failure | Voltage remains high after shutdown | Verify discharge system and decay
+@ex Case 1: DC-link voltage does not rise during precharge (simulated)
+G: 400 V BEV; battery 396 V; initial DC link 12 V; DC link 18 V after the precharge request; precharge status incomplete; precharge DTC current; vehicle does not enter READY.
+R: Likely cause.
+F: Compare the battery voltage with the DC-link response.
+S: The battery voltage is present but the DC link barely rises.
+S: Candidates: open precharge resistor, precharge contactor not closing, control-driver fault, voltage-sensing error, excessive loading, internal inverter fault.
+A: Check the precharge command and feedback, the DC-link voltage response and the low-voltage control circuits, then do the OEM precharge tests. The source's simulated root cause is an open precharge resistor.
+I: The capacitor cannot receive the expected charging current through the intended path.
+@end
+@ex Case 2: excessive DC-link ripple (simulated)
+G: Battery 400 V; average DC link 397 V; ripple 18 V peak-to-peak; inverter 61 °C; intermittent inverter warning and power limitation under heavy acceleration.
+R: Interpretation.
+F: Express the ripple against the average voltage.
+S: \frac{18}{397} \times 100 \approx 4.5\ \%
+S: Check first that the measurement source and probe arrangement are accurate, and compare with battery voltage under matching conditions.
+A: Consider capacitor deterioration or higher ESR, busbar connections, voltage-sensing faults, abnormal switching and measurement set-up errors. The source's simulated root cause is increased capacitor ESR confirmed by an authorised specialist evaluation.
+I: The 18 V is a simulated value, not an OEM pass or fail threshold. The 4.5 % ratio was added for this handbook.
+@end
+@ex Case 3: DC-link voltage remains after shutdown (simulated)
+G: Vehicle off; battery contactors reported open; DC-link voltage still present.
+R: Why, and what to do.
+F: Opening the contactors disconnects the battery but does not remove energy already stored in the capacitor.
+S: Follow the OEM de-energisation procedure, observe the discharge waiting period and verify absence of voltage by the approved method.
+S: If the prescribed voltage decay is not met, investigate the discharge system.
+A: The source's simulated root cause is discharge-circuit failure.
+I: Never touch or disconnect inverter components simply because the contactors are open.
+@end
+@ex Case 4: overvoltage during regenerative braking (simulated)
+G: Battery 410 V; DC link 455 V; 5000 rpm; regenerative torque request −120 Nm; battery charge-power limit 5 kW; inverter 52 °C; stored fault DC-link overvoltage.
+R: Likely direction.
+F: Compare the DC-link voltage with the battery voltage and the charge limit with the regeneration request.
+S: The DC link is above the battery voltage, and the charge-power limit is low compared with the requested regeneration.
+A: One possible explanation is that regenerative energy is produced faster than the battery can accept it. Verify with the DTC and freeze-frame, the BMS limits, the regenerative torque request and actual torque, and the plausibility of the DC-link voltage sensor.
+I: These data do not confirm the root cause, and the values are illustrative, not protection thresholds. Do not replace the inverter just because an overvoltage DTC is stored.
+@end
+= DC-link diagnostic workflow:
+1. Identify the vehicle and inverter architecture and obtain the wiring diagram and service information.
+2. Scan the inverter, battery, VCU and charging DTCs.
+3. Review DC-link live data against battery voltage and operating condition.
+4. Analyse the precharge: voltage rise, timing, commands and feedback.
+5. Assess ripple and stability with the approved technique and limits.
+6. Investigate capacitors, busbars, sensors, contactors and discharge circuits.
+7. Confirm the root cause by authorised testing before recommending replacement.
+8. Verify the repair: precharge, DC-link stability and inverter operation.
+
+# 3.8 | Gate-Driver Circuits and Semiconductor Protection
+The motor-control microcontroller cannot switch the high-voltage power transistors directly. A gate-driver circuit converts its low-voltage commands into gate signals that switch IGBTs or SiC and silicon MOSFETs safely, and it also acts as a protection subsystem.
+
+## Gate-driver architecture
+A traction inverter has a gate-driver channel for each of its six switching positions: U, V and W, upper and lower.
+@chain gdpath | Gate-driver signal path from the controller to the motor phase.
+Motor-control microcontroller :: PWM output and switching command
+Isolation and driver interface :: Signal transmission, isolation, fault monitoring
+Gate-driver output stage :: Gate charging and discharging current
+Power semiconductor :: IGBT or SiC MOSFET
+Motor phase output :: Controlled switching of the DC bus
+@end
+| Driver function | Purpose
+| Gate voltage amplification | Supplies the required gate-drive voltage
+| Gate charging and discharging | Turns the transistor on and off
+| Switching-speed control | Sets rise and fall times
+| Electrical isolation | Separates control electronics from the hazardous power circuit
+| Undervoltage protection | Prevents unreliable operation when the driver supply is too low
+| Overcurrent and short-circuit protection | Detects dangerous conditions
+| Desaturation detection | Detects abnormal IGBT voltage while conducting
+| Fault reporting | Sends status to the inverter controller
+The gate of an IGBT or MOSFET behaves mainly as a capacitive load, so the driver has to supply and remove gate charge quickly.
+For an IGBT the driver controls the gate-emitter voltage:
+@eq V_{GE} = V_{G} - V_{E}
+@where V_GE = gate-to-emitter voltage (V); V_G = gate potential (V); V_E = emitter potential (V)
+= The IGBT switching sequence:
+1. Off: gate voltage held at the off level; collector-emitter current blocked apart from leakage.
+2. Turn-on command: the driver supplies gate current and charges the gate capacitance.
+3. Transition: collector-emitter voltage falls while current rises.
+4. On: the transistor conducts.
+5. Turn-off command: the driver removes gate charge and conduction ends.
+Switching too slowly increases semiconductor losses. Switching too quickly causes voltage overshoot, electromagnetic interference (EMI), ringing and high dv/dt and di/dt.
+
+## Gate charge and gate resistance
+A driver does not just apply a voltage. Gate current charges and discharges the internal gate capacitances. The total charge needed is a key parameter in driver selection.
+@eq Q_{g} = \int i_{g}(t)\, dt \qquad I_{g} \approx \frac{Q_{g}}{t_{sw}}
+@where Q_g = total gate charge (C); i_g = gate current (A); t = time (s); I_g = average gate current (A); t_sw = target gate-charging time (s)
+@ex Gate-driver current
+G: Q_g = 180 nC; target charging time 300 ns.
+R: Required gate current.
+F: I_{g} \approx \frac{Q_{g}}{t_{sw}}
+S: I_{g} = \frac{180 \times 10^{-9}}{300 \times 10^{-9}} = 0.6\ \mathrm{A}
+A: I_{g} = 0.6\ \mathrm{A}
+I: A driver needs a high peak output current even though its average power is small.
+@end
+A gate resistor controls the switching rate. A larger gate resistance generally slows switching; a smaller one speeds it up. It affects turn-on and turn-off speed, peak gate current, switching loss, EMI, voltage overshoot and ringing. Faster switching is not automatically better, and some designs use separate turn-on and turn-off resistors.
+
+## The Miller plateau
+During turn-on the gate voltage does not rise at a constant rate.
+@fig miller | Schematic gate voltage during turn-on, showing the Miller plateau. Levels and times are device-specific and not to scale. Prepared for this handbook.
+= The stages:
+1. The gate capacitance charges and the gate voltage rises.
+2. The voltage reaches the threshold region and the device begins to conduct.
+3. The gate voltage reaches the Miller plateau.
+4. The collector-emitter or drain-source voltage changes significantly.
+5. The gate voltage then rises to its final on level.
+During the plateau the gate current mainly changes the power-terminal voltage. Current and voltage are both changing, so this is where switching loss occurs and where parasitic inductance can create overshoot. A distorted plateau may point to abnormal switching, but the interpretation must account for the device, the driver, the probe location and the switching condition.
+
+## High-side and low-side drivers, isolation and CMTI
+The low-side transistor is referenced to the negative DC rail, so its gate drive is relatively simple. The high-side transistor sits between the positive bus and the phase switching node, whose potential moves rapidly. Its driver must work from a reference that moves relative to the controller ground. Designs use galvanic isolation, isolated driver supplies, transformer-based supplies, specialised high-side driver ICs or, in some topologies, bootstrap circuits.
+Isolation can be magnetic, capacitive, optical (optocouplers) or provided by integrated isolated driver technology. A fault in one channel can look like a phase fault although the DC-link voltage is normal.
+Common-mode transient immunity (CMTI) is the ability of the isolation barrier to keep working during fast common-mode voltage changes:
+@eq \frac{dv}{dt} = \frac{\Delta V}{\Delta t}
+@where dv/dt = rate of voltage change (V/s); ΔV = voltage step (V); Δt = transition time (s)
+@ex Switching-node voltage rate
+G: ΔV = 400 V; Δt = 40 ns (illustrative values).
+R: dv/dt.
+F: \frac{dv}{dt} = \frac{\Delta V}{\Delta t}
+S: \frac{dv}{dt} = \frac{400}{40 \times 10^{-9}} = 1 \times 10^{10}\ \mathrm{V/s}
+A: \frac{dv}{dt} = 10\ \mathrm{kV/\mu s}
+I: At this rate the node voltage changes by 10 V every nanosecond. A driver that cannot tolerate this may produce false gate pulses, interrupted signals or communication errors across the barrier. This is especially important with fast SiC devices. The example was calculated for this handbook.
+@end
+
+## Protection functions
+= Undervoltage lockout (UVLO): if the driver supply falls too low the transistor may not be fully on, which raises losses and temperature. The sequence is: supply falls, UVLO detects it, the driver blocks the gate output, the controller receives a fault, torque is limited or the inverter is disabled. Causes include a driver auxiliary supply fault, a DC-DC supply fault, a degraded supply capacitor, an internal driver failure, or a connector or board fault.
+= Desaturation protection (mainly for IGBTs): if the driver commands the IGBT on but the collector-emitter voltage stays abnormally high, the driver reads a short circuit or severe overcurrent. It turns the device off safely and signals the controller.
+A desaturation fault is not automatic proof that the IGBT is defective. It can be caused by a phase short, a power-module failure, a DC-bus abnormality, a gate-drive malfunction, incorrect switching timing, excessive load current or a failure of the sensing circuit itself. The task is to find the cause of the protection event.
+Overcurrent protection can act at several levels (driver, semiconductor, inverter controller, motor-control microcontroller, vehicle control system) using a current sensor, a shunt, a semiconductor current-sensing feature, desaturation or a hardware comparator. Response time matters because short-circuit withstand times are very short.
+= Soft turn-off: turning a device off abruptly in a short circuit produces a voltage overshoot through parasitic inductance (V = L di/dt). Some drivers reduce the gate voltage in a controlled way. Too slow increases heating; too fast increases the transient voltage.
+@ex Why abrupt turn-off is dangerous
+G: Parasitic inductance 100 nH; the same 200 A change as in Lesson 3.7, but over 100 ns instead of 1 µs.
+R: Induced voltage.
+F: V = L \frac{\Delta I}{\Delta t}
+S: V = 100 \times 10^{-9} \times \frac{200}{100 \times 10^{-9}} = 200\ \mathrm{V}
+A: V = 200\ \mathrm{V}
+I: Ten times faster means ten times the voltage (200 V instead of 20 V), which is added to the DC-link voltage across the switch. This is why soft turn-off is used. Calculated for this handbook from the Lesson 3.7 values.
+@end
+= Active Miller clamp: fast dv/dt can couple through the parasitic gate-drain capacitance and raise the gate voltage. The clamp holds the gate at low impedance to the off reference. A faulty clamp can cause false switching, excessive gate voltage, cross-conduction risk and abnormal phase currents.
+
+## Dead time and the driver
+Within each leg the upper and lower devices must never conduct together (Lesson 3.4). Dead time is a deliberate interval between turning one device off and turning its complement on.
+| Event | U-upper | U-lower
+| Upper conducting | ON | OFF
+| Upper turns off | OFF | OFF
+| Dead-time interval | OFF | OFF
+| Lower turns on | OFF | ON
+| Lower turns off | OFF | OFF
+| Dead-time interval | OFF | OFF
+| Upper turns on | ON | OFF
+The dead time must allow for turn-off delay, gate discharge time, tail current, temperature and driver propagation delay.
+| Dead time | Possible consequences
+| Too short | Shoot-through, DC-link overcurrent, semiconductor damage, fuse or protection activation
+| Too long | Phase-voltage and current distortion, torque ripple, low-speed control errors, harmonics, reduced efficiency
+Dead-time compensation can be built into the motor-control software.
+
+## Reading gate waveforms
+Typical items to evaluate are on and off voltage levels, rise and fall time, pulse width, switching frequency, duty cycle, ringing, overshoot, missing pulses, abnormal delay and pulse-to-pulse consistency. The correct levels come from the semiconductor and driver data; not every IGBT or SiC MOSFET uses the same gate voltages.
+| Waveform abnormality | Possible cause
+| No gate pulses | Driver disabled, controller inhibit, supply fault, communication fault
+| Gate voltage too low | Driver supply undervoltage, supply loading, circuit fault
+| Missing individual pulses | Microcontroller command, driver fault, protection intervention
+| Slow rising edge | Excessive gate resistance, weak driver, abnormal gate capacitance
+| Slow falling edge | Weak sink current, gate discharge fault
+| Excessive ringing | Parasitic inductance, layout, gate-resistance issue
+| Unexpected positive gate spike | Miller coupling, isolation disturbance, clamp fault
+| Gate waveform collapses during switching | Supply weakness, protection event, driver fault
+| Unequal phase-leg signals | Channel-specific driver or supply fault, or control discrepancy
+These patterns are clues, not definitive identifications.
+! Measurement safety: Never connect a conventional grounded oscilloscope probe to an inverter switching node or a floating gate-drive reference unless the exact measurement arrangement has been engineered and approved. The oscilloscope ground can create a destructive short circuit or expose the operator to hazardous voltage. Use rated differential probes with adequate bandwidth and common-mode rating, manufacturer-approved test points, OEM procedures and qualified personnel.
+
+## Driver power supply
+The driver has its own power supply, often isolated and derived from the 12 V system. A supply failure can disable switching even when the battery and DC link are normal, the microcontroller is running and the network is working.
+@chain gdsup | Gate-driver supply chain. A failure at any stage disables the affected channel.
+Vehicle low-voltage supply :: 12 V or platform-specific supply
+Gate-driver auxiliary conversion :: Regulated, possibly isolated, supply rails
+Gate-driver power rails :: Device-specific on and off drive levels
+Power semiconductor switching :: Controlled conduction and blocking
+@end
+
+## Diagnosis from scan data
+Do not diagnose a gate-driver fault from a single DTC. The controller may report a driver fault because the driver detected a problem elsewhere.
+| Parameter | Diagnostic significance
+| Inverter enable command | Is switching authorised?
+| PWM command status | Are switching commands being generated?
+| Gate-driver ready status | Driver readiness
+| Driver supply status and UVLO status | Supply-related faults
+| Desaturation status | Possible semiconductor overcurrent
+| Phase-current values | Phase-specific abnormalities
+| DC-link voltage | Inverter supply condition
+| Inverter temperature | Thermal restriction
+| Torque request and actual torque | Failure to produce commanded torque
+| Fault shutdown status, history and freeze-frame | Conditions at the protection event
+Not every vehicle exposes all these values; some show only fault codes, status bits or freeze-frame data.
+= Workflow:
+1. Confirm the complaint: no propulsion, intermittent torque, reduced power, warning or shutdown.
+2. Scan the inverter, motor-control ECU, BMS, VCU and related modules.
+3. Preserve the evidence: DTC status, count, freeze-frame, temperature, DC-link voltage, currents.
+4. Decide the protection category: driver supply, UVLO, desaturation, overcurrent, temperature, communication or inhibit.
+5. Check external causes: low-voltage supply, connectors, cooling, harnesses, communication.
+6. Compare U, V and W current behaviour and phase-specific driver status.
+7. Confirm with authorised test methods where isolation and equipment permit.
+8. Identify the root cause: driver, supply, semiconductor, sensing circuit, command, wiring, load or a protection event.
+9. Repair, clear faults only when appropriate, verify there is no recurrence.
+| Gate-driver fault | Power semiconductor fault
+| Driver supply missing | Semiconductor short circuit
+| Gate output missing | IGBT collector-emitter short
+| Driver UVLO | MOSFET drain-source failure
+| Gate signal distorted | Semiconductor leakage
+| Isolation fault | Device thermal damage
+| Communication failure | Degraded switching characteristics
+| Desaturation circuit fault | Internal breakdown
+A driver may be healthy but deliberately blocking the transistor because a protection condition exists. Equally, a semiconductor may be damaged while the driver reports normal gate-command activity.
+@ex Diagnostic case: U-phase upper driver not ready (simulated)
+G: BEV with a three-phase PMSM; intermittent loss of propulsion with an electric-drive warning; battery normal; DC link initially normal; V and W currents normal; U-phase switching or current abnormal; inverter DTC gate-driver protection event; driver status U-phase upper driver not ready; inverter enable present.
+R: Conclusion.
+F: Move from the general fault to the specific channel.
+S: The battery is not the primary suspect because the DC link is normal and the fault is tied to one channel.
+S: The enable command is present, which makes a general VCU torque inhibit less likely.
+S: The U-phase upper driver is not ready, which is more specific than "inverter fault".
+S: The controller may be blocking switching because it cannot confirm that channel is safe.
+A: Check the driver supply, the relevant low-voltage circuits and connectors, the driver status and the internal fault information, following the OEM procedure.
+I: The evidence points to a U-phase upper driver readiness or protection problem. It does not prove the driver IC has failed, so do not replace the inverter before the root cause is confirmed.
+@end
+| Vehicle symptom | Possible gate-driver relationship
+| Cannot enter READY | Driver fault prevents inverter activation
+| No motor torque | Gate output blocked or switching unavailable
+| Reduced propulsion | Protection, driver limitation or switching abnormality
+| Sudden torque loss | Gate-driver protection shutdown
+| Intermittent propulsion | Intermittent supply, connection or thermal fault
+| DTC returns immediately | Active fault or persistent protection condition
+| Fault only under acceleration | Load-dependent driver, semiconductor or current problem
+A symptom must be correlated with scan data and other evidence. A gate-driver fault is only one possible explanation of a torque complaint.
+
+## IGBT and SiC gate-drive considerations
+| Characteristic | IGBT | SiC MOSFET
+| Gate control | Gate-emitter voltage | Gate-source voltage
+| Conduction | Saturation voltage | On-state resistance
+| Switching | Tail current at turn-off, generally slower | Faster switching capability
+| Switching loss | Significant at higher frequency | Often lower at high frequency
+| Gate-drive requirements | Device-specific | Device-specific, often more sensitive to gate conditions
+| Short-circuit protection | Desaturation | Fast overcurrent and device-specific protection
+| EMI | Design-dependent | Fast switching can increase EMI challenges
+SiC devices switch extremely quickly. That can cut switching loss, but it makes the system more sensitive to parasitic inductance, gate-loop layout, common-mode transients, gate-voltage overshoot, false turn-on, switching-node ringing and gate-source excursions. A SiC driver fault may therefore involve noise, gate-loop integrity and switching transients, not just a missing gate pulse.
+| Failure | Electrical effect | Potential consequence
+| Driver supply failure | Gate-drive voltage unavailable | Inverter shutdown
+| UVLO activation | Gate output disabled | No torque or reduced power
+| Gate resistor open | Abnormal gate charging | Missing or distorted switching
+| Gate resistor degraded | Altered switching | Increased losses, instability
+| Output-stage failure | Incorrect gate control | Phase switching abnormality
+| Isolation failure | Signal transfer compromised | Protective shutdown or unsafe failure
+| Desaturation circuit malfunction | Incorrect fault detection | False shutdown or compromised protection
+| Miller clamp malfunction | Gate disturbance | Unintended switching risk
+| Excessive gate-loop inductance | Gate ringing, transient voltage | Instability or damage
+| Driver capacitor degradation | Supply instability | Intermittent switching fault
+| Internal thermal failure | Driver shuts down | Torque interruption
+
+# 3.9 | Inverter Losses and Efficiency
+Every energy conversion in an inverter produces heat. An inverter can still operate normally while becoming less efficient, so a vehicle may show excessive internal losses and thermal derating without any stored fault code. This lesson explains where the losses come from and how to separate an electrical loss problem from a cooling problem.
+
+## Input, output and loss
+@eq P_{in} = P_{out} + P_{loss}
+@where P_in = electrical power entering the inverter (W); P_out = power delivered to the motor (W); P_loss = power converted to heat inside the inverter (W)
+The two major semiconductor loss categories are conduction loss, while a device is on, and switching loss, during on-off transitions. Gate-drive consumption, busbar and connection loss, capacitor loss and other internal losses add to them (Lesson 3.1 lists the sources).
+
+## Conduction loss
+The IGBT conduction loss is approximately its saturation voltage times the current (Lesson 3.3). The MOSFET conduction loss uses RMS current and on-state resistance:
+@eq P_{cond} = V_{CE(sat)} \times I \qquad P_{cond} = I_{RMS}^{2} \times R_{DS(on)}
+@where P_cond = conduction loss (W); V_CE(sat) = collector-emitter saturation voltage (V); I = current (A); I_RMS = RMS current (A); R_DS(on) = on-state resistance (Ω)
+@ex Conduction loss in an IGBT and a MOSFET
+G: (a) IGBT: V_CE(sat) = 1.8 V; I = 100 A. (b) MOSFET: I_RMS = 80 A; R_DS(on) = 3 mΩ = 0.003 Ω.
+R: Conduction loss of each.
+F: P = V_{CE(sat)} I \qquad P = I_{RMS}^{2} R_{DS(on)}
+S: P_{a} = 1.8 \times 100 = 180\ \mathrm{W}
+S: P_{b} = 80^{2} \times 0.003 = 6400 \times 0.003 = 19.2\ \mathrm{W}
+A: P_{a} = 180\ \mathrm{W} \qquad P_{b} = 19.2\ \mathrm{W}
+I: These are instantaneous or simplified estimates. A real device conducts for only part of the electrical cycle, so total loss depends on the current waveform and conduction duty.
+@end
+MOSFET on-state resistance generally rises with junction temperature, which gives a thermal feedback loop:
+@chain feedback | Thermal feedback in a MOSFET. The cooling system must break the loop by removing the heat.
+Temperature increases :: Junction temperature rises
+On-state resistance increases :: Resistance rises with temperature
+Conduction loss increases :: More power dissipated for the same current
+More heat is generated :: Temperature rises further
+@end
+
+## Switching loss
+During a switching transition, voltage and current overlap for a short time and energy is dissipated:
+@eq E_{sw} = \int v(t)\, i(t)\, dt \qquad P_{sw} = (E_{on} + E_{off})\, f_{sw}
+@where E_sw = energy lost in a switching event (J); v(t) = voltage across the device (V); i(t) = current through the device (A); E_on, E_off = turn-on and turn-off energy per event (J); f_sw = switching frequency (Hz); P_sw = switching loss (W)
+@ex Switching loss
+G: E_on = 3 mJ; E_off = 4 mJ; f_sw = 10 kHz.
+R: Switching loss.
+F: P_{sw} = (E_{on} + E_{off})\, f_{sw}
+S: E_{sw} = 3 + 4 = 7\ \mathrm{mJ} = 0.007\ \mathrm{J}
+S: P_{sw} = 0.007 \times 10\,000 = 70\ \mathrm{W}
+A: P_{sw} = 70\ \mathrm{W}
+I: Illustrative only. The real energy depends on DC voltage, current, temperature, gate resistance, semiconductor technology and switching conditions.
+@end
+| Switching frequency | Illustrative switching loss (7 mJ per cycle)
+| 2 kHz | 14 W
+| 4 kHz | 28 W
+| 6 kHz | 42 W
+| 8 kHz | 56 W
+| 10 kHz | 70 W
+For constant switching energy the loss is proportional to frequency; doubling the frequency doubles the loss. In practice it is not perfectly linear, because the switching energy itself changes with current, voltage, temperature and gate drive.
+A low switching frequency reduces switching loss but increases current ripple, torque ripple, acoustic noise and harmonic content, so the controller balances efficiency, current quality, noise and thermal limits.
+| Characteristic | Conduction loss | Switching loss
+| When | While the device conducts | During on-off transitions
+| Main factors | Current and on-state voltage or resistance | Switching energy and frequency
+| IGBT estimate | V_CE(sat) × I | (E_on + E_off) × f_sw
+| MOSFET estimate | I_RMS squared × R_DS(on) | (E_on + E_off) × f_sw
+| Diagnostic concern | Excessive current or resistance | Switching behaviour, control or frequency
+Overheating does not necessarily mean a defective cooling system. Excessive electrical loss can overheat an inverter even when coolant circulation is normal.
+
+## Other losses
+= Gate-drive loss: the driver repeatedly charges and discharges the gate capacitance.
+@eq P_{gate} \approx Q_{g}\, V_{g}\, f_{sw}
+@where P_gate = gate-drive power (W); Q_g = gate charge (C); V_g = gate-voltage swing (V); f_sw = switching frequency (Hz)
+@ex Gate-drive power for one device
+G: Q_g = 180 nC (from Lesson 3.8); V_g = 20 V (assumed for this example); f_sw = 10 kHz.
+R: Gate-drive power per device.
+F: P_{gate} \approx Q_{g} V_{g} f_{sw}
+S: P_{gate} = 180 \times 10^{-9} \times 20 \times 10\,000 = 0.036\ \mathrm{W}
+A: P_{gate} = 36\ \mathrm{mW}
+I: With these values the gate-drive power is milliwatts per device, much smaller than conduction and switching loss. Calculated for this handbook; the gate voltage swing is an assumption.
+@end
+= DC-link capacitor loss: P = I_ripple² × ESR (Lesson 3.7). For example 40 A and 2 mΩ give 3.2 W.
+= Busbar and connection loss: a very small resistance carries traction-level current.
+@ex Heat in a busbar connection
+G: Connection resistance 0.5 mΩ = 0.0005 Ω; current 300 A.
+R: Heat generated.
+F: P = I^{2} R
+S: P = 300^{2} \times 0.0005 = 90\,000 \times 0.0005 = 45\ \mathrm{W}
+A: P = 45\ \mathrm{W}
+I: The source text printed 90 W for this example. Recalculation gives 45 W, which is used here. Contact resistance, busbar integrity and assembly condition matter at this current.
+@end
+
+## Total loss
+@eq P_{loss,total} = P_{cond} + P_{sw} + P_{gate} + P_{cap} + P_{other}
+@where P_loss,total = total loss (W); the other terms are the conduction, switching, gate-drive, capacitor and other losses (W)
+@fig loss | Estimated loss contributions in the worked example (1.7 kW in total). Illustrative values from the source example; the split is not measured vehicle data. Prepared for this handbook.
+@ex Total inverter loss
+G: Estimated conduction 900 W; switching 650 W; gate drive 35 W; DC-link capacitor 45 W; busbar and other 70 W.
+R: Total loss.
+F: P_{loss,total} = P_{cond} + P_{sw} + P_{gate} + P_{cap} + P_{other}
+S: P_{loss,total} = 900 + 650 + 35 + 45 + 70 = 1700\ \mathrm{W}
+A: P_{loss,total} = 1.7\ \mathrm{kW}
+I: The inverter must dissipate about 1.7 kW under these assumed conditions, which is why it needs engineered cooling. The gate-drive share of 35 W is the source's illustrative figure and is much higher than the milliwatt-per-device value calculated above, so use this table to see the pattern of losses, not as representative numbers.
+@end
+
+## Efficiency and operating point
+@eq \eta = \frac{P_{out}}{P_{in}} \times 100\,\%
+Efficiency is not constant. It varies with DC-bus voltage, phase current, motor torque and speed, switching frequency, semiconductor temperature, power factor and current waveform, semiconductor technology and modulation strategy. The efficiency example of 97 kW out for 100 kW in (97 %, 3 kW of loss) is in Lesson 3.2.
+@eq P_{mech} = T\, \omega \qquad \omega = \frac{2 \pi n}{60}
+@where P_mech = mechanical power at the shaft (W); T = torque (Nm); ω = angular speed (rad/s); n = speed (rpm)
+| Characteristic | IGBT | SiC MOSFET
+| Material | Silicon | Silicon carbide
+| On-state behaviour | Saturation voltage | Resistance-based
+| Switching | Generally slower | Generally faster
+| Switching loss | Can be higher at comparable conditions | Often lower at comparable conditions
+| High-frequency capability | More limited | Generally higher
+| Thermal design | Needs effective cooling | Needs effective cooling
+SiC is not automatically more efficient in every operating condition. Performance depends on device selection, DC voltage, current, frequency, drive design, layout, modulation and cooling.
+
+## Diagnosing efficiency with live data
+Do not diagnose inverter efficiency from temperature alone. Compare input power, motor-side power, temperatures and control behaviour.
+| Parameter | Purpose
+| HV battery voltage and current | Power from or to the battery
+| DC-link voltage | Inverter bus condition
+| Motor speed and torque | Operating point and load
+| Phase-current values | Demand and balance
+| Inverter and coolant temperature | Thermal condition
+| Coolant pump command and flow | Cooling demand and actual cooling
+| Power-limit status | Whether derating is active
+| Semiconductor temperature estimate | Thermal protection value
+@ex Inverter input power from live data
+G: DC voltage 350 V; DC current 200 A.
+R: DC input power.
+F: P_{DC} = V_{DC} \times I_{DC}
+S: P_{DC} = 350 \times 200 = 70\,000\ \mathrm{W}
+A: P_{DC} = 70\ \mathrm{kW}
+I: If the scan tool uses a signed battery-current convention, check whether the vehicle is consuming or returning energy.
+@end
+The motor electrical power for a balanced sinusoidal three-phase system is P = √3 × V_LL × I_L × cos φ (Lesson 3.5). With PWM waveforms containing significant harmonics this is only an approximation, and an ordinary multimeter is not suitable for measuring PWM inverter output voltage or real motor power.
+
+## Thermal derating from losses
+= The sequence when the inverter reaches a thermal limit:
+1. Semiconductor temperature rises.
+2. Temperature monitoring detects the condition.
+3. Thermal protection calculates the remaining safe capability.
+4. The inverter reduces permitted current or power.
+5. The VCU reduces the torque demand.
+6. The vehicle accelerates less or reaches a lower maximum power.
+Typical complaints are reduced acceleration after sustained high load, power limitation on steep gradients, a powertrain-limitation message, and recovery after cooling. Recovery after cooling supports a thermal limitation but does not prove a cooling defect. The cause may be normal behaviour at high load, abnormally high electrical loss, poor cooling, incorrect temperature feedback, semiconductor degradation or a control issue.
+| Fault pattern | Possible cause | Diagnostic direction
+| Excessive temperature at moderate load | Abnormal losses or poor cooling | Compare power, current, temperature and coolant data
+| Temperature rises quickly during acceleration | High current, switching loss, cooling limit | Examine torque demand, phase currents, cooling performance
+| Power derating without a DTC | Thermal limit reached or estimated | Check thermal status and power-limit data
+| Abnormal DC-link ripple | Capacitor deterioration or electrical imbalance | Follow the OEM DC-link procedure
+| Unequal phase current | Motor, inverter or current-sensor fault | Compare U, V, W data
+| Temperature sensors disagree | Sensor, wiring or thermal-model issue | Compare plausibility
+| High loss at low torque | Switching, control, current-sensing or component issue | Compare operating-point data with OEM reference
+| Coolant normal but semiconductor temperature high | Local restriction or thermal-interface issue | Inspect the thermal path
+@ex Diagnostic case: power loss after repeated high-load driving (simulated)
+G: Liquid-cooled inverter. Battery 360 V; 6200 rpm; 150 Nm; inverter temperature estimate 112 °C; coolant inlet 44 °C, outlet 49 °C; power limitation active; no DTC initially. Normal power when cold.
+R: What do the numbers show, and what do they not show?
+F: Convert torque and speed to power, then estimate the loss.
+S: \omega = \frac{2 \pi \times 6200}{60} = 649.3\ \mathrm{rad/s}
+S: P_{mech} = 150 \times 649.3 = 97\,389\ \mathrm{W} \approx 97.4\ \mathrm{kW}
+S: P_{in} = \frac{97.4}{0.97} \approx 100.4\ \mathrm{kW} \quad (97\ \%\ \mathrm{assumed}) \qquad P_{loss} \approx 3.0\ \mathrm{kW}
+A: Source finding: an approved inspection found restricted coolant flow, so the module is not condemned.
+I: The motor is delivering about 97 kW, so the current and the heat load are high, and a thermal limit is plausible even with normal cooling. The 5 K coolant rise alone does not show whether flow is normal, because the source gives no reference value for this vehicle. The restriction was established by inspection, not by these readings. The power and loss calculation was added for this handbook with an assumed 97 % efficiency.
+@end
+High inverter temperature is a symptom, not proof of semiconductor failure.
+= Efficiency diagnostic workflow:
+1. Confirm the complaint: power loss, overheating, abnormal consumption or derating.
+2. Scan DTCs, freeze-frame data and power-limit information.
+3. Analyse electrical power: DC voltage and current, torque, speed, phase currents.
+4. Evaluate thermal performance: inverter and coolant temperature, pump operation.
+5. Isolate the fault: semiconductor loss, cooling fault, sensor fault or abnormal current demand.
+6. Repair according to the OEM procedure without unnecessary replacement.
+7. Verify thermal behaviour, power delivery and efficiency under comparable conditions.
+! Safety: Follow the HV shutdown and isolation procedure, observe the discharge wait, verify absence of voltage, and never assume open contactors make the inverter safe. Do not probe live switching nodes with a grounded oscilloscope probe, open sealed inverters or power modules, or use an insulation tester on connected semiconductor electronics without OEM authorisation.
+
+# 3.10 | Inverter Thermal Management and Cooling
+The inverter produces several kilowatts of heat at high power. The thermal-management system must move that heat from the semiconductor junction to the coolant before the temperature passes its limit. Faults that look alike to the driver can have very different causes, so a technician must separate excess heat generation, insufficient cooling, wrong temperature feedback, a circulation fault, a thermal-interface problem and a normal temperature-related power limit.
+
+## Thermal architecture
+| Component | Function
+| Power semiconductor module | Converts electrical energy through controlled switching
+| Substrate | Transfers heat away from the devices
+| Thermal interface | Minimises thermal resistance between mating surfaces
+| Cooling plate | Conducts heat into the coolant
+| Coolant channels | Carry heat away
+| Coolant pump | Maintains circulation
+| Hoses | Transport coolant
+| Heat exchanger or radiator | Rejects heat to the environment
+| Temperature sensors | Monitor thermal conditions
+| Control ECU | Controls thermal protection and operating limits
+Designs differ: some use a dedicated inverter loop, while others share a thermal circuit with the motor, charger or other power electronics. Identify the actual architecture before diagnosing.
+= The heat path from the junction to the air: junction, die, die-attach layer, substrate, baseplate or thermal interface, cooling plate, coolant, heat exchanger, ambient air. Each layer has a thermal resistance, so coolant temperature alone cannot confirm adequate cooling. The coolant reading can be normal while the semiconductor is too hot, if the path between them has degraded: poor contact, damaged interface material, delamination, contamination, cooling-plate blockage or abnormal losses.
+
+## Thermal resistance
+Thermal resistance is the thermal equivalent of electrical resistance:
+@eq R_{th} = \frac{\Delta T}{P} \qquad \Delta T = P\, R_{th}
+@where R_th = thermal resistance (°C/W); ΔT = temperature difference across the path (°C); P = heat flow (W)
+@ex Temperature rise and junction temperature
+G: Device loss 350 W; junction-to-coolant thermal resistance 0.16 °C/W; coolant 50 °C at the relevant location.
+R: Temperature difference and estimated junction temperature.
+F: \Delta T = P\, R_{th} \qquad T_{j} = T_{coolant} + \Delta T
+S: \Delta T = 350 \times 0.16 = 56\ ^{\circ}\mathrm{C}
+S: T_{j} = 50 + 56 = 106\ ^{\circ}\mathrm{C}
+A: \Delta T = 56\ ^{\circ}\mathrm{C} \qquad T_{j} = 106\ ^{\circ}\mathrm{C}
+I: A simplified steady-state illustration. Real devices have several resistances, thermal capacitance and transient heating, and the manufacturer's thermal model applies.
+@end
+Thermal resistances in the path add like resistors in series:
+@eq R_{total} = R_{1} + R_{2} + R_{3} + \cdots + R_{n}
+@chain rthnet | A series thermal-resistance path. A defect in any layer raises the total.
+Junction to package :: 0.04 °C/W
+Package to substrate :: 0.03 °C/W
+Substrate to cooling plate :: 0.05 °C/W
+Cooling plate to coolant :: 0.04 °C/W
+Total :: 0.04 + 0.03 + 0.05 + 0.04 = 0.16 °C/W
+@end
+@ex Effect of a degraded thermal interface
+G: Device loss 252.5 W; coolant 60 °C; R_th,jc = 0.15 K/W; R_th,cs = 0.10 K/W. The interface then degrades so that R_th,cs = 0.20 K/W (illustrative values).
+R: Junction temperature before and after.
+F: T_{j} = T_{cool} + P\,(R_{jc} + R_{cs})
+S: T_{j,1} = 60 + 252.5 \times (0.15 + 0.10) = 60 + 63.1 = 123.1\ ^{\circ}\mathrm{C}
+S: T_{j,2} = 60 + 252.5 \times (0.15 + 0.20) = 60 + 88.4 = 148.4\ ^{\circ}\mathrm{C}
+A: T_{j,1} = 123.1\ ^{\circ}\mathrm{C} \qquad T_{j,2} = 148.4\ ^{\circ}\mathrm{C}
+I: Doubling the interface resistance raises the junction temperature by 25.25 K (the source printed 25.2 K) at the same load and coolant temperature, so the coolant reading gives no warning. The junction temperature cannot be measured directly; the controller estimates it from a module sensor and a thermal model.
+@end
+The same idea gives a strong test: compare the module temperature minus the coolant temperature at the same load, against a reference run.
+| Run (same load, hard-acceleration test) | Reference | Current
+| Module temperature | 93.0 °C | 128.0 °C
+| Coolant inlet temperature | 55.0 °C | 55.0 °C
+| Module minus coolant | 38.0 K | 73.0 K
+| DC-link voltage | 360 V | 360 V
+| Phase current (RMS) | 150 A | 150 A
+| Torque limit applied | none | 62 % of request
+The table is the source's simulated training data. The difference rose from 38.0 K to 73.0 K, a ratio of 73.0 / 38.0 = 1.92, so about double. The coolant inlet is unchanged and the loading is the same, so the extra temperature is arising in the path between the module and the coolant, or the loss itself has risen. Check coolant flow data first, then the heat path after isolation.
+
+## The liquid cooling circuit
+@chain coolflow | Conceptual coolant flow. Real circuits may add parallel branches, valves, a chiller connection or a shared loop.
+Coolant pump :: Creates circulation and flow pressure
+Inverter cooling plate :: Absorbs heat from the power electronics
+Heat exchanger or radiator :: Transfers heat to the environment
+Coolant return :: Returns cooled fluid to the circuit
+@end
+= Typical parts: reservoir or expansion tank, electric pump, passages in the inverter, hoses, heat exchanger, radiator, temperature sensors, control valves where fitted.
+The pump may be controlled by PWM speed control, variable-speed commands, discrete levels or thermal ECU logic. Four different things must be distinguished: the pump command, the pump electrical operation, the actual coolant flow and the actual heat transfer. A scan tool may show 100 % command while air or a blockage keeps the flow low. The pump may run but deliver too little because of trapped air, impeller damage, a restricted passage, a hose restriction, cavitation or wear. Where supported, compare the command, the speed feedback, flow measurements and temperature behaviour.
+Cavitation occurs when local pressure falls enough for vapour bubbles to form, which collapse when pressure rises. In a pump it may cause noise, flow instability, reduced performance and damage over time.
+| Flow-related fault | Physical effect
+| Pump failure | Circulation stops or is inadequate
+| Pump speed reduced | Lower flow than needed
+| Air in the circuit | Interrupted flow or reduced heat transfer
+| Blocked cooling channels | Higher hydraulic resistance
+| Collapsed hose | Flow restriction
+| Contaminated coolant | Reduced flow or local blockage
+| Incorrect coolant mixture | Changed thermal and hydraulic properties
+
+## Heat removed by the coolant
+@eq \dot{Q} = \dot{m}\, c_{p}\, \Delta T \qquad \Delta T = \frac{\dot{Q}}{\dot{m}\, c_{p}}
+@where Q with a dot = heat transfer rate (W); m with a dot = coolant mass flow (kg/s); c_p = specific heat capacity (J/kg·K); ΔT = coolant temperature rise (K or °C)
+@ex Coolant temperature rise
+G: Inverter heat 2.0 kW; mass flow 0.12 kg/s; c_p = 3600 J/(kg·K) (a simplified assumption; it depends on the coolant mixture and temperature).
+R: Coolant temperature rise.
+F: \Delta T = \frac{\dot{Q}}{\dot{m}\, c_{p}}
+S: \Delta T = \frac{2000}{0.12 \times 3600} = \frac{2000}{432} \approx 4.63\ \mathrm{K}
+A: \Delta T \approx 4.6\ \mathrm{K}
+I: Lesson 3.2 used 3800 J/(kg·K) in another example; the value must be confirmed for the coolant in use. If the flow halves to 0.06 kg/s for the same heat, the rise doubles to about 9.3 K (calculated for this handbook).
+@end
+Do not diagnose coolant flow from the temperature difference alone. If the inverter is producing heat but the coolant rise is small, the possible reasons are poor heat transfer into the coolant, a wrong sensor reading, an inaccurate heat estimate, different measurement locations or unusual flow. A large rise can mean good heat transfer, low flow or both.
+| Example | Inlet | Outlet | Rise | Reading
+| A: normal heat transfer | 42 °C | 47 °C | 5 °C | Coolant absorbs heat as expected
+| B: possible low flow | 42 °C | 58 °C | 16 °C | Low flow, or increased inverter heat
+| C: poor heat transfer | 42 °C | 43 °C | 1 °C | With a very high semiconductor temperature: poor thermal contact, coolant bypassing the heat-transfer area, wrong sensors or inaccurate temperature estimate
+The inlet-outlet difference is a clue, not a standalone verdict on the pump.
+
+## Temperature sensors and NTC thermistors
+The ECU may monitor the semiconductor junction temperature estimate, module temperature, cooling-plate temperature, coolant inlet and outlet, DC-link capacitor temperature and gate-driver temperature. Not every inverter has all of them, and some values are measured while others are calculated by a thermal model. A scan-tool value such as "IGBT temperature" may be measured, measured near the module or estimated, so check the OEM description before assuming it is at the junction.
+A negative-temperature-coefficient (NTC) thermistor has a resistance that falls as temperature rises.
+@eq R(T) = R_{0}\, e^{B\left( \frac{1}{T} - \frac{1}{T_{0}} \right)}
+@where R(T) = resistance at temperature T (Ω); R with subscript 0 = resistance at the reference temperature T0; B = beta constant of the thermistor (K); temperatures in kelvin
+In a typical divider the ECU supplies a reference through a pull-up resistor, the NTC is on the lower side, and the signal voltage is measured at the junction.
+@fig ntcdiv | NTC temperature-sensor divider. With the NTC on the lower side, the signal voltage falls as temperature rises. Prepared for this handbook; always confirm the real circuit in the wiring diagram.
+@eq V_{signal} = V_{ref} \times \frac{R_{NTC}}{R_{pullup} + R_{NTC}}
+@where V_signal = voltage at the ECU input (V); V_ref = reference voltage (V); R_pullup = pull-up resistance (Ω); R_NTC = thermistor resistance (Ω)
+@ex Sensor signal voltage
+G: V_ref = 5 V; R_pullup = 10 kΩ; R_NTC = 5 kΩ.
+R: Signal voltage.
+F: V_{signal} = V_{ref} \frac{R_{NTC}}{R_{pullup} + R_{NTC}}
+S: V_{signal} = 5 \times \frac{5000}{10000 + 5000} = 5 \times 0.3333 \approx 1.67\ \mathrm{V}
+A: V_{signal} \approx 1.67\ \mathrm{V}
+I: If the NTC resistance falls as the temperature rises, this signal voltage falls in this circuit. Other arrangements behave differently.
+@end
+| Sensor circuit fault | Possible signal behaviour
+| Open circuit | Signal approaches the pull-up supply
+| Short to ground | Signal approaches 0 V
+| Short to the reference voltage | Signal stays abnormally high
+| Raised connector resistance | Incorrect or unstable reading
+| Intermittent wiring | Temperature jumps or fluctuates
+| Sensor degradation | Incorrect conversion
+If a circuit that normally reports 40 °C suddenly reports −40 °C, suspect an open circuit, a disconnected sensor, a broken conductor, a connector fault or an incorrect reference or signal circuit. An extremely high reading suggests a short, a failed sensor, a signal-circuit fault or genuine overheating. The response depends on the circuit design.
+
+## Pump control strategy
+The ECU may set the pump from semiconductor, motor, coolant and battery temperature, vehicle speed, torque demand, charging power and the thermal operating mode.
+| Operating condition | Possible pump response
+| Cold vehicle, low power demand | Reduced pump speed
+| Moderate driving | Normal circulation
+| High motor torque | Increased pump speed
+| High inverter temperature | Maximum or increased cooling
+| Charging | Cooling set by the charging-system demand
+| Thermal protection active | Cooling demand rises while power may be reduced
+Strategies vary by OEM.
+| Cooling fault | Symptoms | Diagnostic clues
+| Pump not operating | Rapid inverter temperature rise | Command present, circulation absent
+| Low coolant | Cooling inefficiency, air ingress | Reservoir below specification, possible leaks
+| Air trapped | Intermittent temperature changes | Unstable circulation, poor heat transfer
+| Restricted channel | Local overheating | Abnormal thermal response, flow restriction
+| Blocked radiator | High coolant temperature | Heat rejection problem
+| Poor thermal interface | Semiconductor overheating | Coolant temperatures may look normal
+| Coolant sensor fault | Incorrect thermal control | Implausible reading or DTC
+| Pump electrical fault | Cooling reduced or unavailable | Voltage, current, command and feedback mismatch
+| Hose restriction | Reduced flow | Pressure or flow abnormality
+| Coolant contamination | Reduced cooling | Fluid condition or deposits
+= Inverter cooling diagnostic stages:
+1. Confirm the complaint: power reduction, overheating warning, high inverter temperature, intermittent derating.
+2. Retrieve DTCs and freeze-frame from the inverter, motor controller, thermal-management ECU and pump ECU.
+3. Review live temperatures: inverter, semiconductor estimate, coolant inlet and outlet, motor, ambient.
+4. Evaluate circulation: pump command, speed feedback, flow data, circuit pressure where specified, valve positions.
+5. Inspect the system: coolant level, leaks, hoses, air pockets, restrictions, coolant condition, pump.
+6. Evaluate heat transfer: compare inlet and outlet, inverter against coolant, and the temperature rise against power demand.
+7. Isolate the root cause: electrical, hydraulic, thermal-interface, sensor or abnormal inverter loss.
+8. Repair per the OEM procedure, bleed the circuit when required, verify temperature stability and power.
+@ex Diagnostic case A: overheating with a normal coolant temperature (simulated)
+G: Normal when cold; after about 20 min of high-load driving a power-limitation warning appears. Inverter temperature estimate 118 °C; coolant inlet 41 °C, outlet 45 °C; pump command 90 %, feedback 89 %; torque 145 Nm; limitation active; no DTC initially; no obvious leak.
+R: Likely cause.
+F: Separate the limitation, the pump, the coolant temperatures and the heat transfer.
+S: The inverter is limiting torque because its calculated thermal limit is being approached, and the BMS is not the cause.
+S: Pump command and feedback agree at about 90 %, which shows the pump is reporting operation but does not prove actual flow.
+S: The 4 °C coolant rise alone cannot show normal or abnormal flow.
+S: The inverter is far hotter than the coolant, so the heat-transfer path needs investigation.
+A: An approved inspection in the source finds a partial restriction in the inverter coolant passage, so insufficient coolant flows through the cooling plate. The power limitation was a protective response, not evidence of a failed module.
+I: The readings direct the investigation; the root cause was established by inspection. After repair verify actual flow, pump performance, temperature response, stability under the same test, power limitation and DTC status.
+@end
+@ex Diagnostic case B: pump command without pump speed (simulated)
+G: Inverter 96 °C; coolant 35 °C inlet and 39 °C outlet; pump command 90 %; pump speed feedback 0 rpm; DC link 390 V; a DTC is stored.
+R: Likely cause.
+F: Compare command with feedback and the temperatures.
+S: Command is 90 % but feedback is 0 rpm, so the pump is not turning or its feedback is lost.
+S: The coolant is cool while the inverter is hot, so heat is not being carried away.
+A: Test the pump supply, ground, control signal and the pump itself.
+I: This is the same case as Lesson 3.2 (case B), now with the full reasoning. The inverter is probably a victim of the fault, not its source.
+@end
+! Safety: The inverter coolant circuit may be next to hazardous HV electronics, and coolant work does not make the HV system safe. Follow the OEM isolation procedure, the discharge wait and absence-of-voltage verification. Do not open sealed housings unless authorised. A coolant leak can affect electrical insulation. Use the specified coolant, never mix incompatible types, use the specified filling and bleeding equipment, remember that hot coolant may be pressurised, wear PPE, and do not energise an inverter with a coolant leak or suspected internal contamination unless an approved procedure permits it.
