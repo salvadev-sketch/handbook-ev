@@ -492,7 +492,70 @@ def candiff():
     for a in axs: a.tick_params(labelsize=5.5); a.set_yticks([]); a.grid(alpha=.3)
     axs[0].set_ylim(1.3,4.6); axs[1].set_ylim(0.4,3.7); axs[2].set_ylim(-0.4,2.4)
     fig.tight_layout(pad=0.4); return _save(fig,'candiff')
-FIGS=dict(phasemiss=phasemiss,cmv=cmv,dcdcblock=dcdcblock,candiff=candiff,dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
+def rotors():
+    import math
+    fig=plt.figure(figsize=(W_IN,2.5)); ax=fig.add_axes([0,0,1,1]); ax.set_aspect('equal'); ax.axis('off'); ax.set_xlim(-2.6,2.6); ax.set_ylim(-1.35,1.45)
+    for cx,title in ((-1.3,'SPM: magnets on the surface'),(1.3,'IPM: magnets inside the rotor steel')):
+        ax.add_patch(plt.Circle((cx,0),1.12,fc='#E6E6E6',ec='#555555',lw=0.9))
+        ax.add_patch(plt.Circle((cx,0),0.9,fc='#CFE3D6',ec='#222222',lw=0.9))
+        ax.add_patch(plt.Circle((cx,0),0.12,fc='#777777',ec='#222222',lw=0.6))
+        ax.text(cx,-1.28,title,ha='center',va='center',fontsize=6.6,fontweight='bold',color=G)
+    from matplotlib.patches import Wedge,Polygon
+    for k in range(4):
+        a=k*90+10; col=O if k%2==0 else '#1F4E79'
+        ax.add_patch(Wedge((-1.3,0),0.9,a,a+70,width=0.16,fc=col,ec='#222222',lw=0.6))
+    for k in range(4):
+        th=math.radians(k*90+45); col=O if k%2==0 else '#1F4E79'
+        c=(1.3+0.58*math.cos(th),0.58*math.sin(th)); w=0.62;h=0.16
+        t=th+math.pi/2
+        pts=[(c[0]+dx*math.cos(t)-dy*math.sin(t),c[1]+dx*math.sin(t)+dy*math.cos(t)) for dx,dy in ((-w/2,-h/2),(w/2,-h/2),(w/2,h/2),(-w/2,h/2))]
+        ax.add_patch(Polygon(pts,fc=col,ec='#222222',lw=0.6))
+    ax.text(0,1.32,'orange and blue = opposite magnet polarity; grey ring = stator side',ha='center',fontsize=5.6,color='#444444')
+    return _save(fig,'rotors')
+def tslip():
+    s=np.linspace(-0.6,1.0,800); s=s[np.abs(s)>1e-3]
+    Rth,R2,X=0.1,0.2,1.0
+    T=(R2/s)/((Rth+R2/s)**2+X**2)
+    T=T/np.max(T)
+    fig,ax=plt.subplots(figsize=(W_IN*0.8,2.4))
+    ax.plot(s[s>0],T[s>0],color=G,lw=1.6); ax.plot(s[s<0],T[s<0],color=O,lw=1.6)
+    ax.axhline(0,color='#888888',lw=0.6); ax.axvline(0,color='#888888',lw=0.6)
+    i=np.argmax(T); ax.plot(s[i],T[i],'o',color='#222222',ms=3); ax.annotate('breakdown torque',xy=(s[i],T[i]),xytext=(s[i]+0.12,0.95),fontsize=6.2,arrowprops=dict(arrowstyle='-|>',lw=0.6))
+    ax.text(0.5,-0.15,'motoring (positive slip)',fontsize=6.2,color=G,ha='center'); ax.text(-0.3,0.2,'generating\n(negative slip)',fontsize=6.2,color=O,ha='center')
+    ax.text(0.98,0.12,'standstill, s = 1',fontsize=5.8,ha='right')
+    ax.set_xlabel('Slip s',fontsize=6.5); ax.set_ylabel('Torque (normalised)',fontsize=6.5); ax.tick_params(labelsize=6); ax.grid(alpha=.3); ax.set_ylim(-1.1,1.15)
+    fig.tight_layout(pad=0.4); return _save(fig,'tslip')
+def bemf():
+    fig,ax=plt.subplots(figsize=(W_IN*0.8,2.3))
+    n=np.linspace(0,1.6,200); VL=1.0
+    ax.plot(n,n,color='#888888',lw=1.2,ls='--',label='back EMF, no flux reduction')
+    ax.plot(n,np.minimum(n,VL),color=G,lw=1.8,label='with field weakening above base speed')
+    ax.axhline(VL,color='#B03A2E',lw=1.0); ax.text(0.03,1.04,'inverter voltage limit',fontsize=6.2,color='#B03A2E')
+    ax.axvline(1.0,color='#BBBBBB',lw=0.7); ax.text(1.02,0.12,'base speed',fontsize=6.2)
+    ax.set_xlabel('Motor speed (relative)',fontsize=6.5); ax.set_ylabel('Voltage (relative)',fontsize=6.5)
+    ax.set_xlim(0,1.6); ax.set_ylim(0,1.7); ax.tick_params(labelsize=6); ax.legend(fontsize=5.8,frameon=False,loc='upper left',bbox_to_anchor=(0,0.93)); ax.grid(alpha=.3)
+    fig.tight_layout(pad=0.4); return _save(fig,'bemf')
+def tspeed():
+    n=np.linspace(50,12000,600); P=300*4000/9550
+    T=np.where(n<=4000,300,P*9550/n); Pw=T*n/9550
+    fig,ax=plt.subplots(figsize=(W_IN*0.85,2.5))
+    ax.plot(n,T,color=G,lw=1.8,label='torque (Nm)'); ax.set_xlabel('Motor speed (rpm)',fontsize=6.5); ax.set_ylabel('Torque (Nm)',fontsize=6.5,color=G)
+    ax2=ax.twinx(); ax2.plot(n,Pw,color=O,lw=1.6,ls='--',label='power (kW)'); ax2.set_ylabel('Power (kW)',fontsize=6.5,color=O)
+    ax.set_ylim(0,340); ax2.set_ylim(0,150); ax.set_xlim(0,12000)
+    for a in (ax,ax2): a.tick_params(labelsize=6)
+    ax.axvline(4000,color='#BBBBBB',lw=0.7); ax.text(4100,20,'base speed',fontsize=6)
+    ax.text(1800,312,'constant torque',fontsize=6.2,ha='center',color=G); ax.text(8000,300,'constant power',fontsize=6.2,ha='center',color=O)
+    for x,y in ((8000,150),(12000,100)): ax.plot(x,y,'o',color=G,ms=3); ax.text(x-(500 if x>11000 else 0),y+14,'%d Nm'%y,fontsize=6,ha='center')
+    ax.grid(alpha=.3); fig.tight_layout(pad=0.4); return _save(fig,'tspeed')
+def arbit():
+    fig,ax=plt.subplots(figsize=(W_IN*0.8,2.0))
+    names=['Driver request','Battery limit','Inverter thermal limit','Traction control limit','Final request']; v=[250,210,230,170,170]
+    cols=['#9DB8A8','#9DB8A8','#9DB8A8','#9DB8A8',O]
+    ax.barh(names[::-1],v[::-1],color=cols[::-1],edgecolor='#222222',lw=0.6)
+    for i,x in enumerate(v[::-1]): ax.text(x+4,i,'%d Nm'%x,va='center',fontsize=6.4)
+    ax.set_xlim(0,300); ax.tick_params(labelsize=6.4); ax.set_xlabel('Torque (Nm)',fontsize=6.5); ax.grid(axis='x',alpha=.3)
+    fig.tight_layout(pad=0.4); return _save(fig,'arbit')
+FIGS=dict(rotors=rotors,tslip=tslip,bemf=bemf,tspeed=tspeed,arbit=arbit,phasemiss=phasemiss,cmv=cmv,dcdcblock=dcdcblock,candiff=candiff,dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
 def math(s): return s.replace('\\qquad','\\quad\\quad')
 def cell(x): return x.strip()
 def parse(path,state):

@@ -1,0 +1,843 @@
+# 3.16 | Electric Traction Motor: Construction, Electromagnetic Principles and Power
+The traction motor converts electrical energy from the inverter into mechanical torque. Many faults that look like inverter or control problems start inside the motor assembly, and many faults blamed on the motor turn out to be elsewhere. This lesson explains how a traction motor is built, how it produces torque, and how torque, speed and power are related.
+! Source note: The sources describe this topic twice in Book 1 (an earlier and a final draft of the same lesson) and once in Book 2. They agree. Where the drafts differ in detail, the more complete statement is used here.
+
+## Main components
+| Component | Primary function
+| Stator | Stationary part. Produces the rotating magnetic field
+| Rotor | Rotating part. Interacts with the field to produce torque
+| Air gap | Clearance between stator and rotor
+| Shaft | Transfers torque to the reduction gearbox
+| Bearings | Support the shaft and hold the rotor position
+| Stator windings | Carry the controlled three-phase current
+| Housing | Mechanical protection and structural support
+| Cooling system | Removes heat from windings, rotor and bearings
+| Position sensor | Provides rotor position where the control needs it
+The exact construction depends on the motor design and the vehicle manufacturer. Four traction motor types are named in the sources: the permanent magnet synchronous motor (PMSM), the induction motor, the synchronous reluctance motor and the electrically excited synchronous motor. Lessons 3.17 to 3.19 treat them in turn.
+
+## Electromagnetic principles
+A conductor carrying current produces a magnetic field. A conductor carrying current in an external magnetic field experiences a force. The direction of the force depends on the direction of the current, the direction of the field and the geometry. This force is the basis of every electric motor. The stator and rotor each contribute a magnetic field, and torque results from their interaction.
+A changing magnetic flux through a conductor induces a voltage in it. This is Faraday's law:
+@eq E = -N \frac{d\Phi}{dt}
+@where E = induced electromotive force (V); N = number of turns; Φ = magnetic flux (Wb); dΦ/dt = rate of change of flux (Wb/s)
+The minus sign is Lenz's law: the induced effect opposes the change that produces it. This one principle explains induction-motor rotor current, back EMF, regenerative braking and transformer action.
+
+## Back EMF
+When the rotor turns, its magnetic field cuts the stator windings and induces a voltage in them. During motoring this voltage opposes the voltage applied by the inverter, so it is called back electromotive force (back EMF). In a simplified form:
+@eq E_{b} = k_{e}\, \omega
+@where E_b = back EMF (V); k_e = motor voltage constant (V per rad/s); ω = angular speed (rad/s)
+Back EMF rises with speed. At high speed the inverter has less voltage margin left to drive current into the motor, which is why field weakening is needed (Lesson 3.20). The relation is simplified: the actual value also depends on flux, winding connection, and whether the constant is specified per phase or line-to-line, as RMS or peak.
+
+## Stator construction
+= The main elements of the stator:
+- Laminated electrical-steel core.
+- Slots that hold the copper windings.
+- Three-phase windings, connected U, V and W.
+- Insulation between conductors, between phases, and to the core and housing.
+### The laminated core
+A changing magnetic field induces circulating currents in conductive steel. These eddy currents produce heat. Thin, insulated laminations restrict the paths for these currents. The two main core losses are hysteresis loss (energy lost in repeated magnetisation) and eddy-current loss. For the classical eddy-current loss:
+@eq P_{e} \propto B_{max}^{2}\, f^{2}\, t^{2}
+@where P_e = eddy-current loss per unit volume; B_max = peak flux density (T); f = magnetic excitation frequency (Hz); t = lamination thickness (m)
+This is a proportionality that assumes other material properties stay constant. It shows that thinner laminations reduce the loss and that the loss grows quickly with frequency.
+### Slots and windings
+Slot geometry affects copper fill, flux distribution, cooling, torque characteristics, noise and manufacturing. Windings may be round-wire or hairpin. A hairpin winding is made from rectangular copper conductors bent into hairpin shapes and inserted into the slots. It gives a high copper fill factor and consistent manufacture, but the conductor shape can raise AC copper loss at high electrical frequency because of skin and proximity effects. Depending on design the windings may be distributed or concentrated.
+### Insulation
+The insulation must withstand the operating voltage, switching transients, high temperature, vibration, thermal cycling and moisture. Deterioration can lead to turn-to-turn, phase-to-phase and phase-to-ground faults and to leakage current. A motor can have a winding fault even when its external connectors look clean.
+
+## Rotor construction
+@fig rotors | Simplified rotor cross-sections. Left: surface-mounted magnets (SPM). Right: interior magnets (IPM). Pole number and magnet shape vary by design; the drawing is a schematic only.
+| Rotor | Construction | Torque mechanism
+| PMSM, surface magnets (SPM) | Magnets on the rotor surface | Magnet torque. Low saliency, so little reluctance torque
+| PMSM, interior magnets (IPM) | Magnets embedded in the rotor steel | Magnet torque plus reluctance torque
+| Induction (squirrel cage) | Conductive bars joined by end rings, in a laminated core | Torque from induced rotor current
+| Synchronous reluctance | Rotor with magnetic flux barriers and no magnets in its basic form | Reluctance torque
+| PM-assisted synchronous reluctance | Magnets plus a reluctance rotor | Magnet and reluctance torque
+| Electrically excited synchronous | Rotor winding carrying excitation current | Interaction with the rotor field
+! Identify first: The correct motor type must be identified before a diagnostic procedure is applied or control parameters are interpreted. An SPM and an IPM motor do not have identical operating characteristics.
+
+## The air gap
+The air gap is the small clearance between stator and rotor. It influences magnetic coupling, magnetising current, torque, efficiency, noise and mechanical clearance. A gap that is too large weakens the coupling. A gap that is uneven points to rotor eccentricity, bearing wear, shaft misalignment or mechanical damage. If the gap becomes too small, the rotor can touch the stator, giving scraping noise, vibration, drag, higher temperature and damage.
+Abnormal motor noise should therefore not be put down to the inverter or automatically to the bearings. Bearing wear, shaft runout, rotor eccentricity, damaged laminations, loose stator components and mounting distortion must all be considered, using the manufacturer's inspection limits.
+
+## Shaft and bearings
+The shaft carries torque from the rotor to the reduction gearbox and withstands high speed, acceleration loads, torsion and bearing forces. Worn bearings cause whining or grinding, vibration, friction and excessive shaft movement. In severe cases the rotor can contact the stator. Inverter-driven motors can also suffer electrical bearing damage: high-frequency common-mode voltage (Lesson 3.12) drives discharge currents through the bearing, causing small craters and then a fluted pattern. A bearing fault can produce mechanical symptoms while winding measurements remain normal. Bearing diagnosis is covered in Lesson 3.27.
+
+## Star and delta connections
+The three phase windings are connected in star (wye) or delta. In a star connection one end of each winding joins at a common point. In a delta connection the windings form a closed loop. For a balanced system:
+@eq \text{Star: } V_{L} = \sqrt{3}\, V_{ph},\ \ I_{L} = I_{ph} \qquad \text{Delta: } V_{L} = V_{ph},\ \ I_{L} = \sqrt{3}\, I_{ph}
+@where V_L = line (line-to-line) voltage (V); V_ph = phase voltage (V); I_L = line current (A); I_ph = phase current (A)
+@ex Phase voltage of a star-connected winding
+G: Balanced star connection; line-to-line voltage 400 V.
+R: Phase voltage.
+F: V_{ph} = \frac{V_{L}}{\sqrt{3}}
+S: V_{ph} = \frac{400}{1.7321} = 230.9\ \mathrm{V}
+A: V_{ph} \approx 231\ \mathrm{V}
+I: Each phase winding receives about 231 V under balanced conditions. This is an electrical relationship, not a specification. The actual winding connection and inverter output of a given vehicle depend on the manufacturer, and the connection may be internal and inaccessible.
+@end
+
+## Synchronous speed in brief
+The rotating field turns at synchronous speed, set by the electrical frequency and the number of pole pairs p:
+@eq N_{s} = \frac{60\, f}{p} = \frac{120\, f}{P}
+@where N_s = synchronous speed (rpm); f = electrical frequency (Hz); p = number of pole pairs; P = number of poles, so that P = 2p
+Book 1 writes the formula with the total number of poles P, and Book 2 with the number of pole pairs p. The two forms are identical. Always check which is meant before applying the formula.
+@ex Synchronous speed, eight poles
+G: f = 200 Hz; P = 8 poles (p = 4 pole pairs).
+R: Synchronous speed.
+F: N_{s} = \frac{120\, f}{P}
+S: N_{s} = \frac{120 \times 200}{8} = 3000\ \mathrm{rpm} \qquad \text{check: } \frac{60 \times 200}{4} = 3000\ \mathrm{rpm}
+A: N_{s} = 3000\ \mathrm{rpm}
+I: With four poles (p = 2) the same frequency gives 6,000 rpm. A PMSM rotor follows the field at this speed. An induction rotor runs slightly below it (Lesson 3.18). The relation between electrical frequency, mechanical speed and position is developed further in Lesson 3.21.
+@end
+
+## Torque, mechanical power and speed
+Torque is the turning effect of a force at a radius, measured in newton-metres:
+@eq T = F \times r
+@where T = torque (Nm); F = tangential force (N); r = radius from the axis (m)
+@ex Torque from a force at a radius
+G: Tangential force 500 N; radius 0.1 m.
+R: Torque.
+F: T = F \times r
+S: T = 500 \times 0.1 = 50\ \mathrm{Nm}
+A: T = 50\ \mathrm{Nm}
+I: The motor produces 50 Nm under these assumed conditions.
+@end
+Mechanical power depends on both torque and speed:
+@eq P = T\, \omega \qquad \omega = \frac{2\pi N}{60} \qquad P(\mathrm{kW}) = \frac{N \times T}{9550}
+@where P = mechanical power (W); T = torque (Nm); ω = angular speed (rad/s); N = speed (rpm)
+The number 9550 comes from 60/(2π) = 9.549 multiplied by 1,000, which converts watts to kilowatts. The value 9550 is a rounded version of 9549.3.
+@ex Mechanical power from torque and speed
+G: N = 4,000 rpm; T = 250 Nm.
+R: Mechanical power.
+F: P(\mathrm{kW}) = \frac{N \times T}{9550}
+S: P = \frac{4000 \times 250}{9550} = 104.7\ \mathrm{kW}
+A: P = 104.7\ \mathrm{kW}
+I: A motor can produce high torque at low speed without producing high power. At standstill the power is zero even when torque is present.
+@end
+
+## Three-phase operation
+The three phase currents are separated by about 120 electrical degrees. Because they are displaced in time, their magnetic fields combine into a field that rotates around the stator. Reversing the phase sequence (U-V-W to U-W-V) reverses the direction of rotation. In an EV the inverter changes direction electronically, so phase cables must never be interchanged as an improvised test.
+Under steady-state conditions a balanced motor draws similar phase-current magnitudes. A substantial imbalance can come from winding damage, connection resistance, an inverter switching fault, a current-sensor fault, incorrect control or measurement, or insulation problems. The currents are not necessarily equal at every instant during PWM operation or fast torque changes. Phase-current analysis was introduced in Lesson 3.11 and is developed in Lesson 3.32.
+
+## Motor cooling and temperature
+The main heat sources are stator copper loss, rotor loss, core loss, bearing friction, windage and harmonic losses from the inverter. Common cooling methods:
+| Method | Description
+| Air cooling | Airflow removes heat
+| Water-glycol cooling | Coolant circulates through a jacket or passages
+| Oil cooling | Oil removes heat from internal parts
+| Direct winding cooling | Coolant or oil delivered close to the conductors where the design permits
+Excess temperature accelerates insulation ageing, reduces torque through thermal derating, and in a permanent-magnet motor can weaken the magnets. Copper resistance rises with temperature:
+@eq R_{T} = R_{0}\left[1 + \alpha (T - T_{0})\right]
+@where R_T = resistance at temperature T (Ω); R0 = resistance at the reference temperature T0 (Ω); α = temperature coefficient of copper, about 0.00393 per °C; T = new temperature (°C)
+@ex Winding resistance at operating temperature
+G: R at 20 °C = 0.050 Ω; winding at 120 °C.
+R: Resistance at 120 °C.
+F: R_{T} = R_{0}\left[1 + \alpha (T - T_{0})\right]
+S: R_{T} = 0.050\left[1 + 0.00393 \times (120 - 20)\right] = 0.050 \times 1.393
+A: R_{T} = 0.0697\ \Omega
+I: The resistance has risen by 39.3 %. For the same current the copper loss rises in the same proportion. Resistance measured on a hot motor must not be compared with a value specified at 20 °C without a correction.
+@end
+The copper loss in a balanced three-phase winding is:
+@eq P_{Cu} = 3\, I_{ph}^{2}\, R_{ph}
+@where P_Cu = copper loss (W); I_ph = phase current (A); R_ph = phase resistance (Ω)
+@ex Copper loss
+G: Phase current 120 A; phase resistance 0.025 Ω.
+R: Three-phase copper loss.
+F: P_{Cu} = 3\, I_{ph}^{2}\, R_{ph}
+S: P_{Cu} = 3 \times 120^{2} \times 0.025 = 3 \times 14400 \times 0.025
+A: P_{Cu} = 1080\ \mathrm{W}
+I: About 1.08 kW is released as heat in the windings. It is estimated for the stated current and resistance only. The full loss breakdown and efficiency are treated in Lesson 3.23.
+@end
+
+## Construction faults
+| Fault | Possible symptoms | Diagnostic direction
+| Winding insulation breakdown | Isolation fault, HV system shutdown | Approved insulation diagnosis
+| Phase-to-phase or turn-to-turn fault | Abnormal current, torque reduction, imbalance | Winding comparison and approved tests
+| Open winding connection | Reduced torque, current imbalance | Connection inspection
+| Bearing deterioration | Noise, vibration, friction | Mechanical inspection, vibration analysis
+| Rotor damage | Torque irregularity, vibration | Approved motor inspection
+| Cooling restriction | High motor temperature, derating | Coolant flow and thermal diagnosis
+| Position-sensor fault | Torque interruption, control errors | Resolver or position-feedback diagnosis
+| Shaft or coupling damage | Vibration, mechanical noise | Mechanical inspection
+A DTC that points to the motor does not prove that the motor has failed. The fault may be in the inverter, the wiring, a sensor, the cooling system or the control strategy.
+
+## Diagnostic procedure
+1. Confirm the complaint: reduced acceleration, torque interruption, noise, vibration, high-temperature warning, or no READY.
+2. Scan all related modules. Record DTCs, freeze-frame data and fault counters before clearing anything.
+3. Read live data: requested and actual torque, motor speed, motor and inverter temperature, U/V/W currents, rotor position, DC-link voltage and cooling status. Keep commanded values apart from measured or calculated feedback.
+4. Inspect the low-voltage connectors, harnesses and sensor connections using the OEM wiring diagram.
+5. Evaluate the motor and inverter together as one controlled system.
+6. After repair, perform the required calibrations and functional test and confirm that the original symptom has gone.
+
+## Worked cases
+Case 1 (Book 1 data). Complaint: reduced acceleration with an intermittent motor warning. Inverter communication is normal, the DC-link voltage is in range, the motor temperature is normal, the rotor-position feedback deviates intermittently, and torque is reduced when it does. The controller needs accurate rotor position to align the stator current with the rotor field, so an unstable position signal gives wrong current orientation, torque pulsation and protective torque limitation. The cause was an intermittent connection in the rotor-position feedback circuit. The motor windings and rotor were not at fault.
+Case 2 (Book 2 data). Complaint: reduced traction power and a motor temperature that rises quickly. Requested torque 180 Nm; actual 125 Nm; speed 3,500 rpm; U, V and W currents 110, 109 and 74 A; motor temperature 112 °C; inverter 55 °C; cooling pump command 85 %, pump feedback 0 rpm. Two observations stand out: the W-phase current is far lower than U and V, and the pump does not turn although it is commanded.
+@ex Phase-current spread in Case 2
+G: U = 110 A; V = 109 A; W = 74 A.
+R: How far W is below the mean of U and V.
+F: \text{deficit} = \frac{\frac{I_{U} + I_{V}}{2} - I_{W}}{\frac{I_{U} + I_{V}}{2}} \times 100\ \%
+S: \frac{I_{U} + I_{V}}{2} = \frac{110 + 109}{2} = 109.5\ \mathrm{A} \qquad \text{deficit} = \frac{109.5 - 74}{109.5} \times 100\ \%
+A: \text{deficit} = 32.4\ \%
+I: A deficit this size is not a normal PWM variation. Candidate causes: the W current sensor or its circuit, an inverter switch or gate driver, the W connection, or a winding fault. The pump fault is a separate finding: it explains the high motor temperature. The two faults may be independent. The pump supply, ground, command and feedback and the coolant circulation are checked separately. (The percentage is derived for this handbook; the book lists the causes only.)
+@end
+Do not replace the motor or the inverter until the root cause is confirmed and the manufacturer's functional test has been done.
+! HV safety: Follow the vehicle-specific de-energisation procedure, lockout, PPE, discharge wait and proof of zero voltage. A permanent-magnet motor can generate voltage when its rotor is turned mechanically, even with the battery isolated. Do not assume that disconnecting the HV battery makes every motor terminal safe.
+
+# 3.17 | Permanent Magnet Synchronous Motors (PMSM)
+The PMSM is one of the most widely used traction motors in battery electric and hybrid vehicles. Its rotor magnets provide the main magnetic field, so it needs no induced rotor current. This lesson covers its operation, its torque equation, back EMF, magnet temperature, position feedback and diagnosis.
+
+## Why the PMSM is used
+= Main characteristics:
+- High torque density and compact construction.
+- High efficiency.
+- Strong low-speed torque.
+- Precise torque control through field-oriented control (FOC).
+The same characteristics bring specific diagnostic concerns: accurate rotor position is essential, the magnets are temperature-sensitive, back EMF rises with speed, and field weakening is needed at high speed.
+
+## Operation
+1. The HV battery supplies DC power.
+2. The inverter converts it into controlled three-phase AC.
+3. The stator currents produce a rotating magnetic field.
+4. The magnets in the rotor lock onto that field and follow it at synchronous speed.
+5. Torque is delivered through the shaft to the reduction gearbox.
+The ideal phase currents are sinusoidal and displaced by 120 degrees:
+@eq i_{U} = I_{m} \sin(\omega t) \qquad i_{V} = I_{m} \sin(\omega t - 120^{\circ}) \qquad i_{W} = I_{m} \sin(\omega t - 240^{\circ})
+@where i_U, i_V, i_W = instantaneous phase currents (A); I_m = peak phase current (A); ω = electrical angular frequency (rad/s); t = time (s)
+These expressions describe the fundamental components, not the individual PWM pulses. The inverter sets the frequency and the current vector. The rotor position decides how that current vector must be oriented to produce the requested torque.
+@ex Synchronous speed of an eight-pole PMSM
+G: 8 magnetic poles; f = 300 Hz.
+R: Rotor speed.
+F: N_{s} = \frac{120\, f}{P}
+S: N_{s} = \frac{120 \times 300}{8} = 4500\ \mathrm{rpm}
+A: N_{s} = 4500\ \mathrm{rpm}
+I: Electrical frequency describes the rate of the rotating field. Mechanical speed also depends on the pole count.
+@end
+
+## Rotor configurations
+In a surface-mounted (SPM) rotor the magnets sit on the rotor surface. The magnetic properties are similar along the d-axis and the q-axis, so Ld is approximately equal to Lq. The magnets must be mechanically retained at high speed. In an interior (IPM) rotor the magnets are embedded in the steel. The rotor has magnetic saliency, so both magnet torque and reluctance torque contribute, and the design supports a wide speed range through field weakening. See the rotor drawing in Lesson 3.16.
+Many automotive PMSMs use rare-earth magnets, commonly neodymium-iron-boron (NdFeB). Other magnet materials are possible.
+
+## Torque production
+The PMSM torque is described in the rotor-aligned d-q frame (Lesson 3.6):
+@eq T_{e} = \frac{3}{2}\, p\, \left[ \lambda_{m} I_{q} + (L_{d} - L_{q}) I_{d} I_{q} \right]
+@where T_e = electromagnetic torque (Nm); p = number of pole pairs; λm = permanent-magnet flux linkage (Wb); I_d, I_q = d-axis and q-axis currents (A); L_d, L_q = d-axis and q-axis inductances (H)
+The first term is the permanent-magnet torque and the second is the reluctance torque:
+@eq T_{PM} = \frac{3}{2}\, p\, \lambda_{m} I_{q} \qquad T_{\mathrm{rel}} = \frac{3}{2}\, p\, (L_{d} - L_{q}) I_{d} I_{q}
+@where T_PM = magnet torque (Nm); T_rel = reluctance torque (Nm)
+For an SPM motor Ld is about equal to Lq, the reluctance term is small, and the magnet term dominates.
+@ex PMSM torque, magnet term only
+G: p = 4 pole pairs; λm = 0.12 Wb; Iq = 100 A; Id = 0 A.
+R: Electromagnetic torque.
+F: T_{e} = \frac{3}{2}\, p\, \lambda_{m} I_{q}
+S: T_{e} = 1.5 \times 4 \times 0.12 \times 100 = 72\ \mathrm{Nm}
+A: T_{e} = 72\ \mathrm{Nm}
+I: This is the theoretical electromagnetic torque at the motor. Torque at the wheel also depends on the gear ratio, efficiency, limits and losses.
+@end
+@ex Reluctance torque in an IPM motor (illustrative)
+G: p = 4; λm = 0.12 Wb; Id = −40 A; Iq = 100 A; Ld = 0.2 mH; Lq = 0.5 mH. (Illustrative values chosen for this handbook. In an IPM motor Lq is usually larger than Ld.)
+R: Reluctance torque and total torque.
+F: T_{\mathrm{rel}} = \frac{3}{2}\, p\, (L_{d} - L_{q}) I_{d} I_{q}
+S: T_{\mathrm{rel}} = 1.5 \times 4 \times (0.0002 - 0.0005) \times (-40) \times 100
+S: T_{\mathrm{rel}} = 6 \times (-0.0003) \times (-4000) = 7.2\ \mathrm{Nm}
+A: T_{\mathrm{rel}} = 7.2\ \mathrm{Nm} \qquad T_{e} = 72 + 7.2 = 79.2\ \mathrm{Nm}
+I: When Ld is smaller than Lq, a negative Id gives a positive reluctance torque. The controller can therefore draw less total current for the same torque. This is the basis of the maximum-torque-per-ampere strategy (Lesson 3.20).
+@end
+= What the technician should take from the equation:
+- Iq is the main torque-producing current.
+- Id acts on the flux and can add reluctance torque in an IPM motor.
+- A high torque request does not prove that the motor receives the current needed to produce it.
+- If requested torque rises but actual torque stays low, check the delivered q-axis current, the rotor-position accuracy, the current sensors, thermal derating and the DC-link voltage.
+
+## Back EMF in the PMSM
+As the rotor turns, the magnet flux induces a voltage in the stator windings. For a given motor and magnet condition, back EMF is approximately proportional to speed:
+@ex Back EMF and speed
+G: Voltage constant k_e = 0.08 V per rad/s (simplified).
+R: Back EMF at 100 rad/s and at 200 rad/s.
+F: E_{b} = k_{e}\, \omega
+S: E_{b} = 0.08 \times 100 = 8\ \mathrm{V} \qquad E_{b} = 0.08 \times 200 = 16\ \mathrm{V}
+A: 8\ \mathrm{V}\ \text{and}\ 16\ \mathrm{V}
+I: Doubling the speed doubles the back EMF. The actual voltage depends on whether the constant is per phase or line-to-line, RMS or peak.
+@end
+At high speed the back EMF approaches the voltage the inverter can supply. The controller then applies field weakening (Lesson 3.20): a negative d-axis current that reduces the effective flux. This raises the current demand and the losses, so it must stay within the manufacturer's current, voltage and temperature limits.
+Back EMF is also used in diagnosis. Comparing the voltage generated between phases may reveal some winding or magnetic abnormalities. The test depends on motor design, and needs the OEM isolation procedure, a defined shaft speed, the correct measurement points, suitable equipment and reference values. Never rotate or drive an isolated traction motor without the manufacturer's approved procedure.
+
+## Magnet temperature and demagnetisation
+Permanent magnets are temperature-sensitive. Excessive temperature can reduce magnetic strength, and depending on the material, the temperature and the magnetic operating point, part of the loss can be permanent. Contributing causes are cooling failure, excessive current, unsuitable high-speed operation, prolonged high load, incorrect inverter control and cooling restrictions inside the motor. A motor can suffer a magnetic loss even when the housing looks normal.
+Demagnetisation, a reduction in magnet strength, may also result from a strong opposing field or high current in certain conditions.
+| Possible effect of weakened magnets | Why
+| Reduced torque capability | Lower flux linkage λm in the torque equation
+| More current needed for the same torque | Torque per ampere falls
+| Abnormal back EMF | Back EMF follows flux
+| Reduced efficiency | More current means more copper loss
+A single DTC or current reading cannot confirm demagnetisation. Confirmation needs OEM diagnostic data and, where needed, specialist motor testing.
+
+## Rotor position and the resolver
+FOC depends on accurate rotor position (Lesson 3.6). Many traction motors use a resolver, which produces sine and cosine signals related to rotor angle from an excitation signal. Depending on design, position feedback may come from a resolver, an encoder, a magnetic sensor, or a sensorless estimate. The electrical angle changes faster than the mechanical angle:
+@eq \theta_{e} = p\, \theta_{m}
+@where θe = electrical angle (degrees); p = number of pole pairs; θm = mechanical angle (degrees)
+@ex Electrical and mechanical angle
+G: p = 4 pole pairs; rotor turns through 90° mechanical.
+R: Change of electrical angle.
+F: \theta_{e} = p\, \theta_{m}
+S: \theta_{e} = 4 \times 90^{\circ} = 360^{\circ}
+A: \theta_{e} = 360^{\circ}
+I: A quarter of a mechanical turn is one full electrical cycle. A position error of a few mechanical degrees is therefore a much larger electrical error. Resolver testing is covered in Lesson 3.24.
+@end
+= Common resolver-related faults:
+- Open excitation circuit.
+- Damaged sine or cosine wiring.
+- Short circuit between signal conductors.
+- Poor connector contact.
+- Electrical interference (Lesson 3.12).
+- Mechanical damage or incorrect alignment.
+
+## Regeneration
+During acceleration energy flows battery, inverter, motor, wheels. During regeneration it flows wheels, motor, inverter, battery, provided the BMS and the vehicle control permit charging. The motor develops torque opposing its rotation. Regeneration can be limited by battery SoC, battery temperature, charge-power limits, HV battery faults, inverter temperature, motor speed, tyre-road grip and stability control. Weak regeneration therefore does not by itself indicate a faulty motor. Regeneration is treated fully in Lesson 3.22.
+
+## Faults and symptoms
+| Symptom | Possible fault areas
+| Reduced acceleration | Torque limitation, motor fault, inverter fault
+| Motor overtemperature | Cooling restriction, pump fault, high load
+| Abnormal noise | Bearing damage, rotor mechanical issue
+| Motor position DTC | Resolver or position sensor, wiring, ECU
+| Phase-current imbalance | Inverter, wiring, winding or current sensor
+| Reduced efficiency | Bearing friction, winding losses, magnetic degradation
+| Unexpected torque limitation | Thermal protection, voltage limitation, control fault
+Component failures and their effects:
+| Component | Potential failure | Possible vehicle effect
+| Stator winding | Open or shorted winding | Reduced torque, over-current
+| Rotor magnets | Magnetic degradation | Reduced torque, efficiency loss
+| Resolver or position sensor | Incorrect feedback | Torque limitation, shutdown
+| Bearings | Wear or damage | Noise, vibration, friction
+| Cooling circuit | Insufficient heat removal | Overtemperature, derating
+| Motor connector | High resistance, poor contact | Heating, intermittent faults
+
+## Scan-tool strategy
+| Parameter | What it establishes
+| Requested and actual (estimated) torque | Demand and response
+| Motor speed and electrical frequency | Operating point
+| Id reference and feedback | Flux-control response
+| Iq reference and feedback | Torque-control response
+| U, V, W phase currents | Current behaviour and balance
+| Resolver angle | Position information
+| Motor and inverter temperature | Thermal condition
+| DC-link voltage | Supply to the inverter
+| Regenerative torque request | Requested braking torque
+The aim is to find where the control response stops matching the demand:
+- High torque request and low Iq feedback: a current-control or inverter limit.
+- Unstable resolver angle: a position-feedback problem.
+- Normal current feedback and high motor temperature: thermal derating.
+- Low regeneration request: possibly a battery charge restriction.
+Confirm the meaning, units and scaling of every parameter in the manufacturer's information.
+
+## Insulation and winding tests
+- Isolate the motor from sensitive electronics as the OEM specifies.
+- Never apply an insulation tester to connected power electronics unless the manufacturer explicitly permits it.
+- Use the specified test voltage and the prescribed discharge and verification procedure.
+- A normal phase-to-phase resistance does not prove healthy insulation at operating voltage. Do not judge winding health from resistance alone.
+
+## Diagnostic workflow
+1. Identify the vehicle and motor variant. Follow the OEM HV safety procedure.
+2. Scan the motor control, inverter, vehicle control, BMS and thermal modules. Record DTCs, freeze-frame data, torque, speed, temperatures, currents and rotor position.
+3. Analyse the position feedback. Incorrect position gives poor torque, abnormal current and possible shutdown.
+4. Compare the U, V and W currents under equal conditions, allowing for torque demand, speed, PWM and calibration.
+5. Inspect the thermal management: coolant, pump, restrictions, sensor plausibility, command and feedback.
+6. Confirm the root cause with OEM tests. Do not replace the motor because a motor-related DTC is present.
+
+## Worked cases
+Case 1 (Book 2 data). Requested 220 Nm; actual 145 Nm; 4,200 rpm; motor 105 °C; inverter 61 °C; U, V, W currents 118, 117 and 116 A; rotor position status intermittently invalid; pump feedback normal.
+@ex Torque shortfall and current balance
+G: Requested 220 Nm; actual 145 Nm; currents 118, 117, 116 A.
+R: Torque shortfall and the spread of the three currents.
+F: \Delta T = T_{req} - T_{act} \qquad \text{spread} = I_{max} - I_{min}
+S: \Delta T = 220 - 145 = 75\ \mathrm{Nm} \qquad \text{spread} = 118 - 116 = 2\ \mathrm{A}
+A: \Delta T = 75\ \mathrm{Nm},\ \ \text{spread} = 2\ \mathrm{A}
+I: The currents are balanced to within about 2 A, so a phase fault is unlikely. The intermittent rotor-position status is the key clue. Possible causes: resolver or sensor, wiring or connector, sensor supply or reference, position processing in the inverter, mechanical coupling or alignment, and software or calibration. Do not replace the PMSM first: a position problem can stop the inverter controlling torque while the windings and magnets are healthy.
+@end
+Case 2 (Book 1 data). Intermittent loss of acceleration during rapid speed changes. Battery, DC-link, motor temperature and inverter temperature are normal; torque is intermittently restricted; the resolver position shows occasional deviation. An intermittent connection at the resolver connector was found. The repair followed the OEM procedure with any needed calibration and verification.
+! HV safety: PMSM systems need particular care because the magnets generate voltage whenever the rotor is turned mechanically, even with the battery disconnected. Follow the HV isolation procedure, lockout, PPE and discharge wait; verify absence of voltage; do not rotate the motor unless the procedure permits it; use approved equipment.
+
+# 3.18 | Induction Motors
+An induction motor, also called an asynchronous motor, produces torque through electromagnetic induction. It has no permanent magnets. This lesson explains how the rotor current is induced, what slip is and how it is calculated, how the motor is controlled, and how to diagnose it.
+
+## Characteristics
+= Reasons for its use in vehicles:
+- Robust mechanical construction.
+- No permanent magnets in the rotor.
+- High-speed capability.
+- Good overload capability in suitable designs.
+- Effective regenerative braking.
+- Lower dependence on rare-earth magnet materials.
+Against this, the motor needs magnetising current and has rotor copper loss, which affect efficiency.
+
+## Construction
+The stator is similar to the PMSM stator: a laminated core with three-phase windings U, V and W in insulated slots. The common rotor is the squirrel cage:
+- Conductive bars along a laminated rotor core, made of aluminium or copper depending on the design.
+- End rings that join the bars at both ends and form closed current paths.
+- No brushes, slip rings or external electrical supply to the rotor.
+Rotor bars are often skewed, not straight. Skewing reduces torque pulsation, electromagnetic noise, some harmonic effects and the tendency to cog.
+
+## How torque is produced
+1. The inverter supplies controlled three-phase currents to the stator.
+2. The stator produces a rotating magnetic field.
+3. The field moves relative to the rotor conductors and induces an EMF in them (Faraday's law).
+4. The EMF drives current through the bars and end rings.
+5. This current makes a rotor magnetic field.
+6. The interaction of the two fields produces torque, and the rotor accelerates in the direction of the field.
+@eq E = -N \frac{d\Phi}{dt}
+@where symbols as in Lesson 3.16
+The rotor current is induced. It is not supplied through a conventional rotor connection.
+
+## Synchronous speed and pole pairs
+The rotating field travels at synchronous speed N_s = 60 f / p (Lesson 3.16). At a given frequency, more pole pairs mean lower synchronous speed:
+| Pole pairs p | Poles P | Frequency | Synchronous speed
+| 1 | 2 | 100 Hz | 6,000 rpm
+| 2 | 4 | 100 Hz | 3,000 rpm
+| 3 | 6 | 100 Hz | 2,000 rpm
+| 4 | 8 | 100 Hz | 1,500 rpm
+@ex Synchronous speed of an induction motor
+G: Four poles (p = 2); f = 200 Hz.
+R: Synchronous speed.
+F: N_{s} = \frac{120\, f}{P}
+S: N_{s} = \frac{120 \times 200}{4} = 6000\ \mathrm{rpm}
+A: N_{s} = 6000\ \mathrm{rpm}
+I: The field rotates at 6,000 rpm. The rotor does not have to, and during motoring it does not.
+@end
+
+## Slip
+Slip is the difference between synchronous speed and rotor speed, as a fraction of synchronous speed:
+@eq s = \frac{N_{s} - N_{r}}{N_{s}} \qquad s(\%) = \frac{N_{s} - N_{r}}{N_{s}} \times 100 \qquad N_{r} = N_{s}(1 - s)
+@where s = slip (decimal); N_s = synchronous speed (rpm); N_r = rotor speed (rpm)
+@ex Slip from speeds
+G: N_s = 6,000 rpm; N_r = 5,700 rpm.
+R: Slip.
+F: s = \frac{N_{s} - N_{r}}{N_{s}}
+S: s = \frac{6000 - 5700}{6000} = \frac{300}{6000} = 0.05
+A: s = 5\ \%
+I: The rotor runs at 95 % of synchronous speed.
+@end
+@ex Rotor speed from slip
+G: N_s = 3,000 rpm; slip 3 %.
+R: Rotor speed.
+F: N_{r} = N_{s}(1 - s)
+S: N_{r} = 3000 \times (1 - 0.03) = 3000 \times 0.97
+A: N_{r} = 2910\ \mathrm{rpm}
+I: Check: s = (3000 − 2910)/3000 = 0.03.
+@end
+Slip must exist. If the rotor reached exactly synchronous speed there would be no relative motion between field and conductors, no induced EMF, no rotor current and no motoring torque. That is why the motor is called asynchronous. Slip is also an operating parameter and not a pass or fail measurement (see the case below).
+| Condition | Rotor speed (Ns = 6,000 rpm) | Slip
+| Standstill | 0 rpm | 100 %
+| Early acceleration | 2,000 rpm | 66.7 %
+| Further acceleration | 4,000 rpm | 33.3 %
+| Near synchronous | 5,700 rpm | 5 %
+| Synchronous | 6,000 rpm | 0 %
+These values show the relation only. They are not a real acceleration profile.
+
+## Rotor frequency
+The frequency of the induced rotor current depends on slip:
+@eq f_{r} = s\, f_{s}
+@where f_r = rotor electrical frequency (Hz); s = slip; f_s = stator electrical frequency (Hz)
+@ex Rotor frequency
+G: Stator frequency 200 Hz; slip 5 %.
+R: Rotor frequency.
+F: f_{r} = s\, f_{s}
+S: f_{r} = 0.05 \times 200
+A: f_{r} = 10\ \mathrm{Hz}
+I: The inverter supplies 200 Hz to the stator while the rotor current has a frequency of only 10 Hz. The rotor frequency is neither the inverter output frequency nor the switching frequency.
+@end
+
+## Torque and slip
+A steady-state equivalent circuit (balanced, sinusoidal) gives the torque as:
+@eq T_{e} = \frac{3\, V_{th}^{2}\, (R_{2}^{\prime}/s)}{\omega_{s}\left[(R_{th} + R_{2}^{\prime}/s)^{2} + (X_{th} + X_{2}^{\prime})^{2}\right]}
+@where T_e = electromagnetic torque (Nm); V_th = Thevenin equivalent stator voltage (V); R_th = Thevenin equivalent resistance (Ω); X_th = Thevenin equivalent reactance (Ω); R2′ = rotor resistance referred to the stator (Ω); X2′ = rotor leakage reactance referred to the stator (Ω); s = slip; ωs = synchronous angular speed (rad/s)
+This is a simplified model. It does not represent every detail of an inverter-fed traction motor.
+@fig tslip | Conceptual torque against slip, from the equation above with arbitrary parameters chosen only to show the shape. Torque is normalised to the peak value. Not measured data.
+= Three regions (motoring):
+- Low slip: torque increases as slip increases.
+- Breakdown (pull-out) torque: the maximum torque for the given voltage and frequency.
+- High slip: torque falls as slip increases further.
+If the load demands more than the breakdown torque the rotor slows, slip rises and the motor can enter an unstable region. The inverter and vehicle controller normally manage limits to prevent this. Torque at standstill is not set by slip alone. It also depends on stator voltage, frequency, rotor resistance, leakage reactance, current limits, saturation and control.
+
+## Control
+An EV does not start an induction motor from a fixed-frequency supply. The inverter controls the frequency and current. It must control both the magnetic flux and the torque-producing current. With too little flux the torque capability falls. With excessive current the motor and inverter overheat.
+### V/f control
+A basic method keeps the voltage-to-frequency ratio approximately constant, because the flux is roughly related to V/f:
+@eq \frac{V}{f} \approx \text{constant}
+@ex Constant V/f
+G: Rated 400 V at 200 Hz; operating frequency 100 Hz.
+R: Voltage at 100 Hz.
+F: \frac{V}{f} = \frac{400}{200} = 2\ \mathrm{V/Hz} \qquad V = 2 \times f
+S: V = 2 \times 100
+A: V = 200\ \mathrm{V}
+I: A simplified illustration. If frequency rises without a matching voltage rise the flux falls. If voltage is too high for the frequency the core saturates. Real EV control adds stator-resistance compensation, current limiting and voltage constraints.
+@end
+### Vector control
+Modern traction systems use vector control, including FOC. The aim is to control flux and torque independently, as for the PMSM, but the rotor flux comes from induced current. Magnetising current establishes the rotor flux and the torque-producing current makes torque. In rotor-flux-oriented control the d-axis current is mainly associated with flux and the q-axis current with torque. The controller uses a motor model to estimate the rotor flux and slip frequency. The stator electrical frequency is the sum of the rotor electrical frequency and the slip frequency:
+@eq f_{s} = f_{rot} + f_{sl}
+@where f_s = stator electrical frequency (Hz); f_rot = electrical frequency corresponding to rotor speed, equal to p × N_r / 60 (Hz); f_sl = slip frequency (Hz)
+The book writes this relation in angular frequencies (ωs = ωr + ωsl). The frequency form is equivalent.
+@ex Stator frequency from rotor speed and slip frequency
+G: p = 2 pole pairs; rotor 2,910 rpm; slip frequency 3 Hz (the 3 % slip example above at a stator frequency of 100 Hz).
+R: Stator frequency.
+F: f_{rot} = \frac{p\, N_{r}}{60} \qquad f_{s} = f_{rot} + f_{sl}
+S: f_{rot} = \frac{2 \times 2910}{60} = 97\ \mathrm{Hz} \qquad f_{s} = 97 + 3
+A: f_{s} = 100\ \mathrm{Hz}
+I: The inverter must supply 100 Hz for the rotor to run at 2,910 rpm with 3 Hz slip frequency. An error in the motor model, parameter estimate or current feedback gives wrong flux, reduced torque, excess current, poor low-speed control or unstable operation. (Derived for this handbook from the numbers of the examples.)
+@end
+
+## Regeneration
+When the wheels drive the rotor faster than the synchronous speed of the field, slip becomes negative and the machine generates:
+@ex Negative slip
+G: N_s = 6,000 rpm; N_r = 6,300 rpm.
+R: Slip.
+F: s = \frac{N_{s} - N_{r}}{N_{s}}
+S: s = \frac{6000 - 6300}{6000} = \frac{-300}{6000}
+A: s = -0.05 = -5\ \%
+I: Negative slip means generator operation under this sign convention. The inverter controls the generated current and can return energy to the battery when the BMS and vehicle control allow. Weak regeneration should be traced to battery charge limits, speed, inverter status and control requests before a motor fault is assumed.
+@end
+
+## Losses
+| Loss | Cause
+| Stator copper loss | Current in the stator windings
+| Rotor copper loss | Current in the bars and end rings
+| Iron loss | Hysteresis and eddy currents in the steel
+| Mechanical loss | Bearings, friction, windage
+| Stray load loss | Additional electromagnetic effects
+The stator copper loss is 3 I² R as in Lesson 3.16. The air-gap power is divided between rotor copper loss and converted mechanical power:
+@eq P_{rcu} = s\, P_{ag} \qquad P_{mech} = (1 - s)\, P_{ag}
+@where P_rcu = rotor copper loss (W); P_ag = air-gap power passed to the rotor (W); P_mech = converted mechanical power before mechanical losses (W)
+The relations assume motoring with positive slip.
+@ex Rotor copper loss
+G: P_ag = 80 kW; slip 5 %.
+R: Rotor copper loss and converted mechanical power.
+F: P_{rcu} = s\, P_{ag} \qquad P_{mech} = (1 - s)\, P_{ag}
+S: P_{rcu} = 0.05 \times 80 = 4\ \mathrm{kW} \qquad P_{mech} = 0.95 \times 80 = 76\ \mathrm{kW}
+A: P_{rcu} = 4\ \mathrm{kW},\ \ P_{mech} = 76\ \mathrm{kW}
+I: Rotor loss is directly tied to slip. The shaft output is lower again after mechanical losses.
+@end
+
+## Induction motor and PMSM compared
+| Characteristic | Induction motor | PMSM
+| Rotor magnetic field | Induced rotor current | Permanent magnets
+| Rotor construction | Usually squirrel cage | Surface or embedded magnets
+| Slip | Required for motoring torque | Normally zero (synchronous)
+| Rotor copper loss | Present | None in a magnet rotor
+| Magnetising current | Required | Supplied by the magnets
+| Flux reduction at high speed | Reduce the commanded magnetising flux | Negative d-axis current
+| Magnet material | None | Required
+| Regeneration | Supported | Supported
+Neither motor is better in every condition. The choice depends on torque and power, the efficiency map, speed range, thermal design, material cost, manufacturing, packaging and control strategy. Some vehicles use a PMSM on one axle and an induction motor on the other.
+
+## Faults and diagnosis
+| Fault | Possible symptoms | Direction
+| Stator insulation breakdown | Isolation fault, HV shutdown | Approved insulation diagnosis
+| Phase winding fault | Current imbalance, torque loss | Approved winding tests
+| Broken rotor bar | Torque pulsation, vibration | Specialist motor analysis
+| Damaged end ring | Abnormal rotor current and torque | Specialist rotor inspection
+| Bearing deterioration | Noise, vibration | Mechanical inspection
+| Rotor eccentricity | Uneven air gap, vibration | Mechanical inspection
+| Cooling restriction | High temperature, derating | Coolant flow checks
+| Speed or position sensor fault | Wrong speed feedback | Sensor and wiring diagnosis
+| Inverter switching fault | Abnormal currents, reduced torque | Power-electronics diagnosis
+A broken bar interrupts a current path of the cage. Torque pulsation, vibration, electromagnetic noise and current-waveform abnormalities can result, but none is unique to this fault.
+Useful data: requested and actual torque, motor speed, stator frequency, calculated slip, rotor-flux estimate, Id and Iq reference and feedback, U, V, W currents, temperature, DC-link voltage and cooling status. Not every vehicle shows all of them.
+= Comparing requested with actual behaviour:
+- High torque request and low actual torque: inverter limits, current delivery, flux control, motor condition.
+- Excessive temperature: cooling and electrical losses.
+- Unstable speed feedback: sensor wiring and control signals.
+- Abnormal currents: inverter switching, winding condition, current sensing.
+
+## Worked cases
+Case 1 (Book 2 data). Complaint: reduced acceleration and higher electrical energy consumption. Speed 2,850 rpm; stator frequency 100 Hz; synchronous speed 3,000 rpm; requested 180 Nm, actual 150 Nm; currents 105, 106 and 104 A; motor 98 °C; inverter 64 °C.
+@ex Slip in the case
+G: N_s = 3,000 rpm; N_r = 2,850 rpm; requested 180 Nm; actual 150 Nm.
+R: Slip and torque shortfall.
+F: s = \frac{N_{s} - N_{r}}{N_{s}} \qquad \Delta T = T_{req} - T_{act}
+S: s = \frac{3000 - 2850}{3000} = 0.05 \qquad \Delta T = 180 - 150 = 30\ \mathrm{Nm}
+A: s = 5\ \%,\ \ \Delta T = 30\ \mathrm{Nm}
+I: The phase currents are balanced and slip of 5 % does not prove a motor fault. The shortfall has to be explained: inverter torque limitation, battery power limits, thermal derating, stator current and voltage, speed feedback, cooling, DTCs, or drivetrain resistance.
+@end
+Case 2 (Book 1 data). Reduced acceleration and intermittent vibration under heavy acceleration. Battery, DC-link voltage, inverter communication and motor temperature are normal; the torque estimate is lower than requested; speed feedback is stable; the phase-current behaviour is abnormal under load. Candidate causes: an inverter power-stage fault, a motor winding fault, a current-sensor error or a rotor electrical fault. Specialist rotor analysis found a damaged rotor bar. Abnormal phase current and torque loss therefore do not automatically point to the inverter.
+! HV safety: Follow the OEM de-energisation procedure, lockout, PPE and discharge wait, and verify absence of voltage. Use only correctly rated approved equipment, and never a grounded oscilloscope probe on an HV switching node. A squirrel-cage motor has no permanent magnets, but an externally driven induction motor can still generate voltage under suitable excitation conditions, so treat the whole system according to the OEM requirements.
+
+# 3.19 | Reluctance Motors and Other Traction Motor Types
+Not every EV uses a PMSM or an induction motor. This lesson covers the switched reluctance motor (SRM), the synchronous reluctance motor and the electrically excited synchronous motor, and gives a comparison to help a technician recognise what is fitted and how it affects diagnosis.
+! Source note: The switched reluctance motor is described only in Book 2 (Lesson 5.10). The synchronous reluctance and electrically excited motors are mentioned only briefly in both books, as items in lists of motor types. Their treatment here is therefore short and limited to what the sources say. Neither book has a traction-motor lesson on brushless DC (BLDC) motors. The BLDC motors described in Book 1 are small drives for coolant pumps and fans, and are outside this lesson apart from the note at the end.
+
+## Magnetic reluctance
+Magnetic reluctance describes how strongly a magnetic circuit opposes magnetic flux. Flux prefers the path of lowest reluctance:
+@eq \mathcal{R} = \frac{l}{\mu\, A}
+@where R = magnetic reluctance (1/H); l = magnetic path length (m); μ = permeability of the material (H/m); A = cross-sectional area (m²)
+@ex Reluctance of an air gap (illustrative)
+G: Air gap length 1 mm; area 1,000 mm² (0.001 m²); permeability of air μ = 4π × 10⁻⁷ H/m. (Illustrative values chosen for this handbook.)
+R: Reluctance of the gap.
+F: \mathcal{R} = \frac{l}{\mu\, A}
+S: \mathcal{R} = \frac{0.001}{(1.2566 \times 10^{-6}) \times 0.001}
+A: \mathcal{R} = 7.96 \times 10^{5}\ \mathrm{H^{-1}}
+I: Reluctance is proportional to length. A gap ten times longer has ten times the reluctance, which is why the air gap is so important and why an uneven gap disturbs the magnetic circuit.
+@end
+
+## Switched reluctance motor (SRM)
+An SRM produces torque through the tendency of a ferromagnetic rotor to move to the position of lowest reluctance. It has a different principle from both the PMSM and the induction motor.
+= Construction:
+- Laminated stator with salient (projecting) poles.
+- Concentrated windings on the stator poles.
+- Salient laminated rotor poles.
+- No permanent magnets and, in the basic design, no rotor windings.
+- Shaft, bearings and an electronic power converter.
+@chain srmseq | How an SRM keeps turning. The sequence repeats continuously and the controller must know the rotor position.
+Converter energises one stator phase :: A magnetic field forms around the energised stator pole
+Nearest rotor pole is attracted :: The rotor moves toward alignment, the position of lowest reluctance
+Controller switches to the next phase :: Timing set by the rotor position
+Sequence repeats :: Rotation is maintained
+@end
+Accurate phase excitation is essential, so the controller needs the rotor position, the phase current, and the turn-on and turn-off angles, the switching sequence and the torque demand. Wrong timing gives poor torque, higher losses, vibration and noise.
+| Potential advantages | Potential limitations
+| No permanent magnets | Torque ripple
+| Simple, robust rotor | Acoustic noise and vibration
+| Rotor can tolerate demanding conditions, depending on design | Complex current and switching control
+| High-speed capability can be reached | High instantaneous phase currents
+| Less dependence on rare-earth materials | Demanding converter and control design
+An SRM is not automatically more efficient or better than a PMSM. Performance depends on the whole motor and inverter design.
+
+## Synchronous reluctance and PM-assisted motors
+A synchronous reluctance motor has a rotor with magnetic flux barriers. The rotor tends to align with the direction of lowest reluctance, and torque comes from the difference in reluctance along different rotor axes. It needs no magnets in its basic form. Some designs add magnets, giving a PM-assisted synchronous reluctance motor that combines magnet torque and reluctance torque. The IPM rotor of Lesson 3.17 is an example of the same combination. The torque equation of Lesson 3.17 shows the reluctance term (Ld − Lq) Id Iq. The sources give no further detail on these motors.
+
+## Electrically excited synchronous motor
+In an electrically excited (wound-field) synchronous motor the rotor field comes from current in a rotor winding, not from magnets. The sources state only this and give no construction, control or diagnostic detail, so this handbook adds none. The motor type must be identified from the vehicle documentation.
+
+## Technology comparison
+| Characteristic | PMSM | Induction motor | SRM
+| Rotor magnets | Yes | No | No
+| Rotor current | Not needed for excitation | Induced | None in the basic design
+| Rotor construction | Magnets and core | Conductive bars and end rings | Salient laminated steel
+| Torque mechanism | Interaction of magnetic fields | Induced rotor current and field | Reluctance force
+| Slip in motoring | None | Yes | Not described by induction slip
+| Main control need | Precise current and rotor-field control | Flux and torque control | Accurate phase switching
+| Possible challenge | Magnet temperature and cost | Rotor losses and magnetising current | Torque ripple and noise
+Manufacturers choose between them for efficiency, torque density, cost, speed, thermal performance and the ability to avoid magnet materials. The PMSM is often chosen where efficiency and torque density matter. The induction motor suits designs that want a magnet-free rotor and robust operation. The SRM is attractive for a magnet-free and mechanically simple rotor, if its noise, vibration and control challenges are solved.
+
+## What changes in diagnosis
+| If the motor is | Take particular care with
+| PMSM | Rotor position accuracy, magnet temperature, back EMF at speed, voltage from a turned rotor
+| Induction | Slip, flux control, rotor-bar and end-ring faults, motor parameter errors
+| SRM | Switching timing, rotor position, torque ripple and noise symptoms
+| Reluctance types | Identify the type and the control strategy first
+The common rules of the previous lessons apply to all types: do not condemn the motor from a motor-related DTC, separate commanded from measured values, and check position feedback, cooling, supply voltage and torque limits first.
+
+## A note on BLDC motors
+Book 1 describes brushless DC (BLDC) motors in the thermal and actuator lessons. They have a permanent-magnet rotor and stator windings, the windings are energised in sequence by an electronic circuit that replaces the brush and commutator, and the position is detected by a sensor or estimated. They are used in coolant pumps, cooling fans and compressors. Electronic commutation is the same idea as the SRM switching sequence above, applied to a magnet rotor. These motors are not described in the sources as traction motors.
+
+# 3.20 | Torque-Speed Characteristics, MTPA and Field Weakening
+A traction motor does not run at one speed or one torque. The inverter and controller must regulate torque, speed, current and flux continuously, within limits set by the motor, the inverter, the battery and the temperature. This lesson explains the torque-speed envelope, why field weakening is needed, how maximum torque per ampere works, and how a technician separates a real fault from a deliberate limit.
+
+## Torque, speed and power
+Power is the product of torque and angular speed (Lesson 3.16):
+@eq P = T\, \omega \qquad P(\mathrm{kW}) = \frac{N \times T}{9550} \qquad T = \frac{9550\, P(\mathrm{kW})}{N}
+@where P = mechanical power (W or kW); T = torque (Nm); ω = angular speed (rad/s); N = speed (rpm)
+@ex Mechanical power
+G: T = 250 Nm; N = 3,000 rpm.
+R: Mechanical power.
+F: P(\mathrm{kW}) = \frac{N \times T}{9550}
+S: P = \frac{250 \times 3000}{9550} = 78.53\ \mathrm{kW}
+A: P = 78.5\ \mathrm{kW}
+I: High torque at low speed does not mean high power. At standstill power is zero.
+@end
+@ex Power at another operating point
+G: T = 180 Nm; N = 5,000 rpm.
+R: Mechanical power.
+F: P(\mathrm{kW}) = \frac{N \times T}{9550}
+S: P = \frac{180 \times 5000}{9550} = 94.24\ \mathrm{kW}
+A: P = 94.2\ \mathrm{kW}
+I: Book 1 gives 94.24 kW. The same result follows from P = Tω.
+@end
+@ex Torque at constant power
+G: P = 100 kW; N = 8,000 rpm.
+R: Torque.
+F: T = \frac{9550\, P(\mathrm{kW})}{N}
+S: T = \frac{9550 \times 100}{8000} = 119.4\ \mathrm{Nm}
+A: T = 119.4\ \mathrm{Nm}
+I: Check with SI units: ω = 2π × 8000/60 = 837.8 rad/s, and T = 100 000/837.8 = 119.4 Nm.
+@end
+
+## The torque-speed envelope
+@fig tspeed | Illustrative torque and power against speed for the simplified motor of the example below (300 Nm maximum, 4,000 rpm base speed, 12,000 rpm maximum). Not a vehicle specification.
+= Two regions are normal:
+- Constant-torque region, from zero to base speed. The inverter can supply the voltage the motor needs, so torque is limited by current and temperature. Power rises with speed.
+- Constant-power region, above base speed. The voltage limit has been reached, field weakening is used, torque falls as speed rises and power stays roughly constant over part of the range.
+This is why an EV pulls very strongly at low speed and with progressively less force at high speed.
+@ex Constant-power region
+G: Maximum torque 300 Nm; base speed 4,000 rpm; maximum speed 12,000 rpm. Constant power is assumed above base speed. (Illustrative values from Book 1.)
+R: Power at base speed, and torque at 8,000 and at 12,000 rpm.
+F: P(\mathrm{kW}) = \frac{N \times T}{9550} \qquad T = \frac{9550\, P(\mathrm{kW})}{N}
+S: P = \frac{4000 \times 300}{9550} = 125.65\ \mathrm{kW} \qquad T_{8000} = \frac{9550 \times 125.65}{8000} \qquad T_{12000} = \frac{9550 \times 125.65}{12000}
+A: P = 125.65\ \mathrm{kW},\ \ T_{8000} = 150\ \mathrm{Nm},\ \ T_{12000} = 100\ \mathrm{Nm}
+I: At constant power, torque is inversely proportional to speed: tripling the speed cuts the torque to a third.
+@end
+
+## DC-link voltage and speed
+The inverter can apply only a limited fundamental AC voltage. The limit comes from the DC-link voltage, the modulation method and index, and the switching limits. Back EMF is approximately proportional to speed and to effective flux:
+@eq E \propto \omega\, \Phi
+@where E = back EMF (V); ω = angular speed (rad/s); Φ = effective magnetic flux (Wb)
+At high speed the back EMF approaches the available inverter voltage. The controller must then reduce the effective flux or otherwise manage the voltage.
+@fig bemf | Conceptual back EMF against speed. Without flux reduction the back EMF would reach the inverter voltage limit at base speed and exceed it above. Field weakening keeps the voltage at the limit. Not measured data.
+A motor that cannot reach its expected maximum speed may have: reduced HV battery voltage, a DC-link voltage limit, excessive back EMF, wrong position feedback, a current-control limit, thermal derating, or wrong motor parameters or calibration. Do not diagnose a speed limitation as a mechanical motor fault without checking the inverter and battery conditions.
+
+## Field weakening
+### In a PMSM
+The magnets produce a nearly fixed flux and the inverter cannot weaken them. Instead the controller commands a negative d-axis current. This creates a stator flux component that opposes the magnet flux, reduces the effective air-gap flux and therefore reduces back EMF at a given speed.
+The simplified steady-state voltage equations (Book 1 shows them with the derivative terms; these are dropped for steady operation) are:
+@eq V_{d} = R_{s} I_{d} - \omega_{e} L_{q} I_{q} \qquad V_{q} = R_{s} I_{q} + \omega_{e}\left(L_{d} I_{d} + \lambda_{m}\right) \qquad V_{s} = \sqrt{V_{d}^{2} + V_{q}^{2}}
+@where V_d, V_q = d-axis and q-axis voltages (V); R_s = stator phase resistance (Ω); I_d, I_q = d-axis and q-axis currents (A); L_d, L_q = d-axis and q-axis inductances (H); ωe = electrical angular speed (rad/s); λm = magnet flux linkage (Wb); V_s = magnitude of the stator voltage vector (V)
+The controller must keep Vs within the inverter voltage limit. The important term is ωe (Ld Id + λm): a negative Id lowers the effective d-axis flux linkage and so lowers the voltage needed at a given speed.
+@ex Effect of negative Id on flux linkage (illustrative)
+G: λm = 0.12 Wb; Ld = 0.2 mH; Id = −100 A. (Illustrative values chosen for this handbook.)
+R: Effective d-axis flux linkage and its reduction.
+F: \lambda_{d} = L_{d} I_{d} + \lambda_{m}
+S: \lambda_{d} = 0.0002 \times (-100) + 0.12 = -0.02 + 0.12 = 0.10\ \mathrm{Wb}
+S: \text{reduction} = \frac{0.12 - 0.10}{0.12} \times 100\ \%
+A: \lambda_{d} = 0.10\ \mathrm{Wb},\ \ \text{reduction} = 16.7\ \%
+I: The voltage term that grows with speed is about one sixth smaller, so the motor can run faster for the same inverter voltage. The cost is current that makes no torque. The resistive term is ignored here.
+@end
+Negative Id does not mean negative torque and does not mean the motor is generating or reversing. Torque is still mainly set by Iq. Field weakening raises current demand and loss, and it must stay within the OEM current, voltage and temperature limits.
+### In an induction motor
+There are no magnets to oppose. The controller reduces the commanded magnetising flux at high speed to meet the voltage limit.
+| | PMSM | Induction motor
+| Main rotor flux source | Magnets | Induced rotor current
+| Field weakening | Negative d-axis current | Lower commanded magnetising flux
+| Rotor slip | None in synchronous operation | Needed for motoring torque
+
+## Maximum torque per ampere (MTPA)
+MTPA means producing the required torque with the smallest current. It reduces loss and heating. In an IPM motor, magnet torque and reluctance torque both contribute, so the controller picks the Id and Iq pair that gives the required torque with minimum current (compare the reluctance example in Lesson 3.17). In an SPM motor, where Ld and Lq are nearly equal, MTPA commonly keeps Id near zero below base speed.
+| Strategy | Used | What it does
+| MTPA | Mainly below base speed | Required torque at minimum current
+| Field weakening | Near and above base speed | Negative Id, less flux, within voltage limit
+Some IPM designs use a negative Id even below base speed as part of MTPA, so a negative Id is not proof of field weakening.
+
+## Current and torque limits
+The available torque is limited by several things at once:
+| Limit | Reason
+| Semiconductor current | Device current and thermal limits
+| Motor winding current | Copper loss rises as the current squared
+| Battery power | BMS limit from SoC, cell voltage, temperature, health, resistance
+| Thermal derating | High inverter or motor temperature
+| Traction or stability control | Wheel slip or instability
+Because copper loss is 3 I² R, doubling the current multiplies the loss by about four if the resistance stays constant.
+@ex Copper loss at a higher current
+G: Phase current 150 A; phase resistance 0.020 Ω.
+R: Three-phase copper loss.
+F: P_{Cu} = 3\, I_{ph}^{2}\, R_{ph}
+S: P_{Cu} = 3 \times 150^{2} \times 0.020 = 3 \times 22500 \times 0.020
+A: P_{Cu} = 1350\ \mathrm{W}
+I: The result is 1.35 kW. At 120 A and 0.025 Ω the loss was 1,080 W (Lesson 3.16).
+@end
+@ex Battery power limit and available motor power
+G: DC-link voltage 400 V; available battery current 200 A; inverter efficiency 95 %.
+R: DC power and motor power.
+F: P_{DC} = V_{DC}\, I_{DC} \qquad P_{motor} = P_{DC} \times \eta
+S: P_{DC} = 400 \times 200 = 80000\ \mathrm{W} \qquad P_{motor} = 80 \times 0.95
+A: P_{DC} = 80\ \mathrm{kW},\ \ P_{motor} = 76\ \mathrm{kW}
+I: The mechanical output is lower again after motor losses. A battery-related limit can look like a motor problem.
+@end
+
+## Torque control and torque arbitration
+The vehicle works with torque, not with speed, in normal driving. Speed control regulates rotational speed and is used in some hybrid modes, auxiliary drives and test environments. A speed controller calculates the torque needed to reach the target speed. In the simplest torque-control view the controller adjusts the current commands according to the error:
+@eq T_{error} = T_{requested} - T_{actual}
+Several systems may ask for or limit torque (Lesson 3.15). In a simplified arbitration the final torque is the smallest of the permitted values:
+@eq T_{final} = \min(T_{driver},\ T_{battery},\ T_{thermal},\ T_{traction})
+@ex Torque arbitration
+G: Driver 250 Nm; battery restriction 210 Nm; inverter thermal restriction 230 Nm; traction control restriction 170 Nm.
+R: Final torque.
+F: T_{final} = \min(T_{driver},\ T_{battery},\ T_{thermal},\ T_{traction})
+S: T_{final} = \min(250,\ 210,\ 230,\ 170)
+A: T_{final} = 170\ \mathrm{Nm}
+I: The motor receives 170 Nm. A healthy motor can be deliberately restricted by another controller. Actual arbitration is more complex: limits can be applied at different stages, motoring and regeneration limits are separate, and rate limits apply.
+@end
+@fig arbit | Torque arbitration example. The smallest limit becomes the final torque request. Prepared from the numbers in the example above.
+### Torque at the wheel
+@eq T_{wheel} = T_{motor} \times G \times \eta
+@where T_wheel = torque at the wheel side (Nm); T_motor = motor torque (Nm); G = total reduction ratio; η = drivetrain efficiency
+@ex Wheel torque
+G: Motor torque 200 Nm; reduction ratio 9:1; drivetrain efficiency 95 %.
+R: Wheel-side torque.
+F: T_{wheel} = T_{motor} \times G \times \eta
+S: T_{wheel} = 200 \times 9 \times 0.95
+A: T_{wheel} = 1710\ \mathrm{Nm}
+I: This is before tyre radius and traction are considered. If motor torque is right but wheel torque is low, investigate the gearbox, differential, driveshafts and drivetrain losses.
+@end
+
+## Torque ramps and regeneration
+The inverter does not change torque instantly. A torque ramp limits the rate of change, to reduce driveline shock, protect the battery, prevent wheel slip and give smooth acceleration:
+@eq \frac{dT}{dt} = \frac{T_{2} - T_{1}}{t_{2} - t_{1}}
+@ex Torque gradient
+G: Torque rises from 50 Nm to 150 Nm in 0.5 s.
+R: Torque gradient.
+F: \frac{dT}{dt} = \frac{T_{2} - T_{1}}{t_{2} - t_{1}}
+S: \frac{dT}{dt} = \frac{150 - 50}{0.5}
+A: \frac{dT}{dt} = 200\ \mathrm{Nm/s}
+I: A restricted ramp can make the vehicle feel sluggish while the motor can still produce more torque. Possible reasons are traction control, battery or inverter protection, thermal derating, calibration or stability intervention.
+@end
+During regeneration the torque is opposite to rotation, so the mechanical power at the shaft is negative under the usual sign convention. Braking torque is shared between regeneration and friction brakes.
+@ex Blended braking
+G: Total braking torque requested 300 Nm; permitted regenerative torque 180 Nm.
+R: Friction contribution.
+F: T_{friction} = T_{total} - T_{regen}
+S: T_{friction} = 300 - 180
+A: T_{friction} = 120\ \mathrm{Nm}
+I: A simplified allocation. Real blending also uses axle distribution, wheel dynamics and safety requirements.
+@end
+
+## Five different torque values
+| Parameter | Meaning
+| Requested torque | What the vehicle asks the motor to produce
+| Permitted torque | Maximum allowed after all restrictions
+| Commanded torque | Torque command sent to the motor controller
+| Estimated electromagnetic torque | Torque calculated by the motor-control model
+| Measured shaft torque | Physical torque, measured with suitable instruments
+Most vehicles have no torque sensor on the motor shaft. The estimate comes from d- and q-axis currents, flux parameters, rotor position, temperature and models. For a simple SPM motor, T_e is about 3/2 p λm Iq. The estimate can differ from the true shaft torque because of mechanical loss, saturation, parameter changes with temperature, model error, gearbox loss and sensor error. These five values must never be treated as interchangeable.
+! Zero torque is not zero current: Even at about zero requested torque a motor may carry current, for example the magnetising current of an induction motor or flux-related current in a PMSM. Zero phase current should not be expected just because the torque command is zero.
+
+## Motor operating modes
+| Mode | Motor behaviour
+| Motoring | Positive propulsion torque
+| Regeneration | Braking torque, energy returned
+| Zero torque | About zero commanded torque
+| Field weakening | Flux-related current adjusted for higher speed
+| Torque derating | Available torque deliberately reduced
+| Limp-home | Restricted propulsion under specified faults
+| Shutdown | Switching disabled by the safety strategy
+
+## Scan-tool data
+| Parameter | What to investigate
+| Accelerator pedal position | Driver demand
+| Requested motor torque | Command after arbitration
+| Actual or estimated torque | Motor response
+| Motor speed and electrical frequency | Operating point
+| DC-link voltage | Voltage available to the inverter
+| Battery discharge and charge power limit | Restrictions on propulsion and regeneration
+| Id and Iq reference and feedback | Flux and torque control
+| Motor and inverter temperature | Derating
+| Torque limitation status | Active restriction reason, if available
+| Regenerative torque request | Braking energy recovery demand
+
+## Diagnostic workflow
+1. Confirm the complaint and note whether it concerns acceleration, cruising or regeneration, and the drive mode.
+2. Scan the VCU, MCU or inverter, BMS, ABS/ESC and brake controller. Record freeze-frame data.
+3. Compare pedal position, requested, permitted, commanded and estimated torque.
+4. Identify which controller is limiting: BMS, inverter current limit, motor thermal limit, traction control, ESC or brake coordination.
+5. Check the motor control: Id and Iq references against actual, speed, DC-link voltage, resolver position, inverter temperature.
+6. Confirm the root cause with the OEM procedure, separating a deliberate restriction from an electrical, mechanical or communication fault.
+7. Repeat the original driving conditions after repair and confirm that request, permitted torque and response agree.
+
+## Worked cases
+Case 1 (Book 1). The vehicle accelerates normally at low speed but loses pulling power at higher speed. Battery SoC is normal; the DC-link voltage is lower than expected under heavy load; motor and inverter temperatures are normal; requested torque is high; actual torque is reduced. As speed rises the motor needs more voltage to overcome back EMF and keep current control. If the DC-link voltage is low the inverter's voltage capability is smaller, so torque falls sooner. Possible causes are battery voltage sag, high resistance in an HV power connection, a battery power limit, or a DC-link or supply problem. The technician compares battery voltage, DC-link voltage and battery current under OEM-approved conditions. In the source case a battery power limitation was found, from an abnormal cell-group voltage response under load.
+Case 2 (Book 1). Accelerator 85 %; requested torque 220 Nm; permitted 125 Nm; estimated actual 123 Nm; speed 8,500 rpm; DC-link 390 V; battery discharge-power limit 58 kW; inverter 62 °C; motor 78 °C. The motor follows the permitted torque closely, and temperatures are normal, so thermal limitation is not indicated. The restriction comes from the permitted torque, and the BMS discharge-power limit is the candidate.
+@ex Consistency check of Case 2
+G: Permitted torque 125 Nm at 8,500 rpm; battery discharge-power limit 58 kW; DC-link 390 V.
+R: Mechanical power implied by the torque and speed, and the DC current implied by the battery limit.
+F: P(\mathrm{kW}) = \frac{N \times T}{9550} \qquad I = \frac{P}{V}
+S: P = \frac{8500 \times 125}{9550} = 111.3\ \mathrm{kW} \qquad I = \frac{58000}{390} = 148.7\ \mathrm{A}
+A: P = 111.3\ \mathrm{kW}\ \text{against a 58 kW battery limit}
+I: The mechanical power at the reported torque and speed is almost double the stated battery limit, so the readings in the source cannot all be true at once. The case is kept for its diagnostic logic (compare requested, permitted and actual torque, then find the limiting controller), but the numbers should not be treated as a consistent operating point. (Check derived for this handbook.)
+@end
+Case 3 (Book 1). Reduced acceleration. Accelerator demand high; requested torque high; actual torque low; motor and inverter temperatures normal; battery discharge-power limit reduced. The evidence points to a battery power restriction, so the battery operating limits and related DTCs are examined before condemning the inverter or the motor.
+! Safety: Follow the OEM HV de-energisation procedure. Open contactors do not guarantee that the DC link is discharged. Do not bypass pedal plausibility checks. Never disable traction or stability control just to reproduce a fault on the road. Use an approved dynamometer or a controlled environment, secure the vehicle, and do not alter torque maps or calibrations without OEM authorisation.
