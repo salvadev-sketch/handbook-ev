@@ -37,7 +37,7 @@ Plan: `docs/module-3-map.md` (two-book overlap map). Task reports: `docs/module-
 | 1 | 3.1-3.4 power-electronics intro, inverter architecture, power semiconductors, three-phase bridge switching | built, checked (branch `m3-task1`) |
 | 2 | 3.5-3.8 PWM, phase-current control and FOC, switching and conduction losses, gate-driver circuits | built, checked (branch `m3-task2`, stacked on `m3-task1`) |
 | 3 | DC link, DC-link faults, inverter protection, thermal management, output waveforms | not started |
-| 4 | DC-DC converter, onboard charger, EMI material, motor-control communication | not started |
+| 4 | 3.14-3.17 DC-DC converter, onboard charger, EMI material, motor-control communication | built, checked (branch `m3-task4`, stacked on `m3-task3`) |
 | 5 | Motor fundamentals, PMSM, induction, switched reluctance, motor comparison | not started |
 | 6 | Torque-speed control, frequency, regeneration, losses, e-axle | not started |
 | 7 | Position sensing, temperature sensing, windings, bearings, eccentricity, torque ripple, noise | not started |
