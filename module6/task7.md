@@ -259,6 +259,7 @@ $$10+20+35+40=105
 Interpretation: 105 does not match 100. Teaching example only; vehicle algorithms vary.
 ## 6.40.2 CRC and rolling counters
 A **CRC** treats data as a polynomial and divides by a defined generator polynomial. It is generally stronger than a simple checksum, depending on polynomial, length and error pattern, and catches not every possible error. CAN's protocol CRC is separate from any application-level checksum or counter.
+!img:p2699_1 CRC principle: the sender appends the remainder of a division; the receiver repeats it and accepts the data only if the check passes.
 A **rolling counter** steps with each message, for example 0 to 7 and back to 0, exposing repeated, missing or out-of-order messages. It does not prove the value is right.
 ## 6.40.3 Memory corruption and ECC
 |Type|Meaning
@@ -268,6 +269,7 @@ A **rolling counter** steps with each message, for example 0 to 7 and back to 0,
 |Flash corruption|Interrupted or failed write
 |EEPROM corruption|Bad adaptation or configuration
 **ECC** adds redundancy so that some errors can be corrected (often a single bit) and others only detected. It cannot correct every fault.
+!img:p2701_0 ECC memory: a single flipped bit is located and corrected on reading; double-bit errors are detected.
 A BMS can layer range and plausibility checks, CRC, counters, memory checks, redundant measurement and safe-state response.
 ## 6.40.4 Simulated case and verification
 ### Simulated case: inconsistent battery current

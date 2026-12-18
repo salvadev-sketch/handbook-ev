@@ -208,6 +208,7 @@ $$\mathrm{Error}=\mathrm{Target}-\mathrm{Actual}
 Example: an HVAC flap is requested at 80% and reports 55%, so the error is 25 percentage points. The controller may keep driving toward the target if its logic allows. If the request changes but actual position does not, check power and ground, control signals, position feedback, linkage, jamming and then the actuator itself.
 ## 6.3.5 PWM control
 An ECU switches an output rapidly and varies the duty cycle (formula in 6.2.9) to control motor or fan speed, solenoid force, valve and pump operation or heating power. This wastes less power than resistive control.
+!img:p2693_0 PWM at 25%, 60%, 75% and 100% duty cycle on a 5 V logic signal.
 ### Worked calculation: duty cycle
 Given: period 10 ms, ON time 3 ms.
 $$D=\frac{3}{10}\times 100\%=30\%
@@ -322,6 +323,7 @@ $$\mathrm{Count}=\frac{V_{in}}{V_{ref}}\times 4095=\frac{2.50}{5.0}\times 4095=2
 Where V_in = input voltage and V_ref = reference voltage. Conventions differ on whether the scaling factor is 4095 or 4096 (which gives exactly 2048). Actual resolution, reference, conditioning and accuracy vary; noise and reference stability matter.
 ## 6.4.5 Microcontrollers and processors
 The **microcontroller (MCU)** executes the control software. Its CPU repeatedly fetches, decodes and executes instructions and stores or transfers results.
+!img:p2658_0 The fetch, decode, execute and store cycle: control unit and arithmetic logic unit work through main memory and registers.
 |Block|Function
 |CPU core|Executes instructions
 |RAM|Temporary variables and working data

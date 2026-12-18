@@ -1,4 +1,4 @@
-# Module 6 handoff (status: 14 December 2026)
+# Module 6 handoff (status: 18 December 2026)
 
 Title: **MODULE 6 – ELECTRONICS, NETWORKS, PROGRAMMING, SECURITY & ADAS**
 Deliverable: ONE professional A4-landscape PDF, only when the whole module is finished.
@@ -41,13 +41,13 @@ Deliverable: ONE professional A4-landscape PDF, only when the whole module is fi
 | 8 | 6.34–6.37, 6.43 | 9.10 | 6 |
 | 9 | 6.44–6.49 (oscilloscope, sensors, actuators, power output and voltage drop, grounding and shared supplies, EMI) | 9.11 (sensor DTC categories only) | 9 |
 | 10 | 6.50–6.53 (data logging and event records, decision trees and evidence, intermittent faults, fault signatures) | – | 8 |
+| 11 | 6.54, 6.55, 6.57, 6.58, 6.59, 6.60, 6.64, immobilisers (chapter "6.64A") | 8.6, 8.7 | 14 |
 
-Total so far: 76 pages.
+Total so far: 90 pages (task page counts as built on this branch).
 
 ## Remaining
 | Task | Lessons (Book 1 pages) | Book 2 (PDF pages, approx.) |
 |---|---|---|
-| 11 | 6.54 (2625), 6.55 (2643), 6.57 (2676), 6.58 (2688), 6.59 (2705), 6.60 (2718), 6.64 (2773) | 8.6 (612), 8.7 (617) |
 | 12 | 6.56 (2663), 6.61 (2731), 6.62 (2745), 6.63 (2760), 6.65 (2785), 6.66 (2801), 6.67 (2809), 6.68 ×2 (2823, 2841), 6.69 (2859–2872) | – |
 | 13 | ADAS and chassis (Book 1 has no ADAS lessons) | 8.9 (631), 8.10 (647), 8.11 (655), 8.12 (665), 8.13 (673–682), 9.13 (791–801) |
 | 14 | Final assembly: contents, renumbering, cross-references, figure numbers, page-by-page QC | |
@@ -63,6 +63,14 @@ Total so far: 76 pages.
 - Book 1 6.53 signature matrix (p.2620-2621) is garbled in the source; rebuilt as a clean table from its content. Stray text "Operation CHARM" in 6.53 dropped. Copper example recomputed: 0.20 x (1 + 0.00393 x 60) = 0.247 ohm (+23.6 %).
 - No Book 1 images used (all carry third-party website names). Three new schematics: prepost, dectree, eventline (figures 39-41).
 - Fixed in task 9: raw underscores (V_diff etc.) in running text.
+
+## Task 11 notes
+- 6.54–6.64 repeat each other heavily; each chapter keeps only what the others do not teach and cross-refers (6.31/6.38/6.39A for programming, 6.16 for gateways, 6.34 for UDS, 6.42 for functional safety).
+- Written at a defensive level: no attack procedures, key-extraction or bypass methods; standards named only as in the sources (no clause numbers). Risk matrix and 4x5=20 score are labelled illustrative.
+- Book 2 8.6 (immobilisers, keys) became chapter "6.64A"; 8.7 added a threat table, a checksum/hash/signature comparison, UN R156 and a charging-ECU assessment example.
+- Misplaced Book 1 images from pp. 2640–2705 were moved to the chapters they fit: PWM (6.3.5), fetch-execute (6.4.5), watchdog (6.7.2), CAN frame (6.10.4), CAN FD control field (6.19.1), fail-operational (6.28.3), AUTOSAR (6.30.1), interrupts (6.41.2), CRC (6.40.2), ECC (6.40.3).
+- Rejected there: p2659_0 boot memory map (labels a 16 kB bootloader at 0x8000-0x8FFF, which is only 4 kB), p2695_0 AI-style infographic, p2657_0 and p2558_0 Bulgarian ADC slide, p2692_0/p2690_1 tool-maker marketing, p2531 German, p2534_0 website mark, p2654_0/2654_2 vendor scope/tool screens, p596 standards chain (unverifiable claims).
+- Held for Task 12: p581 and p582 attack-path graphics, p592 and p593 ISO/SAE 21434 graphics.
 
 ## Source findings
 - 6.8, 6.11, 6.12 are missing (6.13 refers back to 6.12 on signal decoding).

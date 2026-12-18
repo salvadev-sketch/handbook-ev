@@ -157,6 +157,7 @@ Classical nodes generally cannot correctly handle FD frames on a network where t
 |DLC (data length code)|Encodes payload length
 |Data, CRC, ACK, EOF|Payload, check, acknowledgement, end
 With nominal 500 kbit/s and data 2 Mbit/s, arbitration and control run at 500 kbit/s so that competing nodes resolve priority reliably; the data phase then speeds up and returns to nominal to finish.
+!img:p2645_0 CAN FD control field: the bit-rate switch (BRS) bit marks where the data phase can change speed.
 |DLC|Bytes|DLC|Bytes
 |0 to 8|0 to 8|12|24
 |9|12|13|32

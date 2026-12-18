@@ -194,6 +194,7 @@ A reset returns the microcontroller to a defined startup state: execution stops,
 |Brownout reset|Supply too low for reliable execution: cranking, weak battery, DC-DC fault, overload, poor power or ground
 ## 6.7.2 Watchdog timer
 A **watchdog timer (WDT)** is a hardware or hardware-assisted monitor. Healthy software services ("feeds") it within the permitted time. Loops, stuck or unfinished tasks, deadlocks and excessive delays stop that, and the watchdog resets the ECU or takes another defined action.
+!img:p2694_1 Watchdog principle: the clock counts the timer down; if software does not refresh it before zero, the watchdog resets the CPU.
 !watchdog Watchdog with an illustrative 100 ms timeout: last valid refresh at 30 ms, so it expires at 130 ms. Schematic prepared for this handbook.
 Watchdog service should reflect real software health. A poor design can keep refreshing it while a critical task has failed, so advanced schemes also require a correct sequence, a timing window, completed tasks and valid status. External watchdogs give more independent supervision.
 ## 6.7.3 Windowed watchdog

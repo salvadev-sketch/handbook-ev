@@ -67,6 +67,7 @@ An **enable condition** is a software requirement that must be true before a fun
 A torque request alone will not be executed without these. Interlock examples are HVIL interruption blocking HV, brake and accelerator logic preventing unintended torque and charge-connector locking.
 ## 6.28.3 Fail-safe, fail-operational and degraded modes
 **Fail-safe** moves toward a defined safer condition. **Fail-operational** keeps an essential function despite a fault through redundancy, for example in steering, braking or automated driving. **Degraded mode** continues with reduced capability and is not automatically safe in every situation.
+!img:p2656_1 A fail-operational unit built from two fail-silent units, each with its own supply, supervisor (system basis chip) and microcontroller.
 |Response|Effect
 |Torque or power limitation|Less motor torque, discharge or charge power
 |Function inhibition|One function disabled
@@ -122,6 +123,7 @@ A code may return because the fault remains, the repair missed the cause, an ada
 Divisions vary between manufacturers. A calibration change can alter behaviour without replacing the program. The CPU repeatedly **fetches, decodes, executes and stores** instructions (6.4.5). Bootloader and startup are described in 6.9.2; programming follows in 6.31.
 ## 6.30.1 Platforms
 **Bare-metal** software runs a main loop directly on the microcontroller: initialise, read, calculate, output, check faults, repeat. Complex controllers use a real-time operating system (6.41). **AUTOSAR Classic** serves deeply embedded real-time systems and **AUTOSAR Adaptive** more powerful, service-oriented computing platforms. AUTOSAR is a standardised architecture, not itself an operating system.
+!img:p2701_1 Layered AUTOSAR Classic software architecture above the ECU hardware.
 |Timing term|Meaning
 |Latency|Time from event to response
 |Execution time|Time to complete a task
@@ -168,6 +170,7 @@ $$f=\frac{1}{0.001}=1000\ \mathrm{Hz}
 **Period** is the time between releases, **execution time** the processor time needed, **deadline** the latest completion and **response time** release to completion. A task released every 5 ms with a 4 ms deadline and 2 ms execution, running at once, leaves 2 ms margin.
 ## 6.41.2 Interrupts and context switches
 An **interrupt** redirects the processor to an event; its handler is the interrupt service routine (ISR). Sources include timers, ADC completion, CAN, overcurrent and hardware faults. Priority typically runs from critical hardware fault, motor timer and ADC down to CAN and diagnostics. Critical protection may also use independent hardware. Too many interrupts consume processor time.
+!img:p2703_0 Interrupt handling: detection, saving registers, the service routine and return to the main program.
 A single core runs one instruction stream; a **context switch** saves one task's registers, program counter, stack pointer and status and restores another's. Switching costs time. Some controllers use several cores.
 ## 6.41.3 Overrun and shared resources
 If a task budgeted at 1 ms takes 1.8 ms it overruns: late torque updates, missed deadlines, communication delay, watchdog events or degraded mode. Causes include heavy calculation, loops, interrupt load, processor overload, resource contention and defects.

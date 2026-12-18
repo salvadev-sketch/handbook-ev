@@ -37,6 +37,7 @@ Interpretation: the receiver samples at positions set by this timing, so a baud 
 ## 6.10.4 CAN messages and arbitration
 The Controller Area Network (CAN) lets many ECUs share one bus without a wire between every pair: BMS, VCU, motor control, ABS/ESC, body control, cluster, HVAC and charging. A frame contains start of frame, identifier (arbitration field), control field, data, CRC, acknowledgement and end of frame.
 The identifier names the **message** and sets its priority; it is not necessarily an ECU address. Data may be motor speed, battery current, accelerator demand, vehicle speed, torque request or temperature, decoded by the network's signal definitions. When several nodes start together, each monitors the bus; a dominant bit overrides a recessive one; losers stop; and the highest-priority message continues uncorrupted. The physical layer is covered in 6.13.
+!img:p2700_0 Fields of a classical CAN data frame with an 11-bit identifier.
 ## 6.10.5 Automotive Ethernet
 Ethernet carries high-bandwidth traffic: ADAS cameras, radar data, central computing, infotainment, fast diagnostics, software updates, the backbone and domain or zonal architectures. Its data rate depends on the physical-layer (PHY) technology. Diagnosis covers link status, physical faults, switch ports, cable and connectors, network and IP configuration, software and transmission errors. **A live link does not prove that application communication works.** LIN is covered in 6.14 and FlexRay in 6.15.
 ## 6.10.6 Peripheral or network fault?
