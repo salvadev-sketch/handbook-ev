@@ -24,6 +24,9 @@ You are finishing **Module 3 – Inverter, Converter & Electric Motor Diagnosis*
 
 Number new lessons on from 3.22 and figures on from 42.
 
+## Which Task 4 to use (owner's decision)
+Two builds of Lessons 3.14-3.17 exist. The owner chose the one on branch **`m3-task4-claude`** (19 pages, figures 23-29, every worked example in the full seven-step form with all variables defined, one lesson per page start) over the one on `m3-task4`. This does not change your work: keep building Tasks 6-8 on `m3-task5` as planned. At Task 9, assemble Lessons 3.14-3.17 from `m3-task4-claude` instead of `m3-task4`; the assembler renumbers figures, so the 23-28 against 23-29 difference does not matter. Its report `docs/module-3-task4-report.md` also lists problems found in the Task 3 build (worked examples and cases that are in neither book, and a shortened output-waveform lesson); fix or label them before assembly.
+
 ## Source pages (B1 = Book 1 PDF pages, B2 = Book 2 PDF pages, both in `sources/`)
 - **Task 5:** fundamentals B1 817-827 (latest draft), B2 322-331. PMSM B1 828-840 and 1241-1245, B2 332-338. Induction B1 841-855, B2 339-346. Switched reluctance and comparison B2 339-346.
 - **Task 6:** torque-speed and control B1 856-867 and 989-1003. Frequency B1 1004-1017. Regeneration B1 1018-1033 and 1246-1250, B2 366-372. Losses B1 1251-1257. E-axle B2 373-382.
