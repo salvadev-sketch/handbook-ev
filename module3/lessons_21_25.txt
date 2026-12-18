@@ -1,0 +1,701 @@
+# 3.21 | Electrical Frequency, Mechanical Speed and Pole Pairs
+A traction motor has two speeds that technicians must keep apart: the mechanical speed of the shaft and the electrical frequency of the inverter output. They are linked by the number of pole pairs. Confusing them is a common source of wrong calculations, wrong parameter settings and wrong conclusions. This lesson sets out the relationships, the electrical angle that field-oriented control depends on, and the way speed and frequency data are used in diagnosis.
+! Source note: Book 1 gives the synchronous speed with the number of poles, N = 120 f / P. Book 2 gives it with pole pairs, N = 60 f / p. They are the same relation because P = 2p. Both forms are used in this lesson, and the symbol is always defined where it appears.
+
+## Poles and pole pairs
+A magnetic pole is either a north or a south pole, and they occur in pairs. The number of pole pairs p is half the number of poles P. The pole-pair count is the key number in every conversion in this lesson.
+| Poles P | Pole pairs p | Electrical cycles per mechanical revolution
+| 2 | 1 | 1
+| 4 | 2 | 2
+| 6 | 3 | 3
+| 8 | 4 | 4
+| 10 | 5 | 5
+| 12 | 6 | 6
+The last column follows from the definition: each pole pair passes a stator winding once per mechanical revolution and produces one complete electrical cycle. The count is a fixed property of the motor. It is not a setting that can be chosen to fit the symptoms.
+
+## Electrical frequency and mechanical speed
+The electrical frequency needed to hold a given shaft speed is:
+@eq f_{e} = \frac{n\, p}{60}
+@where f_e = electrical frequency (Hz); n = shaft speed (rpm); p = number of pole pairs; 60 = seconds per minute
+The same relation solved for speed is the synchronous speed of Lesson 3.16:
+@eq N_{s} = \frac{60\, f_{e}}{p} = \frac{120\, f_{e}}{P}
+@where N_s = synchronous speed (rpm); f_e = electrical frequency (Hz); p = pole pairs; P = poles
+@ex Electrical frequency at high shaft speed
+G: Shaft speed 9,000 rpm; motor with 4 pole pairs.
+R: Electrical frequency.
+F: f_{e} = \frac{n\, p}{60}
+S: f_{e} = \frac{9000 \times 4}{60} = 600\ \mathrm{Hz}
+A: f_{e} = 600\ \mathrm{Hz}
+I: The inverter must produce a fundamental output of 600 Hz. This is the frequency of the motor currents. It is not the PWM switching frequency, which is much higher (see below).
+@end
+@ex Six-pole motor
+G: A 6-pole motor (p = 3) turning at 7,200 rpm.
+R: Electrical frequency.
+F: f_{e} = \frac{n\, p}{60}
+S: f_{e} = \frac{7200 \times 3}{60} = 360\ \mathrm{Hz}
+A: f_{e} = 360\ \mathrm{Hz}
+I: Check against the other form: N = 120 f / P = 120 × 360 / 6 = 7,200 rpm, which returns the starting speed.
+@end
+@ex The same shaft speed with different pole counts
+G: Two motors, both at 3,000 rpm. One has 4 poles (p = 2), the other 8 poles (p = 4).
+R: Electrical frequency for each.
+F: f_{e} = \frac{n\, p}{60}
+S: f_{4\text{-pole}} = \frac{3000 \times 2}{60} = 100\ \mathrm{Hz}
+S: f_{8\text{-pole}} = \frac{3000 \times 4}{60} = 200\ \mathrm{Hz}
+A: 100\ \mathrm{Hz}\ \text{and}\ 200\ \mathrm{Hz}
+I: At equal speed, doubling the number of poles doubles the electrical frequency the inverter must supply. A higher pole count therefore means a higher electrical frequency at the same shaft speed, which in turn affects iron loss, inverter switching requirements and the sampling of the position signal.
+@end
+
+## Electrical angle
+Control does not work with the mechanical angle. It works with the electrical angle, which advances p times faster:
+@eq \theta_{e} = p\, \theta_{m}
+@where θe = electrical angle (degrees or radians); p = pole pairs; θm = mechanical rotor angle
+For an 8-pole motor (p = 4), 45° of mechanical rotation is 4 × 45° = 180° electrical. One complete electrical cycle (360°) takes 360° / 4 = 90° of mechanical rotation. Lesson 3.16 gives the example of the 90° to 360° case.
+Field-oriented control (Lesson 3.6) uses the electrical angle to transform the measured phase currents into the d-axis and q-axis frame. If the angle used by the controller is wrong, the current that is meant to be torque-producing is partly placed on the wrong axis. The usual results are:
+- less torque for the same current;
+- higher current and heating for the torque delivered;
+- torque ripple, vibration and noise;
+- unstable control or inverter protection events.
+The pole-pair count stored in the controller must match the motor. A wrong value, for example after programming or after a motor from another variant has been fitted, scales the electrical angle incorrectly and produces these effects at every speed.
+
+## Three frequencies that must not be confused
+A running traction drive contains at least three different frequencies. Only the first two are fixed by the motor and its speed.
+@ex Mechanical, electrical and switching frequency
+G: 4-pole PMSM (p = 2) at 6,000 rpm. Illustrative PWM switching frequency 10 kHz.
+R: Mechanical rotational frequency, electrical frequency, switching periods per electrical cycle.
+F: f_{m} = \frac{n}{60} \qquad f_{e} = p\, f_{m}
+S: f_{m} = \frac{6000}{60} = 100\ \mathrm{Hz} \qquad f_{e} = 2 \times 100 = 200\ \mathrm{Hz}
+S: \frac{f_{\mathrm{sw}}}{f_{e}} = \frac{10000}{200} = 50
+A: f_{m} = 100\ \mathrm{Hz} \qquad f_{e} = 200\ \mathrm{Hz} \qquad 50\ \text{periods per cycle}
+I: The 10 kHz value is illustrative, as in the source. The real switching frequency depends on the inverter design and may change with operating point. Here the inverter builds each electrical cycle of 200 Hz from 50 switching periods.
+@end
+| Frequency | What it describes | Where it matters
+| Mechanical rotational | Shaft turns per second | Vibration analysis, bearing frequencies (Lesson 3.27)
+| Electrical (fundamental) | Frequency of the motor currents | Torque control, resolver processing, iron loss
+| PWM switching | Rate at which the inverter switches | Switching loss, noise, EMI (Lesson 3.12)
+
+## Synchronous and induction operation
+A permanent magnet synchronous motor is a synchronous machine: the rotor turns at the synchronous speed of the rotating field.
+@ex PMSM synchronous speed
+G: 8-pole PMSM; electrical frequency 400 Hz.
+R: Rotor speed.
+F: N_{r} = N_{s} = \frac{120\, f_{e}}{P}
+S: N_{r} = \frac{120 \times 400}{8} = 6000\ \mathrm{rpm}
+A: N_{r} = 6000\ \mathrm{rpm}
+I: In a healthy PMSM at steady state, speed and frequency stay locked. If the rotor loses synchronism, typical symptoms are a sudden torque loss, vibration, a speed that no longer follows the frequency and inverter protection events.
+@end
+An induction rotor turns slightly slower than the rotating field. The difference is the slip:
+@eq s = \frac{N_{s} - N_{r}}{N_{s}} \qquad f_{r} = s\, f_{s}
+@where s = slip (fraction or %); N_s = synchronous speed (rpm); N_r = rotor speed (rpm); f_r = frequency of the currents in the rotor (Hz); f_s = stator electrical frequency (Hz)
+@ex Slip and rotor frequency
+G: 4-pole induction motor (p = 2); stator frequency 150 Hz; rotor speed 4,410 rpm.
+R: Synchronous speed, slip and rotor current frequency.
+F: N_{s} = \frac{120\, f_{s}}{P} \qquad s = \frac{N_{s} - N_{r}}{N_{s}} \qquad f_{r} = s\, f_{s}
+S: N_{s} = \frac{120 \times 150}{4} = 4500\ \mathrm{rpm} \qquad s = \frac{4500 - 4410}{4500} = 0.02
+S: f_{r} = 0.02 \times 150 = 3\ \mathrm{Hz}
+A: s = 2\ \% \qquad f_{r} = 3\ \mathrm{Hz}
+I: Check: the rotor turns at an electrical equivalent of 4410 × 2 / 60 = 147 Hz, and 147 Hz + 3 Hz = 150 Hz, the stator frequency. At standstill s = 1 and f_r equals f_s. At exactly synchronous speed s = 0 and no rotor current is induced. When the rotor is driven faster than the field, as in regeneration, the slip is negative (Lessons 3.18 and 3.22).
+@end
+
+## Rotor position and the resolver
+The controller obtains the electrical angle from the rotor position sensor. For a resolver, the sine and cosine output voltages are proportional to the sine and cosine of the mechanical angle:
+@eq V_{\mathrm{SIN}} = K\, V_{\mathrm{REF}} \sin\theta_{m} \qquad V_{\mathrm{COS}} = K\, V_{\mathrm{REF}} \cos\theta_{m}
+@where V_SIN, V_COS = resolver output envelopes (V); K = transformation ratio; V_REF = excitation amplitude (V); θm = mechanical angle
+The controller recovers θm from the two signals and multiplies by p to get the electrical angle. Lesson 3.24 treats the resolver, the converter and the tests in detail. For this lesson the point is that a position error becomes an electrical-angle error, and the speed derived from position is only as good as the position signal.
+
+## Faults linked to frequency and speed
+| Fault | Typical evidence | What to check
+| Wrong pole-pair configuration | Poor torque and high current at all speeds; speed and frequency do not match | Motor identification, controller configuration, parts fitted
+| Resolver or position-signal fault | Position or speed jumps or drops out; torque disappears | Resolver circuit and wiring (Lesson 3.24)
+| Speed and frequency mismatch | Computed frequency differs from the commanded frequency | Which of the two is wrong, using a second speed source
+| Inverter frequency-control fault | Output frequency not as commanded | Inverter data, DTCs, then output measurements by an authorised method
+| Slip abnormality (induction motor) | Slip too high or at the wrong sign | Load, temperature, rotor condition, flux control
+| Field-weakening fault | Torque falls too early at high speed | Voltage, current limits and control state (Lesson 3.20)
+| Wrong motor identification | Parameters from another variant in use | Part number, software and calibration data
+A speed mismatch does not prove that the inverter frequency is wrong. The position sensor, the speed calculation or the stored pole-pair count can be at fault just as easily.
+
+## Workflow for a speed or frequency complaint
+1. Record the complaint and the speed range in which it appears.
+2. Read all DTCs and freeze-frame data from the motor control unit and related units.
+3. Read motor speed, commanded electrical frequency and rotor position together.
+4. Calculate the frequency expected from the speed with the correct pole-pair count, and compare.
+5. Compare the motor speed with an independent speed, for example transmission or wheel speed, allowing for the gear ratio.
+6. Inspect the position-sensor wiring and connectors for damage, then test the signals by the OEM method (Lesson 3.24).
+7. Confirm the motor type and pole-pair configuration against the OEM data before any parameter change.
+@ex Checking commanded frequency against speed
+G: 8-pole PMSM; shaft speed 5,400 rpm; commanded and estimated electrical frequency both 360 Hz; q-axis current reference 120 A and feedback 76 A.
+R: Is the frequency consistent with the speed, and how much of the q-axis current reference is reached?
+F: N = \frac{120\, f_{e}}{P} \qquad \frac{I_{q,\mathrm{fb}}}{I_{q,\mathrm{ref}}}
+S: N = \frac{120 \times 360}{8} = 5400\ \mathrm{rpm} \qquad \frac{76}{120} = 0.633
+A: Frequency and speed are consistent; feedback reaches 63.3 % of the reference.
+I: The speed and frequency relation is satisfied, so the pole-pair count and the frequency control are not suspect on this evidence. The gap is between the current reference and the feedback. Together with the intermittent rotor position reported in the source case (inverter 61 °C, motor 74 °C, so no sign of overheating), the evidence points to the position signal, and the resolver circuit is tested next. The source concludes an intermittent resolver connector; that is a conclusion to confirm by testing, not to assume.
+@end
+
+## Safety
+! High-voltage safety: Do not measure motor phase voltage or frequency on a live high-voltage drive without the OEM procedure, rated equipment and training. Use scan-tool data first. Isolation and verification of absence of voltage follow the OEM procedure before any connector or terminal is touched.
+
+# 3.22 | Regenerative Braking and Four-Quadrant Operation
+In regeneration the traction motor acts as a generator: the vehicle's motion drives the motor and the inverter returns energy to the battery. Regeneration reduces energy use and brake wear, but it depends on the motor, the inverter, the battery and the brake system working together. A weak or missing regeneration complaint can come from any of them, and often from none of the drive components at all. This lesson explains the physics, the operating quadrants, the limits and the diagnostic method.
+
+## Bidirectional power flow
+In driving, power flows from the battery through the inverter to the motor and the wheels. In regeneration the direction reverses: the wheels turn the rotor, the inverter rectifies the motor output and the current charges the battery. The mechanical power at the shaft is:
+@eq P = T\, \omega
+@where P = mechanical power (W); T = torque (Nm); ω = angular speed (rad/s)
+@eq \omega = \frac{2\pi\, n}{60}
+@where ω = angular speed (rad/s); n = speed (rpm)
+Torque and speed are signed. When they have the same sign the motor delivers power (motoring); when they have opposite signs the motor absorbs mechanical power (regeneration). The shaft does not reverse in regeneration. Only the torque changes direction, so that it opposes the rotation.
+@ex Mechanical power in regeneration
+G: Speed 3,000 rpm; torque −100 Nm (opposing the rotation).
+R: Mechanical power at the shaft.
+F: \omega = \frac{2\pi\, n}{60} \qquad P = T\, \omega
+S: \omega = \frac{2\pi \times 3000}{60} = 314.16\ \mathrm{rad/s}
+S: P = (-100) \times 314.16 = -31416\ \mathrm{W}
+A: P = -31.42\ \mathrm{kW}
+I: The negative sign shows power flowing from the shaft into the motor. This is mechanical power, not battery charging power. The electrical power returned to the battery is smaller because of motor and inverter losses.
+@end
+
+## The four quadrants
+Plotting torque against speed gives four quadrants. Each describes a combination of rotation direction and torque direction.
+@fig quadrants | Four-quadrant operation. Motoring occurs where torque and speed have the same sign, regeneration where the signs are opposite. Prepared for this handbook.
+| Quadrant | Speed | Torque | Mode | Example
+| I | Positive | Positive | Forward motoring | Accelerating forward
+| II | Positive | Negative | Forward regeneration | Braking while moving forward
+| III | Negative | Negative | Reverse motoring | Driving in reverse
+| IV | Negative | Positive | Reverse regeneration | Braking while rolling backward
+For example, a motor at 5,000 rpm with −80 Nm is in quadrant II. Its mechanical power is P = −80 × 523.6 = −41,888 W, about −41.9 kW.
+! Sign convention: The sign of the q-axis current in regeneration depends on the OEM's convention. Always read the manufacturer's definition of positive torque and positive current before interpreting scan-tool values.
+
+## The regeneration sequence
+@chain regenseq | The regeneration sequence. It is not simply the motoring sequence run backwards: the controller must hold the motor voltage and current inside limits while the battery accepts the energy.
+Driver releases the accelerator or presses the brake :: The vehicle control unit calculates the requested deceleration
+Brake control splits the request :: Regenerative share to the motor control unit; rest to friction brakes
+Motor control sets a negative torque :: The inverter drives a current that makes the motor torque oppose rotation
+Rotor is driven by the wheels :: The motor generates voltage and current
+Inverter rectifies the motor output :: Energy flows to the DC link
+DC link charges the battery :: Only as far as the battery management system permits
+Friction brakes cover any shortfall :: Brake control compensates so the driver gets the requested deceleration
+@end
+
+## Conversion efficiency
+The energy returned to the battery is less than the mechanical energy taken from the wheels, because motor and inverter losses occur on the way. The DC power is:
+@eq P_{\mathrm{DC}} = V_{\mathrm{DC}}\, I_{\mathrm{DC}}
+@where P_DC = DC electrical power (W); V_DC = DC-link voltage (V); I_DC = DC current (A), shown as a positive magnitude here
+@ex Regenerative DC power and efficiency
+G: DC-link voltage 400 V; regenerative DC current 50 A; mechanical input power 30 kW.
+R: DC power and conversion efficiency from shaft to DC link.
+F: P_{\mathrm{DC}} = V_{\mathrm{DC}}\, I_{\mathrm{DC}} \qquad \eta = \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}}
+S: P_{\mathrm{DC}} = 400 \times 50 = 20000\ \mathrm{W} = 20\ \mathrm{kW}
+S: \eta = \frac{27}{30} = 0.90 \quad (\text{for } 27\ \mathrm{kW}\ \text{electrical from } 30\ \mathrm{kW}\ \text{mechanical})
+A: P_{\mathrm{DC}} = 20\ \mathrm{kW} \qquad \eta = 90\ \%
+I: The two numbers illustrate two separate points and are not one chain. Losses of 3 kW in the conversion (30 kW − 27 kW) appear as heat in the motor and inverter. Lesson 3.23 explains these losses.
+@end
+@ex Electrical power from a regenerative operating point
+G: Speed 5,000 rpm; torque magnitude 100 Nm; conversion efficiency 90 %.
+R: Mechanical power and electrical power at the DC link.
+F: \omega = \frac{2\pi\, n}{60} \qquad P = T\, \omega \qquad P_{\mathrm{el}} = \eta\, P
+S: \omega = \frac{2\pi \times 5000}{60} = 523.6\ \mathrm{rad/s} \qquad P = 100 \times 523.6 = 52.36\ \mathrm{kW}
+S: P_{\mathrm{el}} = 0.90 \times 52.36 = 47.12\ \mathrm{kW}
+A: P = 52.36\ \mathrm{kW};\quad P_{\mathrm{el}} = 47.12\ \mathrm{kW}
+I: This is what the motor and inverter could return if the battery accepts it. The battery often cannot accept so much power, and that limit decides the actual regeneration.
+@end
+
+## What limits regeneration
+The motor and inverter can often produce more regenerative torque than the system is allowed to use. The limits come from several sources:
+| Limiting factor | Why it limits regeneration
+| Battery state of charge | A nearly full battery can accept little charge without exceeding cell voltage limits
+| Battery temperature | Cold cells restrict charging; fast charging in cold conditions risks lithium plating in some chemistries
+| Battery charge-power limit | The BMS reports the permitted charging power or current
+| Motor or inverter temperature | High temperature reduces permitted current and torque
+| Very low speed | Generated voltage and braking effect are small; friction brakes finish the stop
+| Very high speed | Voltage and current limits of the drive apply
+| Traction or stability control | ABS and ESC can reduce or cancel regenerative torque to protect grip
+| Vehicle state or faults | A fault or a limited mode in any of the units may restrict regeneration
+@ex SOC-dependent charge limit (simulated)
+G: Simulated example in Book 2: charge-power limit 70 kW at 30 % and 60 % state of charge, 55 kW at 85 %, 20 kW at 95 % and 3 kW at 99 %. This is a simulated example and not an OEM limit.
+R: What does the trend show?
+F: \text{limit (kW) versus state of charge}
+S: 70 \to 70 \to 55 \to 20 \to 3\ \mathrm{kW}
+A: The permitted charge power falls steeply as the battery approaches full.
+I: A driver who brakes at 99 % charge gets very little regeneration, even though nothing is wrong. The same braking at 60 % charge may recover far more. This is the first thing to establish when a regeneration complaint is raised.
+@end
+Reduced regeneration is therefore not evidence of a motor or inverter fault. The limit may sit in the battery.
+
+## DC-link behaviour when the battery cannot accept power
+If the battery stops accepting current, for example because contactors open or the charge limit drops suddenly while the motor is generating, the energy has nowhere to go and the DC-link voltage rises. The control reduces regenerative torque quickly to prevent this. The energy stored in the DC-link capacitor is:
+@eq E = \frac{1}{2}\, C\, V^{2}
+@where E = stored energy (J); C = capacitance (F); V = voltage (V)
+@ex Energy in a DC-link capacitor
+G: C = 2 mF; V = 400 V.
+R: Stored energy.
+F: E = \frac{1}{2}\, C\, V^{2}
+S: E = \frac{1}{2} \times 0.002 \times 400^{2} = 160\ \mathrm{J}
+A: E = 160\ \mathrm{J}
+I: 160 J can still be present on the capacitor after the contactors have opened. The DC-link must be treated as energised until its voltage has been verified as discharged by the OEM procedure. The value here is illustrative. The real capacitance depends on the vehicle.
+@end
+
+## Blended braking and energy recovered
+The braking system divides the total braking demand between the motor and the friction brakes.
+@ex Blended braking split
+G: Total braking torque demand at the wheels (equivalent) 100 Nm; regenerative share 65 Nm.
+R: Friction brake share and regenerative fraction.
+F: T_{\mathrm{fric}} = T_{\mathrm{total}} - T_{\mathrm{regen}}
+S: T_{\mathrm{fric}} = 100 - 65 = 35\ \mathrm{Nm} \qquad \frac{65}{100} = 0.65
+A: T_{\mathrm{fric}} = 35\ \mathrm{Nm} \qquad 65\ \%\ \text{regenerative}
+I: The driver feels one pedal, but if the regenerative share falls (battery full, ABS active), the friction share rises. A change in pedal feel without a change in deceleration points to a change in the blend, not necessarily to a fault.
+@end
+Not all of the vehicle's kinetic energy returns to the battery.
+@ex Upper bound on recoverable energy
+G: Vehicle mass 2,000 kg; speed 20 m/s; assumed round-trip recovery of 70 %.
+R: Kinetic energy and energy recovered.
+F: E_{k} = \frac{1}{2}\, m\, v^{2} \qquad 1\ \mathrm{kWh} = 3.6 \times 10^{6}\ \mathrm{J}
+S: E_{k} = \frac{1}{2} \times 2000 \times 20^{2} = 400000\ \mathrm{J} = \frac{400000}{3600000} = 0.1111\ \mathrm{kWh}
+S: E_{\mathrm{rec}} = 0.70 \times 0.1111 = 0.0778\ \mathrm{kWh}
+A: E_{k} = 0.111\ \mathrm{kWh} \qquad E_{\mathrm{rec}} \approx 0.078\ \mathrm{kWh}
+I: Losses in the tyres, drivetrain, motor, inverter and battery, and aerodynamic drag and friction braking, reduce the amount returned. The 70 % value is an assumption of the example, not a measurement.
+@end
+
+## Who controls what
+| Unit | Role in regeneration
+| Brake pedal sensor | Reports the driver's braking demand
+| Brake control module | Splits the demand between friction and regenerative braking
+| Vehicle control unit (VCU) | Coordinates torque requests and limits
+| Motor control unit (MCU) and inverter | Deliver the requested negative torque
+| Battery management system (BMS) | Reports permitted charge limits. It does not command the motor
+| ABS and ESC | May reduce or cancel regenerative torque for stability
+| Hydraulic brake control | Supplies the friction share
+The BMS only reports limits. Another unit decides how the braking demand is met within them.
+
+## Reading the evidence
+Useful scan-tool parameters are: brake pedal position or demand, regenerative torque request, actual motor torque, motor speed, battery state of charge, battery temperature, charge-power or charge-current limit, DC-link voltage and current, inverter and motor temperatures, and DTCs from all the units above.
+Two comparisons give the most information. First, requested torque against actual torque: a gap shows that something limits the delivery. Second, the mechanical power implied by the actual torque against the permitted charge power. If the implied power is far above the limit, one of the readings is wrong or the torque is being absorbed in another way, so the data must be checked.
+@ex Consistency check on a source case
+G: Book 1 scan data: state of charge 98 %; battery 24 °C; permitted charging power 4 kW; requested −110 Nm; actual −28 Nm; speed 4,200 rpm; DC-link 395 V; inverter 48 °C; no DTCs.
+R: Is the actual torque consistent with a 4 kW charge limit?
+F: \omega = \frac{2\pi\, n}{60} \qquad P = T\, \omega \qquad T_{\mathrm{lim}} = \frac{P_{\mathrm{lim}}}{\omega}
+S: \omega = \frac{2\pi \times 4200}{60} = 439.8\ \mathrm{rad/s} \qquad P = 28 \times 439.8 = 12.3\ \mathrm{kW}
+S: T_{\mathrm{lim}} = \frac{4000}{439.8} = 9.1\ \mathrm{Nm}
+A: −28 Nm at 4,200 rpm is 12.3 kW mechanical, about three times the 4 kW limit. A 4 kW limit alone would allow only about 9 Nm.
+I: The qualitative conclusion of the source holds: the actual torque is far below the request, the battery limit is low at 98 % charge, and no inverter DTC exists, so the inverter is not shown to be faulty. The numbers in the case do not agree with each other, though. The source does not explain the difference, so it is reported here rather than reconciled. In a real case such an inconsistency means the readings, their units or the meaning of the limit must be checked.
+@end
+Book 1's second case is clean in this respect: state of charge 97 %, battery 4 °C, requested regenerative power 35 kW, permitted 5 kW, actual 4.8 kW. The actual power is 4.8 / 5 = 96 % of the permitted power and 4.8 / 35 = 13.7 % of the request. The shortfall is explained by the battery limit and not by a drive fault.
+Book 2's case follows the same pattern: brake demand 35 %; requested −90 Nm; actual −25 Nm; state of charge 97 %; battery 24 °C; maximum charge power 4 kW; speed 2,200 rpm; inverter 48 °C; no ABS activity. The implied mechanical power is 25 × 230.4 = 5.8 kW against a 4 kW limit, again a mild mismatch. The conclusion is the same: the BMS limit at high charge is the reason, and the inverter should not be replaced on this evidence.
+
+## Fault table
+| Symptom | Possible causes | First checks
+| No regeneration at all | Brake blend fault, BMS limit at zero, contactors open, VCU or MCU limited mode | DTCs, BMS charge limit, contactor state, torque request
+| Weak regeneration | Full battery, cold battery, hot motor or inverter, active limiter | State of charge, battery and component temperatures
+| Regeneration cuts in and out | Position-signal fault, communication fault, ABS or ESC intervention | Resolver data, bus communication, stability control
+| Request present, actual torque low | Limit applied after the request | Compare request, actual torque and limits in sequence
+| Pedal feel changes | Blend between regenerative and friction braking changed | Brake module data, regenerative share
+
+## Safety
+! High-voltage safety: Regeneration faults are diagnosed from data first. Do not open connectors or cables carrying the DC link or motor phases until the OEM de-energisation and voltage-verification procedure has been followed. The DC-link can retain charge after the contactors open. Hydraulic brake faults must be dealt with by the brake-system procedure before the vehicle is moved.
+
+# 3.23 | Motor Losses and Efficiency
+No motor converts all electrical energy into mechanical energy. The difference is lost as heat, and that heat has to be removed. Loss analysis therefore connects performance, range, temperature and diagnosis: a motor that is warmer than it should be for the work it is doing is usually losing more than it should. This lesson describes the loss mechanisms, the efficiency of the motor and of the drive system, how efficiency varies with operating point, and how abnormal losses are approached in the workshop.
+
+## Efficiency
+Efficiency is the ratio of useful output power to input power:
+@eq \eta = \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} \qquad P_{\mathrm{loss}} = P_{\mathrm{in}} - P_{\mathrm{out}}
+@where η = efficiency (fraction, or % when multiplied by 100); P_out = output power (W); P_in = input power (W); P_loss = power lost as heat (W)
+@ex Motor efficiency and loss
+G: Electrical input 110 kW; mechanical output 104.5 kW.
+R: Efficiency and loss.
+F: \eta = \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}} \qquad P_{\mathrm{loss}} = P_{\mathrm{in}} - P_{\mathrm{out}}
+S: \eta = \frac{104.5}{110} = 0.95 \qquad P_{\mathrm{loss}} = 110 - 104.5 = 5.5\ \mathrm{kW}
+A: \eta = 95\ \% \qquad P_{\mathrm{loss}} = 5.5\ \mathrm{kW}
+I: All 5.5 kW leave the motor as heat. In Book 1's simpler example, 100 kW in and 94 kW out give 94 % efficiency and 6 kW of loss.
+@end
+
+## Loss mechanisms
+| Loss | Where it occurs | Main dependence
+| Copper loss | Stator winding resistance (and rotor winding or bars in some motors) | Current squared, temperature
+| Iron loss | Stator and rotor core: hysteresis and eddy currents | Frequency and flux density
+| Mechanical loss | Bearings, seals, windage, lubricant churning | Speed
+| Stray-load loss | Leakage flux, slot effects and other effects not covered by the main terms | Current and frequency, hard to separate
+| Harmonic loss | Extra copper and iron loss from the inverter's non-sinusoidal waveform | PWM strategy, harmonic content
+### Copper loss
+The winding resistance dissipates power in proportion to the square of the current:
+@eq P_{\mathrm{Cu}} = 3\, I^{2} R
+@where P_Cu = copper loss in a balanced three-phase winding (W); I = RMS phase current (A); R = resistance of one phase (Ω)
+@ex Copper loss and the effect of current
+G: Phase current 100 A; phase resistance 0.025 Ω.
+R: Copper loss, and the loss at double the current.
+F: P_{\mathrm{Cu}} = 3\, I^{2} R
+S: P_{\mathrm{Cu}} = 3 \times 100^{2} \times 0.025 = 750\ \mathrm{W}
+S: P_{\mathrm{Cu}}(200\ \mathrm{A}) = 3 \times 200^{2} \times 0.025 = 3000\ \mathrm{W}
+A: 750\ \mathrm{W}\ \text{at}\ 100\ \mathrm{A} \qquad 3000\ \mathrm{W}\ \text{at}\ 200\ \mathrm{A}
+I: Doubling the current multiplies the loss by four. Copper loss dominates at low speed and high torque, where current is highest. It also rises with winding temperature because the resistance rises (Lesson 3.16).
+@end
+### Iron loss
+Hysteresis loss and eddy-current loss arise in the core. In simplified form:
+@eq P_{h} = k_{h}\, f\, B_{\max}^{\,n} \qquad P_{e} = k_{e}\, B_{\max}^{2}\, f^{2}\, t^{2}
+@where P_h = hysteresis loss; P_e = eddy-current loss; k_h, k_e = material constants; f = magnetic frequency (Hz); B_max = peak flux density (T); n = Steinmetz exponent of the material; t = lamination thickness (m)
+These expressions are proportionalities that hold the material constants fixed. They show why iron loss grows with frequency, and so with speed, and why thin laminations help. At high speed with a field-weakening current, the iron loss rises and the extra d-axis current adds copper loss.
+### Mechanical, stray and harmonic loss
+Bearing friction, seal drag and rotor windage rise with speed. The stray-load loss is the part that does not fit the main categories and is difficult to measure. The inverter waveform contains harmonics, and these add copper and iron loss beyond the values for a pure sinusoid. A change of switching strategy or switching frequency can therefore change the total motor loss slightly.
+
+## Drive-system efficiency
+The motor is fed by the inverter, and each stage loses power.
+@fig lossbar | Power flow through inverter and motor in the example below. Bar heights are in proportion to the power. Prepared for this handbook.
+@ex System efficiency of inverter and motor
+G: Power from the DC link 100 kW; inverter efficiency 98 %; motor efficiency 95 %.
+R: Power at the shaft, total loss and total efficiency.
+F: P_{\mathrm{shaft}} = P_{\mathrm{DC}}\, \eta_{\mathrm{inv}}\, \eta_{\mathrm{mot}}
+S: P_{\mathrm{shaft}} = 100 \times 0.98 \times 0.95 = 93.1\ \mathrm{kW}
+S: P_{\mathrm{loss}} = 100 - 93.1 = 6.9\ \mathrm{kW} = 2.0\ \mathrm{kW}\ (\text{inverter}) + 4.9\ \mathrm{kW}\ (\text{motor})
+A: P_{\mathrm{shaft}} = 93.1\ \mathrm{kW} \qquad P_{\mathrm{loss}} = 6.9\ \mathrm{kW} \qquad \eta = 93.1\ \%
+I: The motor input is 100 × 0.98 = 98 kW, so the motor loses 98 × 0.05 = 4.9 kW and the inverter 2 kW. The total efficiency is the product of the stage efficiencies, not their average. Inverter losses are treated in Lesson 3.9.
+@end
+@ex Efficiency from scan data (derived example)
+G: DC voltage 400 V; DC current 150 A; speed 3,000 rpm; torque 170 Nm (estimated by the controller).
+R: Input power, shaft power and system efficiency.
+F: P_{\mathrm{in}} = V\, I \qquad P_{\mathrm{out}} = T\, \omega \qquad \eta = \frac{P_{\mathrm{out}}}{P_{\mathrm{in}}}
+S: P_{\mathrm{in}} = 400 \times 150 = 60\ \mathrm{kW} \qquad \omega = \frac{2\pi \times 3000}{60} = 314.16\ \mathrm{rad/s}
+S: P_{\mathrm{out}} = 170 \times 314.16 = 53.41\ \mathrm{kW} \qquad \eta = \frac{53.41}{60} = 0.890
+A: \eta \approx 89\ \% \qquad P_{\mathrm{loss}} \approx 6.6\ \mathrm{kW}
+I: This example is derived for this handbook and is not a source case. The torque is an estimate made by the controller, not a measurement, and the DC voltage and current are sampled values. The result is a plausibility check on the drive system, not a measurement of efficiency. Use it only to see whether the loss is of the right order for the operating point.
+@end
+
+## Efficiency map
+The efficiency of a motor and inverter changes with speed and torque. It is usually shown as a map with speed on one axis, torque on the other and curves of constant efficiency.
+@fig effmap | Conceptual efficiency map. The shape is typical of the description in the sources and is not data for any motor. Prepared for this handbook.
+The map shows several general features:
+- At low speed and high torque, copper loss dominates because the current is high.
+- At high speed, iron loss, windage and the extra current of field weakening dominate.
+- At light load, fixed losses (iron, mechanical, inverter standing losses) are a large part of a small power, so efficiency is lower.
+- The highest-efficiency region lies inside the operating range and not at its edges. Its position differs between motor types.
+Real maps are measured by the manufacturer, and the exact shape depends on the motor type. A PMSM, an induction motor and a reluctance motor have different maps.
+
+## Thermal consequences
+| Condition | Effect
+| Higher copper loss | Winding temperature rises, resistance rises and further increases loss
+| Higher iron loss | Core and rotor heating; magnet temperature rises in a PMSM
+| Greater mechanical loss | Bearing and lubricant heating; noise and wear
+| Poor cooling | Loss cannot be removed, temperature rises, derating follows (Lesson 3.25)
+| High operating temperature over time | Insulation ageing and risk of magnet damage
+An efficiency that looks poor may be a cooling problem, and a temperature that looks high may be a loss problem. Both must be examined.
+
+## Diagnosing abnormal losses
+A motor that is hotter than expected, or one that gives less torque for the same current, needs a structured approach. Scan data is the first step.
+1. Read torque, speed, phase currents, DC voltage and current, and all temperatures at a repeatable operating point.
+2. Compare the three phase currents with each other (Lesson 3.31 on current waveform analysis).
+3. Check the cooling: pump command against pump speed, coolant temperatures, flow (Lesson 3.25).
+4. Measure the winding resistance between phases with a low-resistance meter, correcting for temperature and lead resistance, and compare it with the OEM data. Do not use an insulation tester on a motor that is connected to inverter electronics.
+5. Inspect the mechanical condition: bearing noise, drag and shaft movement (Lesson 3.27).
+@ex Phase-resistance loss estimate (derived)
+G: Phase current 120 A; phase resistance 0.030 Ω.
+R: Copper loss.
+F: P_{\mathrm{Cu}} = 3\, I^{2} R
+S: P_{\mathrm{Cu}} = 3 \times 120^{2} \times 0.030 = 1296\ \mathrm{W}
+A: P_{\mathrm{Cu}} = 1296\ \mathrm{W}
+I: If a faulty connection adds resistance in one phase, that phase heats more and the balance is lost. Lesson 3.26 covers the tests.
+@end
+! Do not average away a problem: A good overall efficiency number can hide a localised loss, such as one overheating phase or one worn bearing. Compare phases and locations, and compare with a known reference.
+
+# 3.24 | Resolver and Rotor-Position Sensors
+Torque control depends on knowing where the rotor is. The inverter must apply current at the right instant relative to the rotor's magnetic field, and a position error of a few degrees already reduces efficiency and can disturb torque. The resolver is the position sensor most often used in traction motors. This lesson describes how it works, what the converter does with its signals, how the electrical angle and offset are derived, the other sensor types, and how faults are found.
+
+## Why rotor position matters
+The torque of a synchronous motor depends on the angle between the stator current and the rotor field. Field-oriented control (Lesson 3.6) keeps that angle at its best value, which needs the rotor angle at every control step. The position signal is also differentiated to give speed, and the speed feeds the control loops, the field-weakening and the speed limits.
+A wrong or missing position signal therefore causes torque loss, torque ripple, noise, derating and shut-down, with the same appearance as an inverter or motor fault. A position-sensor fault must be excluded before a motor or inverter is condemned.
+
+## Resolver construction
+A resolver is a rotary transformer whose output depends on the shaft angle.
+| Part | Function
+| Rotor | Turns with the shaft and couples the signal
+| Stator | Carries the windings; fixed to the housing
+| Excitation winding | Receives the AC reference signal from the controller
+| Sine winding | Delivers a voltage proportional to the sine of the angle
+| Cosine winding | Delivers a voltage proportional to the cosine of the angle, 90° electrical from the sine winding
+| Air gap | Magnetic clearance between rotor and stator
+| Housing and connector | Mounting and connection to the harness
+A resolver has no electronics inside the sensor itself, so it tolerates the heat, vibration and electrical noise of a traction motor well. The electronics for decoding are in the controller.
+
+## Operating principle
+The controller excites the resolver with an AC reference voltage. The envelopes of the two output voltages vary with the shaft angle:
+@eq V_{\mathrm{SIN}} = K\, V_{\mathrm{REF}} \sin\theta \qquad V_{\mathrm{COS}} = K\, V_{\mathrm{REF}} \cos\theta
+@where V_SIN, V_COS = output envelopes (V); K = transformation ratio; V_REF = reference amplitude (V); θ = mechanical angle
+@fig resolver | Resolver envelopes against shaft angle (top) and the angle recovered from them (bottom). Prepared for this handbook.
+| Angle θ | Sine envelope | Cosine envelope
+| 0° | 0 | +maximum
+| 90° | +maximum | 0
+| 180° | 0 | −maximum
+| 270° | −maximum | 0
+| 360° | 0 | +maximum
+The angle follows from the ratio of the two signals. A plain arctangent cannot tell the quadrants apart, so the two-argument form is used:
+@eq \theta = \operatorname{atan2}\left(V_{\mathrm{SIN}},\ V_{\mathrm{COS}}\right)
+@where θ = recovered angle; V_SIN, V_COS = envelope values (V). The function returns an angle over the full 360° by using the signs of both inputs
+@ex Recovering an angle
+G: Normalised outputs V_SIN = 0.5 and V_COS = 0.866.
+R: Shaft angle.
+F: \theta = \operatorname{atan2}\left(V_{\mathrm{SIN}},\ V_{\mathrm{COS}}\right)
+S: \theta = \operatorname{atan2}\left(0.5,\ 0.866\right) = 30^{\circ}
+A: \theta = 30^{\circ}
+I: The sine is positive and the cosine is positive, so the angle is in the first quadrant. With normalised values 0.866 and 0.5 the same function gives 60°.
+@end
+The two envelopes also carry a built-in check. For a healthy resolver the squares of the normalised signals add to one:
+@eq \sin^{2}\theta + \cos^{2}\theta = 1
+At 30° the values are 0.5 and 0.866, and 0.25 + 0.75 = 1. At 60° they are 0.866 and 0.5, and the total is again 1. A sum that deviates, or that changes with the angle, points to an amplitude imbalance, a damaged channel or noise. The controller uses this to detect faults, and a technician can use the same logic on an oscilloscope.
+
+## The resolver-to-digital converter
+The sine and cosine outputs are analogue and must be converted to a digital angle. This is done by a resolver-to-digital converter (RDC), which may be a separate chip or part of the motor-control processor.
+@chain rdcchain | Signal chain from shaft to inverter control. A fault anywhere in this chain appears as a position fault.
+Excitation generated by the controller :: AC reference drives the excitation winding
+Resolver on the shaft :: Sine and cosine envelopes depend on the angle
+Signal conditioning :: Filtering and demodulation remove the carrier
+RDC :: Computes the angle and the speed
+Motor control unit :: Receives angle and speed, applies the offset and pole-pair factor
+Inverter control :: Uses the electrical angle for the current transformation and switching
+@end
+The RDC resolution is set by its number of bits. A 12-bit converter has 2^12 = 4096 steps per revolution, so each step is 360° / 4096 = 0.0879°. This is the digital increment. It is not the same as the accuracy, which also depends on the resolver, the wiring and the converter's tracking errors.
+
+## From mechanical angle to electrical angle
+The resolver measures the mechanical angle. The controller needs the electrical angle:
+@eq \theta_{e} = p\, \theta_{m}
+@ex Electrical angle from resolver angle
+G: Motor with 4 pole pairs; resolver angle 30°.
+R: Electrical angle.
+F: \theta_{e} = p\, \theta_{m}
+S: \theta_{e} = 4 \times 30^{\circ} = 120^{\circ}
+A: \theta_{e} = 120^{\circ}
+I: The controller must use the motor's pole-pair count, as stored in its configuration. Whether the resolver itself has one pole pair or several is an OEM design detail and is not stated in the sources.
+@end
+
+## Offset and calibration
+The zero of the resolver and the zero of the motor's magnetic axis are not the same. The difference is the offset, which is stored in the controller and applied to every angle:
+@eq \theta_{\mathrm{corr}} = \theta_{\mathrm{meas}} + \theta_{\mathrm{off}}
+@where θcorr = corrected angle used for control; θmeas = angle from the resolver; θoff = stored offset
+@ex Applying an offset (illustrative)
+G: Measured angle 80°; stored offset −20°.
+R: Corrected angle.
+F: \theta_{\mathrm{corr}} = \theta_{\mathrm{meas}} + \theta_{\mathrm{off}}
+S: \theta_{\mathrm{corr}} = 80^{\circ} + (-20^{\circ}) = 60^{\circ}
+A: \theta_{\mathrm{corr}} = 60^{\circ}
+I: The values are for illustration. A wrong offset has the same effect as an angle error. Calibration of the offset must be done only by the OEM procedure with the approved tool. A damaged wire or connector must be repaired and not hidden by changing the calibration.
+@end
+The effect of an angle error is that the controller's d and q axes are rotated from the true ones. The Park transformation takes the stationary-frame currents Iα and Iβ into the rotating frame:
+@eq I_{d} = I_{\alpha}\cos\theta_{e} + I_{\beta}\sin\theta_{e} \qquad I_{q} = -I_{\alpha}\sin\theta_{e} + I_{\beta}\cos\theta_{e}
+@where I_d, I_q = d-axis and q-axis currents (A); Iα, Iβ = currents in the stationary frame (A); θe = electrical angle used in the transformation
+The sign convention differs between manufacturers. If the controller receives 80° when the true angle is 60°, it uses a 20° error in the transformation. The current commanded as torque current then partly lies on the wrong axis. Lesson 3.6 shows how this lowers torque.
+| Symptom | Likely meaning
+| Torque lower than requested at all speeds, current high | Offset or pole-pair error
+| Torque ripple, vibration or noise | Noisy or distorted position signal, or offset error
+| Torque or position drops out intermittently | Wiring or connector fault, open channel
+| Speed reading jumps or disagrees with wheel speed | Signal error or tracking loss in the RDC
+| Immediate shut-down or no start | Loss of position signal beyond the limits
+| Fault returns after a repair | Offset not set up after a replacement or repair
+
+## Speed from position
+Speed is derived from the change in angle over time:
+@eq \omega = \frac{\Delta\theta}{\Delta t} \qquad N = \frac{60\, f_{e}}{p}
+@where ω = angular speed (rad/s); Δθ = change in mechanical angle (rad); Δt = time interval (s); N = speed (rpm); f_e = electrical frequency (Hz); p = pole pairs
+@ex Speed from angle change
+G: The rotor turns through 180° (π rad) in 0.01 s.
+R: Angular speed and speed in rpm.
+F: \omega = \frac{\Delta\theta}{\Delta t} \qquad N = \frac{60\, \omega}{2\pi}
+S: \omega = \frac{\pi}{0.01} = 314.16\ \mathrm{rad/s}
+S: N = \frac{60 \times 314.16}{2\pi} = 3000\ \mathrm{rpm}
+A: 314.16\ \mathrm{rad/s} = 3000\ \mathrm{rpm}
+I: This is the average speed over the interval. The controller computes it much faster in practice. The speed from the position sensor can be compared with the transmission or wheel speed to check the sensor.
+@end
+
+## Other position sensors
+| Sensor | Principle | Notes
+| Resolver | Analogue sine and cosine envelopes | Robust against heat, vibration and noise; decoding in the controller
+| Incremental optical encoder | Pulses from a slotted disc: channels A and B 90° apart, and an index Z | Position by counting pulses; needs a reference at start; sensitive to contamination
+| Absolute encoder | Unique code at each angle | Position known at power-up; more complex
+| Hall-effect sensors | Magnetic switching at fixed angles | Coarse position at fixed angles
+| Inductive sensor | Inductive coupling with a target | Inductive coupling with a target; no magnets
+@ex Incremental encoder speed
+G: Encoder with 1,000 pulses per revolution; pulse rate 5,000 pulses/s.
+R: Speed.
+F: n_{\mathrm{rev/s}} = \frac{\text{pulses per second}}{\text{pulses per revolution}}
+S: n_{\mathrm{rev/s}} = \frac{5000}{1000} = 5\ \mathrm{rev/s} \qquad N = 5 \times 60 = 300\ \mathrm{rpm}
+A: 300\ \mathrm{rpm}
+I: The count per revolution can be different if the controller counts both edges of both channels (quadrature decoding). Check how the pulses are counted. Direction is found from which of the two channels leads.
+@end
+Some drives estimate the position without a sensor, using the back EMF, observers, flux estimation or high-frequency signal injection. Back-EMF methods work poorly at very low speed because the voltage is small, so the method must be supported by another technique there. Whether a given vehicle uses a sensor or an estimate must be found from the OEM data.
+
+## Resolver wiring
+A resolver circuit normally has the following conductors:
+| Conductor | Function
+| Excitation + and − | Reference supplied by the controller
+| Sine + and − | Sine channel output
+| Cosine + and − | Cosine channel output
+| Shield | Screen against electrical noise
+The pairs are usually twisted to reject noise. The shield may be connected at one end or at both, depending on the design, so follow the OEM wiring diagram. Typical wiring faults:
+| Fault | Result
+| Open excitation conductor | Both channels lose their signal
+| Open sine or cosine conductor | One channel drops, the angle is wrong or lost
+| Short between channels | Distorted or equal signals; wrong angle
+| Short to ground or supply | Signal clamped; fault code
+| Poor connector contact | Intermittent dropouts, often with vibration or temperature
+| Damaged shield | More noise; position jitter
+| Moisture or contamination | Leakage; unstable amplitude
+Because the excitation feeds both channels, an excitation fault affects the sine and cosine channels together, whereas a single-channel fault changes only one.
+
+## Testing
+@chain posdiag | Position-sensor diagnostic workflow.
+Read DTCs and freeze-frame data :: Note the conditions: speed, temperature, vibration
+Read live position and speed data :: Watch for freezing, jumps and disagreement with wheel speed
+Inspect harness and connectors :: Look for damage, corrosion and strain; check the shield connection
+Measure the resolver circuit :: Only by the OEM method and values, with the system isolated
+Check signals with an oscilloscope :: Use the OEM breakout; compare sine and cosine amplitude and phase
+Move the harness during the test :: Look for intermittent faults
+Repair, then confirm :: Perform the OEM calibration only if required, then road test
+@end
+Oscilloscope readings give the clearest view of a signal fault.
+| Observation | Possible meaning
+| Excitation signal missing | Controller output fault or open excitation wiring
+| One envelope missing or reduced | Open or high resistance in that channel
+| Unequal envelope amplitudes | Imbalance, damaged winding or connector
+| Both channels noisy | Shield fault or noise source
+| Signals normal when still, distorted when moving | Intermittent connection or mechanical problem
+| Amplitude changes with temperature | Winding or insulation problem in the resolver
+Safety and method: use the OEM breakout, not probes pushed into connector terminals. Do not clip a grounded oscilloscope lead to a conductor that is not at ground potential. Do not use an insulation tester on the resolver circuit.
+Scan-tool parameters useful for this lesson are: rotor angle, motor speed, resolver amplitude or status, sine and cosine values if available, requested and actual torque, q-axis reference and feedback, temperatures and DTC status. Fault categories typically include signal loss, amplitude out of range, excitation fault and angle plausibility errors, but the codes and their meanings are OEM-specific and are not given here.
+
+## Calibration and replacement
+Calibration is needed in some cases only. Typical cases are replacement of the motor, resolver or inverter, rewiring or repair of the sensor circuit, disassembly that changes the sensor position, sensor adjustment and some programming. The terms are not interchangeable: offset calibration, sensor initialisation, encoder alignment, motor adaptation and software programming are different procedures. Use the OEM name and instruction.
+
+## Case studies
+### Case 1: Torque lost intermittently (Book 2 case)
+Customer complaint: loss of acceleration. Data: speed 2,500 rpm; requested torque 160 Nm; actual torque 92 Nm; resolver status intermittently invalid; sine channel unstable; cosine channel valid; inverter 58 °C; motor 76 °C.
+The actual torque is 92 / 160 = 57.5 % of the request. The temperatures are not high, so a thermal limit is unlikely. One channel is unstable and the other is valid. This points to the sine channel and its wiring before the resolver itself. The source's conclusion is to investigate the sine channel and wiring and not to replace the resolver straight away.
+### Case 2: Fault only when driving (Book 1 case)
+Customer complaint: torque of 160 Nm requested, only 35 Nm delivered at intervals. The cosine signal drops out. The fault occurs with harness vibration and clears briefly at restart. Interpretation: an intermittent conductor near a connector. When the signal falls outside the range the RDC can track, the controller loses position. The repair is of the harness at the faulty point, then verification, and not a motor replacement.
+### Verification after a repair
+This is a general checklist and not a source case. After any repair of the circuit, check that the amplitudes of sine and cosine are equal and stable, that the angle changes smoothly and that the speed matches the wheel speed. Then complete any calibration required and road-test. Record the result.
+
+# 3.25 | Motor Temperature Sensing and Thermal Protection
+Heat limits what a traction motor can deliver. The motor control unit measures or estimates temperatures and cuts back torque before damage occurs. A technician has to judge two things: whether a temperature reading is true, and whether the motor is being cooled properly. A false reading can cause an unnecessary repair, and a true overheating condition that is blamed on the sensor can cause a motor failure. This lesson describes the sensors, their signals, the thermal behaviour of the motor, the protective strategy and the diagnosis of temperature faults.
+
+## Heat sources and what heat damages
+The motor produces heat from copper loss, iron loss, mechanical friction and additional electromagnetic losses (Lesson 3.23).
+| Region | Damage if too hot
+| Winding insulation | Ageing, cracking, turn-to-turn or phase-to-ground faults
+| Permanent magnets | Loss of magnetisation (demagnetisation), which can be permanent
+| Bearings and lubricant | Lubricant breakdown, bearing wear
+| Rotor (induction motor) | Higher rotor resistance, further losses
+| Sensors and seals | Drift, degradation, leakage
+The permanent magnets of a PMSM are particularly sensitive. Excess temperature together with a strong demagnetising d-axis current can reduce the magnet field permanently. The control therefore limits current when the magnet or the winding is hot.
+
+## Temperature sensor types
+### NTC thermistor
+An NTC thermistor has a negative temperature coefficient: its resistance falls as temperature rises. A common model uses the Kelvin temperature:
+@eq R_{T} = R_{0}\, e^{\,B\left(\frac{1}{T} - \frac{1}{T_{0}}\right)} \qquad T\,(\mathrm{K}) = T\,(^{\circ}\mathrm{C}) + 273.15
+@where R_T = resistance at temperature T (Ω); R0 = resistance at the reference temperature T0 (Ω); B = material constant (K); T = absolute temperature (K); T0 = reference absolute temperature (K)
+The sources give an illustrative table and not a constant B:
+| Temperature | Illustrative NTC resistance
+| 20 °C | 12 kΩ
+| 40 °C | 5.5 kΩ
+| 60 °C | 2.8 kΩ
+| 80 °C | 1.5 kΩ
+| 100 °C | 850 Ω
+The table is an example only and is not the characteristic of any sensor. The resistance falls by a factor of about 14 between 20 °C and 100 °C, so the sensor is very sensitive.
+@ex Deriving B from the illustrative table
+G: R = 12,000 Ω at 20 °C (293.15 K) and 850 Ω at 100 °C (373.15 K).
+R: The constant B, and a check of the model at 60 °C against the table.
+F: B = \frac{\ln\left(R_{1}/R_{2}\right)}{\dfrac{1}{T_{1}} - \dfrac{1}{T_{2}}}
+S: B = \frac{\ln\left(12000/850\right)}{\frac{1}{293.15} - \frac{1}{373.15}} = \frac{2.6475}{0.0007313} = 3620\ \mathrm{K}
+S: R_{60} = 12000\, e^{\,3620\left(\frac{1}{333.15} - \frac{1}{293.15}\right)} = 12000 \times 0.2270 = 2724\ \Omega
+A: B \approx 3620\ \mathrm{K};\quad R_{60} \approx 2.7\ \mathrm{k\Omega}\ (2.8\ \mathrm{k\Omega}\ \text{in the table})
+I: This is a derived example. It shows how a two-point model reproduces the middle of the table to within a few per cent. Real sensors are specified by the manufacturer with a table or a constant, and the controller uses that characteristic.
+@end
+### PTC thermistor
+A PTC thermistor's resistance rises with temperature. It may rise gradually or switch sharply at a threshold, which suits it to protection at a fixed temperature.
+### RTD (platinum)
+A platinum resistance sensor has a nearly linear response. A Pt100 has 100 Ω at 0 °C and a Pt1000 has 1,000 Ω.
+@eq R_{T} = R_{0}\left(1 + \alpha\, T\right)
+@where R_T = resistance at T °C (Ω); R0 = resistance at 0 °C (Ω); α = temperature coefficient (per °C); T = temperature (°C)
+@ex Pt1000 at 100 °C
+G: R0 = 1000 Ω; α ≈ 0.00385 per °C; T = 100 °C.
+R: Resistance.
+F: R_{T} = R_{0}\left(1 + \alpha\, T\right)
+S: R_{100} = 1000 \times \left(1 + 0.00385 \times 100\right) = 1385\ \Omega
+A: R \approx 1385\ \Omega
+I: This linear form is an approximation; the real characteristic follows the sensor standard. The value matches the source.
+@end
+
+## Where the temperature is measured
+@fig motortemp | Typical sensor positions in a liquid-cooled traction motor (schematic). Actual positions depend on the design. Prepared for this handbook.
+| Location | What it shows
+| Stator slots or end windings | Winding temperature, the usual protection signal
+| Stator core | Core temperature
+| Housing | Outer temperature; lags the winding
+| Rotor | Rotor or magnet temperature, often estimated
+| Bearing area | Bearing temperature, in some designs
+| Coolant inlet and outlet | Cooling-system temperatures
+A single sensor measures only the temperature at its own position. The hottest point in the winding may be elsewhere, so the controller often adds a thermal model. Rotor and magnet temperature is usually an estimate from a model, using the stator temperature, the losses and the speed. Measured and estimated temperatures must not be interchanged when reading data.
+
+## The sensor signal
+The controller measures the sensor with a voltage divider. For an NTC to ground and a pull-up resistor to the reference:
+@eq V_{\mathrm{OUT}} = V_{\mathrm{REF}} \cdot \frac{R_{\mathrm{NTC}}}{R_{\mathrm{PULLUP}} + R_{\mathrm{NTC}}}
+@where V_OUT = signal voltage (V); V_REF = reference voltage (V); R_NTC = sensor resistance (Ω); R_PULLUP = pull-up resistance (Ω)
+@ex NTC divider output
+G: V_REF = 5 V; pull-up 10 kΩ; NTC 2 kΩ.
+R: Signal voltage.
+F: V_{\mathrm{OUT}} = V_{\mathrm{REF}} \cdot \frac{R_{\mathrm{NTC}}}{R_{\mathrm{PULLUP}} + R_{\mathrm{NTC}}}
+S: V_{\mathrm{OUT}} = 5 \times \frac{2000}{10000 + 2000} = 0.833\ \mathrm{V}
+A: V_{\mathrm{OUT}} = 0.83\ \mathrm{V}
+I: In this arrangement the voltage falls as the temperature rises. If the sensor is wired to the supply side instead, the direction reverses, so confirm the wiring diagram. Lesson 3.10 shows the same circuit for inverter temperature sensing.
+@end
+
+## Thermal behaviour
+The motor heats up and cools down gradually. A simple model with one thermal mass is:
+@eq C_{\mathrm{th}}\, \frac{dT}{dt} = P_{\mathrm{loss}} - \frac{T - T_{c}}{R_{\mathrm{th}}}
+@where C_th = thermal capacitance (J/K); T = motor temperature (°C); P_loss = loss power (W); T_c = coolant temperature (°C); R_th = thermal resistance to the coolant (K/W)
+At steady state dT/dt = 0, so the temperature rise above the coolant is P_loss × R_th. The time constant is τ = R_th C_th.
+@ex Steady-state rise (illustrative)
+G: P_loss = 3,000 W; R_th = 0.02 K/W; coolant 40 °C; C_th = 15,000 J/K.
+R: Steady-state temperature and time constant.
+F: T = T_{c} + P_{\mathrm{loss}}\, R_{\mathrm{th}} \qquad \tau = R_{\mathrm{th}}\, C_{\mathrm{th}}
+S: T = 40 + 3000 \times 0.02 = 100\ ^{\circ}\mathrm{C}
+S: \tau = 0.02 \times 15000 = 300\ \mathrm{s}
+A: T = 100\ ^{\circ}\mathrm{C} \qquad \tau = 300\ \mathrm{s}
+I: These numbers are chosen to show the method and are not data for any motor. They show two things: a higher loss or a poorer cooling path (higher R_th) raises the steady temperature, and the response is slow, so a temperature can lag a change in load by minutes.
+@end
+Cooling can use air, a liquid jacket around the stator, direct stator cooling or oil. If the cooling fails, R_th rises sharply and the temperature increases for the same load.
+
+## Protection strategy
+| Region | Typical action
+| Normal | Full torque available
+| Warning | Driver is informed; limits may be prepared
+| Derating | Torque, current or power is reduced
+| Protection | Torque is limited strongly or the drive shuts down
+@fig derate | Conceptual torque limit against temperature. The thresholds are OEM-specific and the values on the axis are not limits. Prepared for this handbook.
+Derating can reduce the available torque, the inverter current, the acceleration and the regenerative braking (Lesson 3.22). In a PMSM, magnet temperature protection reduces the negative d-axis current. Warning and protection thresholds are set by the manufacturer. They are not given in the sources and must be taken from the OEM data.
+
+## Sensor fault patterns
+| Fault | Typical effect
+| Open-circuit sensor | Very low or invalid reading, depending on the circuit
+| Short-circuit sensor | Very high or invalid reading, depending on the circuit
+| High-resistance connection | Unstable or biased reading
+| Drift | Slow deviation from the true value
+| Intermittent contact | Sudden jumps
+| Model mismatch | Estimated temperature disagrees with measured temperature
+The direction of an open or short result depends on the circuit, so a reading of −40 °C is not a universal sign of an open circuit. Always check the specified fault behaviour. An implausible value may be a sensor or circuit fault and not overheating.
+Plausibility checks:
+- Compare the motor temperature before start-up with the ambient and coolant temperatures; after a long stop they should be close.
+- Compare multiple sensors where available, for example winding and housing, or inlet and outlet.
+- Watch the rise during operation: it should follow the load.
+- Watch the behaviour after shutdown: a real temperature falls slowly, and a sensor fault may not.
+
+## Genuine overheating or sensor fault
+| Evidence | More likely
+| Winding hot, housing hot, coolant outlet hot, torque limited | Genuine heat load or poor heat removal
+| Winding hot, housing and coolant cool, no derating | Sensor or circuit fault
+| Pump command high, pump speed zero | Pump or its control failed
+| Reading jumps with vibration | Connector or wiring
+| Cold-start reading far from ambient | Sensor or circuit fault
+Genuine causes of overheating include coolant pump failure, coolant restriction or air in the system, low coolant, a blocked heat exchanger, high load, excess current from a control or winding fault, and high mechanical drag.
+
+## Case studies
+### Case 1: Pump not operating (Book 1 case)
+Scan data: winding 125 °C; housing 92 °C; inverter 64 °C; coolant inlet 42 °C; outlet 44 °C; pump command 95 %; pump feedback 0 rpm; torque limitation active.
+The winding is 125 − 92 = 33 K above the housing, and the coolant outlet is only 2 K above the inlet. The pump is commanded but has no speed feedback. The temperature sensor is reporting a real condition and the torque limitation is the protective reaction. Test the pump circuit (supply, ground, control signal) and then the pump, using the OEM procedure. The small coolant temperature difference does not show that the cooling is healthy. With no flow, the coolant is not carrying the heat away. The same pattern appears in an earlier example in the sources: winding 118 °C, housing 85 °C, coolant 40 and 43 °C, pump command 90 %, pump speed 0 rpm at 120 Nm. Book 2 gives winding 115 °C with the same pump pattern.
+### Reasoning check (not a source case): a reading that disagrees with the rest
+If a reading of the winding temperature is very high or very low while the housing and coolant temperatures are normal, the torque is not derated and the vehicle behaves normally, the sensor circuit is a better suspect than the motor. Check the connector, the wiring and the sensor resistance by the OEM method, and compare with the specified table.
+## Safety
+! Safety: Coolant can be hot and under pressure; release pressure only as the OEM procedure permits. Do not use an ohmmeter on an energised circuit. Do not apply an insulation tester to a temperature-sensor circuit connected to controller electronics. Isolate the high-voltage system before working near phase cables or the motor.

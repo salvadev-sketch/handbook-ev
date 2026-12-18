@@ -555,7 +555,84 @@ def arbit():
     for i,x in enumerate(v[::-1]): ax.text(x+4,i,'%d Nm'%x,va='center',fontsize=6.4)
     ax.set_xlim(0,300); ax.tick_params(labelsize=6.4); ax.set_xlabel('Torque (Nm)',fontsize=6.5); ax.grid(axis='x',alpha=.3)
     fig.tight_layout(pad=0.4); return _save(fig,'arbit')
-FIGS=dict(rotors=rotors,tslip=tslip,bemf=bemf,tspeed=tspeed,arbit=arbit,phasemiss=phasemiss,cmv=cmv,dcdcblock=dcdcblock,candiff=candiff,dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
+def quadrants():
+    fig,ax=plt.subplots(figsize=(W_IN*0.62,2.5))
+    ax.axhline(0,color='#222222',lw=1); ax.axvline(0,color='#222222',lw=1)
+    ax.set_xlim(-1,1); ax.set_ylim(-1,1)
+    for x,y,t,c in [(0.5,0.55,'I\nForward motoring\nspeed +, torque +',LGm),(0.5,-0.55,'IV\nReverse regeneration\nspeed −, torque +'.replace('speed −, torque +','speed +, torque −'),'#FBE3C6'),(-0.5,0.55,'II\nReverse regeneration\nspeed −, torque +','#FBE3C6'),(-0.5,-0.55,'III\nReverse motoring\nspeed −, torque −',LGm)]:
+        pass
+    q=[(0.5,0.5,'I  Forward motoring\nspeed +, torque +',LGm),(0.5,-0.5,'II  Forward regeneration\nspeed +, torque −','#FBE3C6'),(-0.5,-0.5,'III  Reverse motoring\nspeed −, torque −',LGm),(-0.5,0.5,'IV  Reverse regeneration\nspeed −, torque +','#FBE3C6')]
+    for x,y,t,c in q:
+        ax.add_patch(plt.Rectangle((x-0.5 if x>0 else x-0.5,y-0.5),1,1,fc=c,ec='none',alpha=.8)); ax.text(x,y,t,ha='center',va='center',fontsize=6.4)
+    ax.axhline(0,color='#222222',lw=1); ax.axvline(0,color='#222222',lw=1)
+    ax.set_xlabel('Speed  (positive = forward rotation)',fontsize=6.5); ax.set_ylabel('Torque',fontsize=6.5)
+    ax.set_xticks([]); ax.set_yticks([])
+    ax.text(0.98,-0.07,'speed',fontsize=5.8,ha='right'); ax.text(0.03,0.93,'torque',fontsize=5.8)
+    fig.tight_layout(pad=0.4); return _save(fig,'quadrants')
+def lossbar():
+    fig,ax=_canvas(1.7)
+    s=0.62
+    ax.add_patch(plt.Rectangle((3,38),22,100*s*0.5,fc=G,ec='none')); lbl(ax,14,63,'DC link\n100 kW',6.6,color='white',fontweight='bold')
+    box(ax,30,40,14,28,'Inverter\n98 %',fs=6.6,bold=True)
+    ax.add_patch(plt.Rectangle((49,38),22*0.98,49*0.98*0.5*2*s/1.0*0.5+0,fc=G,ec='none')) if False else None
+    ax.add_patch(plt.Rectangle((49,38),22,0.98*100*s*0.5,fc=G,ec='none')); lbl(ax,60,61,'98 kW',6.6,color='white',fontweight='bold')
+    box(ax,76,40,14,28,'Motor\n95 %',fs=6.6,bold=True)
+    ax.add_patch(plt.Rectangle((93,38),6,0.931*100*s*0.5,fc=O,ec='none'))
+    lbl(ax,96,28,'93.1 kW\nshaft',6.2)
+    arrow(ax,(25,54),(30,54)); arrow(ax,(44,54),(49,54)); arrow(ax,(71,54),(76,54)); arrow(ax,(90,54),(93,54))
+    arrow(ax,(37,40),(37,22),O); lbl(ax,37,15,'2.0 kW\nheat',6.2,color=O)
+    arrow(ax,(83,40),(83,22),O); lbl(ax,83,15,'4.9 kW\nheat',6.2,color=O)
+    return _save(fig,'lossbar')
+def effmap():
+    n=np.linspace(0,12000,300); T=np.linspace(0,300,300); N,TT=np.meshgrid(n,T)
+    Tmax=np.where(n<=4000,300,300*4000/np.maximum(n,1)); env=TT<=Tmax[None,:]
+    eta=0.975-0.07*(TT/300)**2-0.06*(N/12000)**2-0.04*np.exp(-TT/40)
+    eta=np.where(env,eta,np.nan)
+    fig,ax=plt.subplots(figsize=(W_IN*0.85,2.4))
+    cs=ax.contourf(N,TT,eta*100,levels=[80,85,88,90,92,94,96],cmap='Greens',extend='both',alpha=.45)
+    c2=ax.contour(N,TT,eta*100,levels=[88,92,94.5],colors='#333333',linewidths=0.5)
+    ax.clabel(c2,fmt='%.4g %%',fontsize=5.5)
+    ax.plot(n,Tmax,color=O,lw=1.6)
+    ax.set_xlabel('Motor speed (rpm)',fontsize=6.5); ax.set_ylabel('Torque (Nm)',fontsize=6.5); ax.tick_params(labelsize=6)
+    bb=dict(fc='white',ec='none',alpha=.8,pad=1.2); ax.text(250,215,'copper loss\ndominates',fontsize=5.8,bbox=bb); ax.text(9300,45,'iron loss, windage and\nfield-weakening current',fontsize=5.8,ha='center',bbox=bb)
+    ax.text(2500,12,'light load: fixed losses',fontsize=5.8,bbox=bb); ax.text(7600,175,'torque limit',fontsize=5.8,color=O)
+    ax.set_xlim(0,12000); ax.set_ylim(0,310); fig.tight_layout(pad=0.4); return _save(fig,'effmap')
+def resolver():
+    a=np.linspace(0,360,721)
+    fig,axs=plt.subplots(2,1,figsize=(W_IN,2.6),sharex=True)
+    axs[0].plot(a,np.sin(np.radians(a)),color=G,lw=1.4,label='sine envelope'); axs[0].plot(a,np.cos(np.radians(a)),color=O,lw=1.4,label='cosine envelope')
+    axs[0].axhline(0,color='#888888',lw=0.6); axs[0].legend(fontsize=5.8,ncol=2,loc='upper center',bbox_to_anchor=(0.5,1.22),frameon=False)
+    axs[0].set_ylabel('normalised',fontsize=6.2); axs[0].grid(alpha=.3)
+    th=np.degrees(np.arctan2(np.sin(np.radians(a)),np.cos(np.radians(a))))%360
+    th[np.argmax(np.abs(np.diff(th,prepend=th[0]))>180)-0:]  # no-op
+    t=th.copy(); jump=np.where(np.abs(np.diff(t))>180)[0]
+    seg=np.split(np.arange(len(t)),jump+1)
+    for s in seg: axs[1].plot(a[s],t[s],color=G,lw=1.4)
+    axs[1].set_ylabel('atan2 angle (°)',fontsize=6.2); axs[1].set_xlabel('Shaft angle (°)',fontsize=6.5); axs[1].set_xticks(range(0,361,45)); axs[1].set_yticks([0,90,180,270,360]); axs[1].grid(alpha=.3)
+    for ax in axs: ax.tick_params(labelsize=6)
+    fig.tight_layout(pad=0.4); return _save(fig,'resolver')
+def motortemp():
+    fig,ax=_canvas(2.5)
+    box(ax,12,18,76,64,'',fill='white',edge='#222222')
+    box(ax,12,18,76,12,'Liquid-cooled housing / coolant jacket',fs=6.2,fill='#DCE9F3',edge='#5B7FA6')
+    ax.add_patch(plt.Rectangle((22,34),56,44,fc='#EEEEEE',ec='#222222',lw=1)); lbl(ax,50,75.5,'Stator core',6.2)
+    ax.add_patch(plt.Rectangle((30,40),40,32,fc='#F7D9A8',ec='#222222',lw=0.9)); lbl(ax,50,69.3,'Stator winding',6.0)
+    ax.add_patch(plt.Rectangle((38,45),24,22,fc='#9DB8A8',ec='#222222',lw=0.9)); lbl(ax,50,56,'Rotor\n(magnets)',6.4)
+    ax.add_patch(plt.Rectangle((8,48),10,8,fc='#BBBBBB',ec='#222222')); ax.add_patch(plt.Rectangle((82,48),10,8,fc='#BBBBBB',ec='#222222')); lbl(ax,5,60,'shaft',5.6); 
+    for x,y,t,tx,ty in [(34,56,'1',2,92),(25,70,'2',22,92),(80,24,'3',40,92),(44,48,'4',58,92),(15,52,'5',76,92)]:
+        ax.plot(x,y,'o',ms=7,mfc=O,mec='#222222'); ax.text(x,y,t,fontsize=5.5,ha='center',va='center',fontweight='bold')
+    lbl(ax,50,8,'1 winding   2 core   3 housing / coolant   4 rotor (usually a model estimate)   5 bearing area',5.8)
+    return _save(fig,'motortemp')
+def derate():
+    fig,ax=plt.subplots(figsize=(W_IN*0.8,2.1))
+    T=np.array([0,60,90,110,130,150,160]); L=np.array([100,100,100,85,45,0,0])
+    ax.fill_between([0,60],0,110,color=LGm); ax.fill_between([60,90],0,110,color='#F5F0C8'); ax.fill_between([90,130],0,110,color='#FBE3C6'); ax.fill_between([130,160],0,110,color='#F4C9C0')
+    ax.plot(T,L,color=G,lw=1.8)
+    for x,t in [(30,'normal'),(75,'warning'),(110,'derating'),(145,'protection')]: ax.text(x,104,t,fontsize=6.2,ha='center')
+    ax.set_ylim(0,115); ax.set_xlim(0,160); ax.set_xlabel('Motor temperature (conceptual scale)',fontsize=6.5); ax.set_ylabel('Available torque (% of maximum)',fontsize=6.2); ax.tick_params(labelsize=6)
+    fig.tight_layout(pad=0.4); return _save(fig,'derate')
+
+FIGS=dict(quadrants=quadrants,lossbar=lossbar,effmap=effmap,resolver=resolver,motortemp=motortemp,derate=derate,rotors=rotors,tslip=tslip,bemf=bemf,tspeed=tspeed,arbit=arbit,phasemiss=phasemiss,cmv=cmv,dcdcblock=dcdcblock,candiff=candiff,dq=dq,foc=foc,pre=pre,rc=rc,miller=miller,loss=loss,ntcdiv=ntcdiv,bridge=bridge,sinepwm=sinepwm,deadtime=deadtime,vectors=vectors,flowdt=flowdt,rnet=rnet,tau=tau,motor=motor,dcdc=dcdc,obcflow=obcflow,ntccurves=ntccurves,ctrlloop=ctrlloop,chiller=chiller,fridge=fridge,hpmodes=hpmodes,heat15=heat15,thermalarch=thermalarch,modtemps=modtemps,affinity=affinity,valve3=valve3,limits=limits,cccv=cccv,heat=heat,ntc=ntc,dtcfmt=dtcfmt,decision=decision,v2x=v2x,bidir=bidir,triangle=triangle,cpcircuit=cpcircuit,pwm=pwm,duty=duty,states=states,ppcircuit=ppcircuit,commarch=commarch,logic=logic,feedback=feedback,contactor=contactor,precharge=precharge)
 def math(s): return s.replace('\\qquad','\\quad\\quad')
 def cell(x): return x.strip()
 def parse(path,state):
