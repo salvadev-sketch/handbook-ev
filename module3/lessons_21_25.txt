@@ -379,7 +379,7 @@ An efficiency that looks poor may be a cooling problem, and a temperature that l
 ## Diagnosing abnormal losses
 A motor that is hotter than expected, or one that gives less torque for the same current, needs a structured approach. Scan data is the first step.
 1. Read torque, speed, phase currents, DC voltage and current, and all temperatures at a repeatable operating point.
-2. Compare the three phase currents with each other (Lesson 3.31 on current waveform analysis).
+2. Compare the three phase currents with each other (Lesson 3.32 on current waveform analysis).
 3. Check the cooling: pump command against pump speed, coolant temperatures, flow (Lesson 3.25).
 4. Measure the winding resistance between phases with a low-resistance meter, correcting for temperature and lead resistance, and compare it with the OEM data. Do not use an insulation tester on a motor that is connected to inverter electronics.
 5. Inspect the mechanical condition: bearing noise, drag and shaft movement (Lesson 3.27).
