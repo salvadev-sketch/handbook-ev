@@ -7,7 +7,7 @@ Copy everything below the line into the other account, and give it access to thi
 You are finishing **Module 3 – Inverter, Converter & Electric Motor Diagnosis** of the EV & Hybrid Master Technician Handbook, in the private repo `github.com/salvadev-sketch/handbook-ev`.
 
 ## Read first
-`README.md`, `docs/WORKFLOW.md`, `docs/module-3-map.md` (two-book overlap map), `docs/module-3-task1-report.md` to `task3-report.md`, then `module3/`. The task reports and Tasks 1-4 are on branch **`m3-task4`** (it contains Tasks 1-3 too), not on `main`. Start your work from it: `git checkout -b m3-task5 origin/m3-task4`.
+`README.md`, `docs/WORKFLOW.md`, `docs/module-3-map.md` (two-book overlap map), `docs/module-3-task1-report.md` to `task3-report.md`, then `module3/`. The task reports and Tasks 1-5 are on branch **`m3-task5`** (it contains Tasks 1-4 too), not on `main`. Start your work from it: `git checkout -b m3-task6 origin/m3-task5`.
 
 ## Status
 | Task | Content | State |
@@ -16,13 +16,13 @@ You are finishing **Module 3 – Inverter, Converter & Electric Motor Diagnosis*
 | 2 | Lessons 3.5-3.8, figures 8-16 | done |
 | 3 | Lessons 3.9-3.13 (12 pages), figures 17-22 | done |
 | 4 | Lessons 3.14-3.17 (DC-DC, onboard charger, EMI, motor-control communication; 11 pages), figures 23-28 | done, branch `m3-task4` |
-| 5 | Motor fundamentals, PMSM, induction, switched reluctance, comparison | **next** |
-| 6 | Torque-speed control, frequency, regeneration, losses, e-axle | to do |
+| 5 | Lessons 3.18-3.21 (motor fundamentals, PMSM, induction, switched reluctance and comparison; 14 pages), figures 29-41 | done, branch `m3-task5` |
+| 6 | Torque-speed control, frequency, regeneration, losses, e-axle | **next** |
 | 7 | Position and temperature sensing, windings, bearings, eccentricity, torque ripple, noise | to do |
 | 8 | Waveform analysis, advanced PMSM and induction diagnosis, DTCs, integrated diagnosis, workshop cases | to do |
 | 9 | Assemble ONE PDF with contents, sequential figures and page checks | to do |
 
-Number new lessons on from 3.18 and figures on from 29.
+Number new lessons on from 3.22 and figures on from 42.
 
 ## Source pages (B1 = Book 1 PDF pages, B2 = Book 2 PDF pages, both in `sources/`)
 - **Task 5:** fundamentals B1 817-827 (latest draft), B2 322-331. PMSM B1 828-840 and 1241-1245, B2 332-338. Induction B1 841-855, B2 339-346. Switched reluctance and comparison B2 339-346.
@@ -43,11 +43,12 @@ Number new lessons on from 3.18 and figures on from 29.
 pip install -r requirements.txt
 export M3_IMG="$PWD/build/img3/"   # keep the trailing slash
 mkdir -p "$M3_IMG"
-python3 module3/figs.py && python3 module3/figs2.py && python3 module3/figs3.py && python3 module3/figs4.py
-python3 module3/task4.py           # writes under /home/claude/build/
+python3 module3/figs.py && python3 module3/figs2.py && python3 module3/figs3.py && python3 module3/figs4.py && python3 module3/figs5.py
+python3 module3/task5.py           # writes under /home/claude/build/
 ```
 
 ## Known traps
+- **Book 1 stores its pictures about 700 pages after the text they belong to** (motor images pp.1524-1589, converter and charger images pp.1461-1486, resolver and sensor images pp.1589-1625, winding-damage images pp.1625+). "No images on these pages" is wrong: search those ranges with `pdfimages -list` and match each picture to its lesson. `module3/figs5.py` shows how to extract and pick them. Tasks 3 and 4 used drawn figures only and can be revisited with source images.
 - Book 1 repeats drafts and contains chat leftovers; two lesson sequences exist (see the map).
 - Book 2 equations are raw LaTeX with lost symbols; rebuild them from context.
 - Two tables with no flowable between them can overlap or merge; render the pages and look at them.
