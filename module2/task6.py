@@ -19,6 +19,24 @@ for n in sorted(chunks):
     if re.search(r'Lesson (completion|summary)|Reference',best[0].get('text','')): continue
     newn=n
     S223+=[dict(x) for x in best]
+# --- Lesson 2.23 repair. The source holds this lesson twice (early draft pp.652-660, restarted draft pp.660-673, third copy of 4-16 on pp.673-678).
+# The per-section "largest chunk" choice above keeps the fullest copy of each section but also pulled in (a) a conversation URL and a repeated
+# "Continuing Lesson 2.23 ... 3.5" block after section 19, (b) a split-up "Technician principle" line, and it dropped three passages that exist
+# only in the early draft. Fixes below; the second draft (pp.673-678) has no content that is not already present.
+def _tx(x): return x.get('text','').strip() if 'text' in x else ''
+def _find(pred,start=0): return next(i for i in range(start,len(S223)) if pred(S223[i]))
+_cut=_find(lambda x:'hybrid/c/' in _tx(x)); assert _tx(S223[_cut+1]).startswith('Continuing Lesson 2.23'); del S223[_cut:]
+_proto={k:dict(next(x for x in S223 if x['t']==k)) for k in ('para','bullet')}
+def _new(t,text): d=dict(_proto[t]); d['text']=text; d.pop('top',None); return d
+_tp=_find(lambda x:x['t']=='h3' and _tx(x).startswith('Technician principle'))
+assert _tx(S223[_tp+1])=='or' and _tx(S223[_tp+2]).startswith('incapable')
+S223[_tp:_tp+3]=[_new('para','Technician principle: No lithium-ion chemistry should be considered completely fireproof or incapable of thermal runaway.')]
+_pl=_find(lambda x:_tx(x).startswith('Pack-level protective systems'))
+S223[_pl+1:_pl+1]=[_new('bullet',t) for t in ('Fire-resistant barriers.','Pressure-management features.','Early fault detection.','Pack-level containment measures.')]
+_sp=_find(lambda x:_tx(x).startswith('This process can spread through a module'))
+S223[_sp+1:_sp+1]=[_new('para','Propagation depends on:')]+[_new('bullet',t) for t in ('Cell spacing.','Cell chemistry.','Cell format.','Thermal barriers.','Cooling-plate design.','Module construction.','Battery State of Charge.','Venting arrangement.','Heat-transfer pathways.')]
+_ut=_find(lambda x:_tx(x).startswith('Do not use one universal temperature threshold'))
+S223[_ut+1:_ut+1]=[_new('para','These stages are a simplified explanatory model. Real incidents may progress differently, and some cells may vent without immediate ignition.'),_new('para','A lack of visible flames does not prove that the battery is safe.')]
 Q6=T5.Q5.copy()
 def E6(k,v): Q6[k]=v
 E6('2 ¦ P = I R ¦ heat',['\\boxed{P_{heat}=I^2R}']);E6('(P ) / (I) / (R) ¦ heat',[]);E6('2 mΩ = 0.002 Ω',['2\\,\\mathrm{m\\Omega}=0.002\\,\\Omega'])
