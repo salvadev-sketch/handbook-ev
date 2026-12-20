@@ -1,4 +1,4 @@
-# Module 6 handoff (status: 18 December 2026)
+# Module 6 handoff (status: 20 December 2026)
 
 Title: **MODULE 6 – ELECTRONICS, NETWORKS, PROGRAMMING, SECURITY & ADAS**
 Deliverable: ONE professional A4-landscape PDF, only when the whole module is finished.
@@ -42,13 +42,13 @@ Deliverable: ONE professional A4-landscape PDF, only when the whole module is fi
 | 9 | 6.44–6.49 (oscilloscope, sensors, actuators, power output and voltage drop, grounding and shared supplies, EMI) | 9.11 (sensor DTC categories only) | 9 |
 | 10 | 6.50–6.53 (data logging and event records, decision trees and evidence, intermittent faults, fault signatures) | – | 8 |
 | 11 | 6.54, 6.55, 6.57, 6.58, 6.59, 6.60, 6.64, immobilisers (chapter "6.64A") | 8.6, 8.7 | 14 |
+| 12 | 6.56, 6.61, 6.62, 6.63, 6.65, 6.66, 6.67, 6.68, 6.68A (security testing), 6.69 | – | 17 |
 
-Total so far: 90 pages (task page counts as built on this branch).
+Total so far: 107 pages (task page counts as built on this branch).
 
 ## Remaining
 | Task | Lessons (Book 1 pages) | Book 2 (PDF pages, approx.) |
 |---|---|---|
-| 12 | 6.56 (2663), 6.61 (2731), 6.62 (2745), 6.63 (2760), 6.65 (2785), 6.66 (2801), 6.67 (2809), 6.68 ×2 (2823, 2841), 6.69 (2859–2872) | – |
 | 13 | ADAS and chassis (Book 1 has no ADAS lessons) | 8.9 (631), 8.10 (647), 8.11 (655), 8.12 (665), 8.13 (673–682), 9.13 (791–801) |
 | 14 | Final assembly: contents, renumbering, cross-references, figure numbers, page-by-page QC | |
 
@@ -71,6 +71,14 @@ Total so far: 90 pages (task page counts as built on this branch).
 - Misplaced Book 1 images from pp. 2640–2705 were moved to the chapters they fit: PWM (6.3.5), fetch-execute (6.4.5), watchdog (6.7.2), CAN frame (6.10.4), CAN FD control field (6.19.1), fail-operational (6.28.3), AUTOSAR (6.30.1), interrupts (6.41.2), CRC (6.40.2), ECC (6.40.3).
 - Rejected there: p2659_0 boot memory map (labels a 16 kB bootloader at 0x8000-0x8FFF, which is only 4 kB), p2695_0 AI-style infographic, p2657_0 and p2558_0 Bulgarian ADC slide, p2692_0/p2690_1 tool-maker marketing, p2531 German, p2534_0 website mark, p2654_0/2654_2 vendor scope/tool screens, p596 standards chain (unverifiable claims).
 - Held for Task 12: p581 and p582 attack-path graphics, p592 and p593 ISO/SAE 21434 graphics.
+
+## Task 12 notes
+- Source lessons 6.56 and 6.65 are both about intrusion detection; 6.61 repeats UDS (6.34); 6.62 and 6.66 both cover evidence handling; 6.67 and the first 6.68 both cover patching; 6.63 and 6.69 both cover TARA. Each chapter keeps only what the others do not teach and cross-refers.
+- The two lessons labelled 6.68 became "6.68" (risk-based remediation, validation) and "6.68A" (security testing). Chapter 6.68A stays at the authorised test-planning level: scope, safety, test cases, evidence, retesting. No exploit or bypass steps.
+- Source 6.63 says risk is not simply likelihood x impact, while 6.55 uses that product as a teaching score; both are kept and labelled illustrative.
+- 6.66 evidence trace: the source's raw CAN bytes do not match its decoded values (it says so). Only the idea is kept, with no trace table.
+- The source's closing "module complete / export to PDF" chat text and French vocabulary tables were removed.
+- Image used: p581 attack-path example (Figure in 6.63). Rejected: p592 (labels clause 11 as Production, which looks wrong against the standard's numbering), p593 and p596 (infographics with unverifiable statements), p582 (attack-flow narrative adds nothing defensive).
 
 ## Source findings
 - 6.8, 6.11, 6.12 are missing (6.13 refers back to 6.12 on signal decoding).
