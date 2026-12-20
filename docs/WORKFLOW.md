@@ -13,7 +13,7 @@ builds and has been checked. Do not edit another person's task file without tell
 | 4 | 2.13–2.16 imbalance, balancing, BMS, sensors | built, checked |
 | 5 | 2.17–2.20 contactors/precharge, HVIL, isolation, pyro/service disconnect | built, checked |
 | 6 | 2.21–2.23 thermal management, degradation, thermal runaway | built, checked (2.23 second draft pp.674-679 not merged) |
-| 7 | 2.24–2.25 battery DTCs, workshop cases (DTC status diagram: Book 1 p.481, file b1-481-000) | built and checked; task7.py must be re-created (lost in a sandbox reset) |
+| 7 | 2.24–2.25 battery DTCs, workshop cases (DTC status diagram: Book 1 p.481, file b1-481-000) | rebuilt 2026-12-20 as module2/task7.py (17 pages, text only; the DTC status diagram, Book 1 p.481, is not placed yet) |
 | 8 | compare Book 2 Modules 1 and 4 against Module 2; add unique content: new lessons 2.26 (Book 2 4.12 inspection/repair/reconditioning) and 2.27 (4.13.4-4.13.5 damaged battery and emergency response), plus section 4.2.5 solid-state technology in lesson 2.4 | analysis done, not built |
 | 9 | assemble module PDF, contents, figure numbers, page-by-page checks | not started |
 
