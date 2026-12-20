@@ -15,7 +15,7 @@ def norm3(bl):
     # merge wrapped headings
     M=[]
     for b in out:
-        if M and b['t'] in('h1','h2') and M[-1]['t'] in('h1','h2') and M[-1].get('text') and re.match(r'^\d+\.',M[-1]['text']) and not re.match(r'^\d+\.',b['text']) and b['pg']-M[-1]['pg']<=1 and not b['text'].startswith(('Lesson','Module','Battery Diagnosis','Technician')):
+        if M and b['t'] in('h1','h2') and M[-1]['t'] in('h1','h2') and M[-1].get('text') and re.match(r'^\d+\.',M[-1]['text']) and not re.match(r'^\d+\.',b['text']) and b['pg']-M[-1]['pg']<=1 and not b['text'].startswith(('Lesson','Module','Battery Diagnosis','Technician')) and (b['text'][:1].islower() or re.search(r'\b(and|of|the|versus|for|to|in|with|a|an|or|between|by)$',M[-1]['text'])):
             M[-1]['text']+=' '+b['text']
         else: M.append(b)
     return M

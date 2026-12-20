@@ -11,10 +11,11 @@ builds and has been checked. Do not edit another person's task file without tell
 | 2 | 2.4–2.8 chemistries, formats, packs, series/parallel, V/Ah/kWh/kW | built, checked |
 | 3 | 2.9–2.12 SoC, SoH, SoP, internal resistance | built, checked |
 | 4 | 2.13–2.16 imbalance, balancing, BMS, sensors | built, checked |
-| 5 | 2.17–2.20 contactors/precharge, HVIL, isolation, pyro/service disconnect | not started |
-| 6 | 2.21–2.23 thermal management, degradation, thermal runaway | not started |
-| 7 | 2.24–2.25 battery DTCs, workshop cases (reuse DTC status diagram, Book 1 p.484) | not started |
-| 8 | assemble module PDF, contents, figure numbers, page-by-page checks | not started |
+| 5 | 2.17–2.20 contactors/precharge, HVIL, isolation, pyro/service disconnect | built, checked |
+| 6 | 2.21–2.23 thermal management, degradation, thermal runaway | built, checked (2.23 second draft pp.674-679 not merged) |
+| 7 | 2.24–2.25 battery DTCs, workshop cases (DTC status diagram: Book 1 p.481, file b1-481-000) | built and checked; task7.py must be re-created (lost in a sandbox reset) |
+| 8 | compare Book 2 Modules 1 and 4 against Module 2; add unique content: new lessons 2.26 (Book 2 4.12 inspection/repair/reconditioning) and 2.27 (4.13.4-4.13.5 damaged battery and emergency response), plus section 4.2.5 solid-state technology in lesson 2.4 | analysis done, not built |
+| 9 | assemble module PDF, contents, figure numbers, page-by-page checks | not started |
 
 ## Per-task checklist
 - [ ] Every equation mapped to LaTeX (no raw/flattened fractions); arithmetic re-checked against source numbers

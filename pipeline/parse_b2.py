@@ -1,6 +1,8 @@
 import pdfplumber, json, re
 SRC='/mnt/user-data/uploads/EV_NOTES_1_1_to_9_19_Reference_Style.pdf'
-FIRST,LAST=30,144
+import sys
+FIRST,LAST=(int(sys.argv[1]),int(sys.argv[2])) if len(sys.argv)>2 else (30,144)
+OUT=sys.argv[3] if len(sys.argv)>3 else 'b2_items.json'
 SYM={'W':'Ω','m':'µ','a':'α','b':'β','r':'ρ','p':'π','f':'φ','t':'τ','D':'Δ','w':'ω','q':'θ','l':'λ','e':'ε','h':'η','³':'³'}
 def wordtext(w):
     t=w['text']
@@ -59,5 +61,5 @@ for pn in range(FIRST,LAST+1):
         items.append(dict(kind='table',pg=pn,top=t.bbox[1],rows=rows_))
     items.sort(key=lambda i:i['top'])
     out+=[i for i in items if not (i['kind']=='line' and re.fullmatch(r'\d{1,3}',i['text']) and i['top']>740)]
-json.dump(out,open('b2_items.json','w'),ensure_ascii=False,indent=0)
+json.dump(out,open(OUT,'w'),ensure_ascii=False,indent=0)
 print(len(out))

@@ -47,6 +47,19 @@ def fix_wrapped(rows):
                 if r[k]: prev[k]=(prev[k]+' '+r[k]).strip()
         else: out.append(list(r))
     return out
+INCOMPLETE=re.compile(r'\b(and|or|of|to|the|in|a|an|with|by|for|from|at|on|as|than|within|between|under|without|when|where|that|which|during|excessive|potentially|abnormal|possible|local|uneven|incorrect|internal|external|reduced|increased|poor|may|can|be|is|are|not|its|their|more|less|very)$',re.I)
+def auto_spill(blocks):
+    out=[];i=0
+    while i<len(blocks):
+        b=blocks[i]
+        if b['t']=='table' and i+1<len(blocks) and blocks[i+1]['t']=='para' and len(blocks[i+1]['text'])<32 and blocks[i+1]['text'][:1].islower() and not (i+2<len(blocks) and blocks[i+2]['t']=='bullet'):
+            rows=[list(r) for r in b['rows']];last=rows[-1]
+            cand=[k for k,x in enumerate(last) if x and INCOMPLETE.search(x.strip())]
+            k=cand[-1] if len(cand)==1 else (cand[0] if cand and last[0] and INCOMPLETE.search(last[0].strip()) else max(k for k,x in enumerate(last) if x))
+            last[k]=(last[k]+' '+blocks[i+1]['text']).strip()
+            out.append(dict(b,rows=rows));i+=2;continue
+        out.append(b);i+=1
+    return out
 def merge_tables(blocks):
     out=[]
     for b in blocks:
@@ -63,21 +76,25 @@ def apply_patches(blocks,patches):
         if i is None: print('PATCH START NOT FOUND',n_,[x.get('rows',[[None]])[0][:1] if isinstance(new,list) and x['t']=='table' else '' for x in new][:1]); continue
         j=next((k for k in range(i,len(blocks)) if pe(blocks[k])),None)
         if j is None: print('PATCH END NOT FOUND',n_,[x.get('rows',[[None]])[0][:2] for x in new if x['t']=='table'][:1]); continue
+        if callable(new): new=new(blocks[i:j+1])
         blocks=blocks[:i]+new+blocks[j+1:]
     return blocks
 def rich(t):
     return Paragraph(t[1:],S['bul'],bulletText='•') if t.startswith('§') else None
 SUBP=re.compile(r'^([QVPRINET]|SoC|SoH)\s?(remaining|reference|measured|loaded|loss|total|cell|pack|drop|effective|DC|AC|nominal|charger|vehicle|battery|mechanical|electrical|requested|permitted|discharge|charge|new|initial|error|original|current|OCV|terminal)\s*=\s*(.*)$')
 def symfix(t):
+    t=re.sub(r'\x00?\[?image_group\]?\x00?\s*\{.*?num_per_query[^}]*\}\x00?','',t,flags=re.S)
+    t=t.replace('\x00','')
     t=re.sub(r'\s*< ?br ?>\s*',' ',t).strip()
     m=SUBP.match(t)
     if m and not t.startswith('§'):
         return '§<i>%s</i><sub>%s</sub> = %s'%(m.group(1),m.group(2),esc(m.group(3)))
     return t
-def b1flows(blocks,L,eqmap,imgs,pre=None,rename=None,after=None,shift=0,patches=None,textfix=None):
+def b1flows(blocks,L,eqmap,imgs,pre=None,rename=None,after=None,shift=0,patches=None,textfix=None,autospill=False):
     """blocks: selected b1 blocks; L: lesson number string like '1.6'; eqmap: dict joined->list latex or None to drop;
        imgs: dict (pg,ordinal)->(file,caption[,crop]) ; ordinal counts images on that page in selection."""
     blocks=merge_tables(apply_patches(blocks,patches or []))
+    if autospill: blocks=auto_spill(blocks)
     if textfix:
         for b in blocks:
             if b['t'] in('para','bullet'):
@@ -91,6 +108,7 @@ def b1flows(blocks,L,eqmap,imgs,pre=None,rename=None,after=None,shift=0,patches=
     blocks=mm
     for b in blocks:
         if b['t'] in('para','bullet'): b['text']=symfix(b['text'])
+    blocks=[b for b in blocks if not (b['t'] in('para','bullet') and not b['text'].strip())]
     n=len(blocks);F=[];i=0;imgcount={};missing=[]
     while i<n:
         b=blocks[i];t=b['t']
